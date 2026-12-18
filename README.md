@@ -103,7 +103,7 @@ Każda podstrona ma własny szablon HTML w katalogu głównym. Wspólny nagłów
 
 ### Instalacja
 
-Wymagane są Node.js i npm. Zalecany jest Node.js 22, zgodnie z konfiguracją CI; zależności z `package-lock.json` mają własne wymagania wersji Node.js. Projekt nie przypina dokładnej lokalnej wersji Node.js ani nie deklaruje pola `engines` w `package.json`.
+Wymagane są npm oraz Node.js w zakresie `^22.23.5` (od `22.23.5` do wersji poniżej `23.0.0`), zadeklarowanym w polu `engines` w `package.json` i używanym przez CI. Dolna granica odpowiada aktualnemu wydaniu bezpieczeństwa linii LTS 22; inne linie Node.js nie zostały zweryfikowane. Zweryfikowane środowisko: Node.js `22.23.5` i npm `10.9.9` na Windows x64.
 
 ```bash
 npm ci
@@ -160,7 +160,7 @@ Do pojedynczych kontroli, które same uruchamiają serwer, używaj [`npm run qa:
 
 Repozytorium zawiera jeden workflow GitHub Actions: [`.github/workflows/quality.yml`](.github/workflows/quality.yml). Uruchamia się przy push do `main`, przy pull requeście kierowanym do `main` oraz ręcznie przez `workflow_dispatch`.
 
-Zadanie działa na `ubuntu-latest`: pobiera repozytorium, konfiguruje Node.js 22 z cache zależności npm, a następnie wykonuje kolejno:
+Zadanie działa na `ubuntu-latest`: pobiera repozytorium, konfiguruje Node.js 22 z zakresu `^22.23.5` zgodnego z polem `engines` oraz cache zależności npm, a następnie wykonuje kolejno:
 
 1. `npm ci` — instalacja zależności z pliku lock.
 2. `npm run qa` — kontrole źródeł.
@@ -328,7 +328,7 @@ Each page has its own HTML template at the repository root. The shared header an
 
 ### Installation
 
-Node.js and npm are required. Node.js 22 is recommended to match CI; dependencies in `package-lock.json` have their own Node.js version requirements. The project does not pin an exact local Node.js version or declare an `engines` field in `package.json`.
+npm and Node.js in the `^22.23.5` range (from `22.23.5` up to, but excluding, `23.0.0`) are required; the range is declared in the `engines` field of `package.json` and used by CI. The lower bound matches the current security release of the Node.js 22 LTS line; other Node.js release lines have not been verified. Verified environment: Node.js `22.23.5` and npm `10.9.9` on Windows x64.
 
 ```bash
 npm ci
@@ -385,7 +385,7 @@ For individual checks that manage their own server, use [`npm run qa:server`](do
 
 The repository contains one GitHub Actions workflow: [`.github/workflows/quality.yml`](.github/workflows/quality.yml). It runs on pushes to `main`, on pull requests targeting `main`, and manually through `workflow_dispatch`.
 
-The job runs on `ubuntu-latest`: it checks out the repository, sets up Node.js 22 with npm dependency caching, and then runs in order:
+The job runs on `ubuntu-latest`: it checks out the repository, sets up Node.js 22 from the `^22.23.5` range matching the `engines` field, with npm dependency caching, and then runs in order:
 
 1. `npm ci` — install locked dependencies.
 2. `npm run qa` — source quality checks.

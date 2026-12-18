@@ -1,25 +1,18 @@
 {
-  "name": "atelier-no-02-restaurant",
+  "name": "atelier",
   "version": "1.0.0",
-  "description": "Atelier No.02 – nowoczesna strona internetowa restauracji fine dining, zaprojektowana z myślą o wysokiej jakości doświadczenia użytkownika, dostępności i wydajności.",
-  "author": "Kamil Król | KP_Code Digital Studio",
+  "private": true,
+  "description": "A responsive fine dining restaurant demonstration website built with vanilla HTML, CSS, and JavaScript, featuring PWA, SEO, and accessibility.",
+  "author": "Kamil Król — KP_Code Digital Studio",
   "license": "SEE LICENSE IN LICENSE.md",
-  "keywords": [
-    "KP_Code",
-    "Kamil Król",
-    "frontend",
-    "portfolio",
-    "restaurant",
-    "fine dining",
-    "gastronomy",
-    "HTML",
-    "CSS",
-    "JavaScript",
-    "responsive",
-    "accessibility",
-    "SEO",
-    "PWA"
-  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KPKrol85/DS-gastronomy-pr02-Atelier.git"
+  },
+  "homepage": "https://ds-gastronomy-pr02-atelier.netlify.app/",
+  "engines": {
+    "node": "^22.23.5"
+  },
   "scripts": {
     "dev": "node scripts/dev-server.js",
     "build": "npm run build:static && npm run build:css && npm run build:js && npm run qa:dist:integrity",

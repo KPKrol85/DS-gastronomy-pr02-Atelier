@@ -114,6 +114,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Limited production font packaging to four referenced variable WOFF2 files while retaining all source fonts.
 - Centralized shared header and footer markup into canonical HTML partials, integrating composition into development, production builds and QA, with the Service Worker cache raised to v1.6.
 - Added SHA-256 precache fingerprint verification to production integrity checks, detecting changed cached assets during builds.
+- Standardized package metadata and declared the supported Node.js range `^22.23.5`, aligning the lockfile root, CI and bilingual setup documentation.
 
 ### Testing
 

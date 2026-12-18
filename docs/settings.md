@@ -8,7 +8,7 @@ Ten dokument jest miejscem utrzymania szczegółowej dokumentacji operacyjnej pu
 
 ## Wymagania
 
-Polecenia uruchamiaj z katalogu głównego repozytorium po `npm ci`. Wymagane są Node.js i npm; zalecany jest Node.js 22, zgodnie z CI. Zależności w `package-lock.json` mają własne wymagania wersji Node.js; projekt nie przypina dokładnej lokalnej wersji ani nie deklaruje `engines` w `package.json`.
+Polecenia uruchamiaj z katalogu głównego repozytorium po `npm ci`. Wymagane są npm oraz Node.js w zakresie `^22.23.5` (od `22.23.5` do wersji poniżej `23.0.0`), zadeklarowanym w polu `engines` w [`package.json`](../package.json); ten sam zakres stosuje CI. Zakres mieści się w wymaganiach `engines` wszystkich pakietów z `package-lock.json`, a dolna granica odpowiada aktualnemu wydaniu bezpieczeństwa linii LTS 22. Inne linie Node.js nie zostały zweryfikowane. Zweryfikowane środowisko: Node.js `22.23.5` i npm `10.9.9` na Windows x64.
 
 ## Publiczny workflow
 
