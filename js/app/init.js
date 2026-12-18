@@ -1,5 +1,4 @@
 import { initNetworkStatusBanner } from "../features/network.js";
-import { initDemoLegalModal } from "../features/demo-modal.js";
 import { initThemeToggle } from "../features/theme.js";
 import { initNav } from "../features/nav.js";
 import { initReveal } from "../features/reveal.js";
@@ -10,7 +9,7 @@ import { initForm } from "../features/form.js";
 import { initMisc } from "../features/misc.js";
 import { initIcons } from "../features/icons.js";
 
-var COMMON_INITIALIZERS = [initIcons, initMisc, initNetworkStatusBanner, initDemoLegalModal, initNav, initReveal, initThemeToggle];
+var COMMON_INITIALIZERS = [initIcons, initMisc, initNetworkStatusBanner, initNav, initReveal, initThemeToggle];
 
 var PAGE_INITIALIZERS = {
   home: [initImageFallbacks, initForm, renderHomeFeaturedMenu, initLightbox],

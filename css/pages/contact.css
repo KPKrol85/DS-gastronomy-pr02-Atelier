@@ -8,6 +8,15 @@
   gap: var(--space-4);
 }
 
+.page--contact .contact__caption {
+  margin-top: var(--space-6);
+  text-align: center;
+}
+
+.page--contact .contact__caption + .contact__details {
+  margin-top: var(--space-2);
+}
+
 .page--contact .contact__text {
   text-align: center;
   margin-top: var(--space-2);

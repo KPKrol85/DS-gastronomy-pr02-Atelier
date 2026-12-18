@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Atelier No.02",
   "short_name": "Atelier No.02",
-  "description": "Restauracja fine dining Atelier No.02. Autorska kuchnia, sezonowe menu i wyjątkowe doświadczenie kulinarne.",
+  "description": "Demonstracyjna strona fikcyjnej restauracji fine dining Atelier No.02 — projekt portfolio KP_Code Digital Studio.",
   "categories": ["food", "restaurant", "fine-dining"],
   "start_url": "/",
   "scope": "/",
@@ -59,7 +59,7 @@
     {
       "name": "Menu",
       "short_name": "Menu",
-      "description": "Sprawdź aktualne menu restauracji",
+      "description": "Zobacz przykładowe menu Atelier No.02",
       "url": "/menu.html",
       "icons": [
         {
@@ -85,7 +85,7 @@
     {
       "name": "Kontakt",
       "short_name": "Kontakt",
-      "description": "Formularz i dane kontaktowe projektu Atelier No.02",
+      "description": "Formularz i dane kontaktowe autora projektu Atelier No.02",
       "url": "/contact.html",
       "icons": [
         {

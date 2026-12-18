@@ -19,7 +19,7 @@ Projekt obejmuje stronę główną, informacje o restauracji, menu, galerię, ko
 - Nawigacja z rozwijanymi sekcjami i mobilnym panelem z obsługą fokusa.
 - Motywy jasny i ciemny, preferencja systemowa oraz lokalny zapis wyboru użytkownika.
 - Formularz kontaktowy z natywnym POST, honeypotem, walidacją pól i komunikatem trwającej wysyłki. JavaScript nie symuluje udanej dostawy; rzeczywisty odbiór przez Netlify nie został sprawdzony.
-- Komunikaty online/offline i zamykana informacja o demonstracyjnym charakterze serwisu.
+- Komunikaty online/offline oraz informacja w stopce o fikcyjnej restauracji i demonstracyjnym projekcie KP_Code Digital Studio.
 
 ### Stack technologiczny
 
@@ -177,13 +177,13 @@ Formularz w `contact.html` ma oznaczenia Netlify Forms, ukryte pole `form-name`,
 
 ### Dostępność
 
-Implementacja obejmuje semantyczne landmarki, skip linki, etykiety pól i widoczny fokus. Mobilna nawigacja, lightbox i okno informacji demo zarządzają fokusem oraz obsługują klawiaturę. Walidacja aktualizuje `aria-invalid`, a komunikaty stanu korzystają z regionów `aria-live`.
+Implementacja obejmuje semantyczne landmarki, skip linki, etykiety pól i widoczny fokus. Mobilna nawigacja i lightbox zarządzają fokusem oraz obsługują klawiaturę. Walidacja aktualizuje `aria-invalid`, a komunikaty stanu korzystają z regionów `aria-live`.
 
 Animacje uwzględniają `prefers-reduced-motion`; moduł reveal pokazuje treść od razu także przy braku `IntersectionObserver`. Te mechanizmy i konfiguracja pa11y-ci nie stanowią potwierdzenia zgodności całego serwisu z WCAG.
 
 ### SEO
 
-Każda strona zawiera tytuł i opis. Osiem stron treściowych zawiera także linki canonical, metadane Open Graph i Twitter Cards oraz JSON-LD, m.in. `Organization` i `Restaurant`. Strony systemowe mają węższy zakres: `404.html` nie zawiera canonical, Open Graph, Twitter Cards ani JSON-LD; `offline.html` zawiera canonical i Open Graph, ale nie Twitter Cards ani JSON-LD; `thank-you.html` zawiera canonical, ale nie Open Graph, Twitter Cards ani JSON-LD. Repozytorium zawiera również `robots.txt` i `sitemap.xml`. Dane restauracji opisują fikcyjną markę demonstracyjną; obecność metadanych nie potwierdza indeksacji ani pozycji w wyszukiwarkach.
+Każda strona zawiera tytuł i opis. Osiem stron treściowych zawiera także linki canonical, metadane Open Graph i Twitter Cards oraz JSON-LD, m.in. `Organization`, `BreadcrumbList`, `FAQPage` i `Menu`. Strony systemowe mają węższy zakres: `404.html` nie zawiera canonical, Open Graph, Twitter Cards ani JSON-LD; `offline.html` zawiera canonical i Open Graph, ale nie Twitter Cards ani JSON-LD; `thank-you.html` zawiera canonical, ale nie Open Graph, Twitter Cards ani JSON-LD. Repozytorium zawiera również `robots.txt` i `sitemap.xml`. Dane restauracji opisują fikcyjną markę demonstracyjną; obecność metadanych nie potwierdza indeksacji ani pozycji w wyszukiwarkach.
 
 ### PWA i obsługa offline
 
@@ -201,7 +201,7 @@ Skonfigurowano minifikację CSS i bundling/minifikację JS. Obrazy korzystają z
 
 `data/menu.json` zawiera statyczne pozycje menu, kategorie, opisy, ceny, tagi i warianty obrazów. Stan wyszukiwania i filtrów jest utrzymywany w pamięci strony.
 
-`localStorage` przechowuje motyw pod `kp-theme` i potwierdzenie informacji demo pod `kp-demo-accepted`; odczytywany jest także starszy klucz `kp_demo_legal_ack`. Dostęp do storage jest zabezpieczony `try/catch`. Potwierdzenie demo nie jest zgodą na cookies. Cache Storage przechowuje zasoby witryny; projekt nie implementuje kont ani synchronizacji między urządzeniami.
+`localStorage` przechowuje motyw pod `kp-theme`. Dostęp do storage jest zabezpieczony `try/catch`. Cache Storage przechowuje zasoby witryny; projekt nie implementuje kont ani synchronizacji między urządzeniami.
 
 ### Utrzymanie projektu
 
@@ -244,7 +244,7 @@ The project includes a homepage, restaurant information, menu, gallery, contact,
 - Navigation with dropdown sections and a mobile panel with focus handling.
 - Light and dark themes, system preference support and browser-local persistence of the user's choice.
 - Contact form with native POST, a honeypot, field validation and submission progress feedback. JavaScript does not simulate successful delivery; actual Netlify receipt has not been checked.
-- Online/offline notices and a dismissible notice explaining the demonstration scope.
+- Online/offline notices and a footer notice identifying the fictional restaurant and the KP_Code Digital Studio demonstration project.
 
 ### Tech Stack
 
@@ -402,13 +402,13 @@ The form in `contact.html` has Netlify Forms attributes, a hidden `form-name` fi
 
 ### Accessibility
 
-The implementation includes semantic landmarks, skip links, field labels and visible focus states. Mobile navigation, lightboxes and the demo notice dialog manage focus and keyboard interaction. Validation updates `aria-invalid`, and status messages use `aria-live` regions.
+The implementation includes semantic landmarks, skip links, field labels and visible focus states. Mobile navigation and lightboxes manage focus and keyboard interaction. Validation updates `aria-invalid`, and status messages use `aria-live` regions.
 
 Animations account for `prefers-reduced-motion`; the reveal module also exposes content immediately when `IntersectionObserver` is unavailable. These mechanisms and the pa11y-ci configuration do not confirm WCAG compliance across the website.
 
 ### SEO
 
-Every page includes a title and description. The eight content pages also include canonical links, Open Graph and Twitter Cards metadata, and JSON-LD such as `Organization` and `Restaurant`. System pages have narrower coverage: `404.html` has no canonical, Open Graph, Twitter Cards or JSON-LD; `offline.html` has canonical and Open Graph, but no Twitter Cards or JSON-LD; `thank-you.html` has canonical, but no Open Graph, Twitter Cards or JSON-LD. The repository also contains `robots.txt` and `sitemap.xml`. Restaurant data describes a fictional demonstration brand; metadata does not confirm indexing or search rankings.
+Every page includes a title and description. The eight content pages also include canonical links, Open Graph and Twitter Cards metadata, and JSON-LD such as `Organization`, `BreadcrumbList`, `FAQPage` and `Menu`. System pages have narrower coverage: `404.html` has no canonical, Open Graph, Twitter Cards or JSON-LD; `offline.html` has canonical and Open Graph, but no Twitter Cards or JSON-LD; `thank-you.html` has canonical, but no Open Graph, Twitter Cards or JSON-LD. The repository also contains `robots.txt` and `sitemap.xml`. Restaurant data describes a fictional demonstration brand; metadata does not confirm indexing or search rankings.
 
 ### PWA and Offline Support
 
@@ -426,7 +426,7 @@ CSS minification and JS bundling/minification are configured. Images use `pictur
 
 `data/menu.json` contains static menu items, categories, descriptions, prices, tags and image variants. Search and filter state is kept in page memory.
 
-`localStorage` stores the theme under `kp-theme` and demo acknowledgement under `kp-demo-accepted`; the legacy `kp_demo_legal_ack` key is also read. Storage access is guarded with `try/catch`. Demo acknowledgement is not cookie consent. Cache Storage holds website resources; the project does not implement accounts or synchronization across devices.
+`localStorage` stores the theme under `kp-theme`. Storage access is guarded with `try/catch`. Cache Storage holds website resources; the project does not implement accounts or synchronization across devices.
 
 ### Project Maintenance
 

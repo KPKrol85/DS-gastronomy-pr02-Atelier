@@ -93,6 +93,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Migrated the production domain to `ds-gastronomy-pr02-atelier.netlify.app`, aligning SEO metadata, structured data, sitemap, runtime host detection, validation, and documentation, with the Service Worker cache raised to v1.15.
 - Renamed the privacy policy and terms pages to `privacy-policy.html` and `terms-of-use.html`, updating internal links, SEO metadata, sitemap, build and QA configuration, adding 301 redirects from the former Polish URLs, with the Service Worker cache raised to v1.19.
 - Renamed Polish and mixed-language image directories and files to English kebab-case, updating page, structured-data and menu-data references and regenerating byte-identical optimized variants, with the Service Worker cache raised to v1.20.
+- Standardized demonstration and contact content with a fictional-restaurant footer disclosure, author-attributed `studio@kpcode.pl` and `kpcode.pl` references across pages, legal documents, license and menu PDF, aligned metadata, manifest and screenshots, and removal of the automatic demonstration modal and its storage key, with the Service Worker cache raised to v1.21.
 
 ### Documentation
 

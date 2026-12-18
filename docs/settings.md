@@ -110,7 +110,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 - command: `npm run qa:a11y`
 - definition: [`package.json`](../package.json), [`.pa11yci`](../.pa11yci)
-- what it does: pa11y-ci, WCAG2AA/htmlcs, 12 scenariuszy — wszystkie 11 stron po załadowaniu oraz `contact.html?a11y=form-errors`. Dodatkowy scenariusz akceptuje informację demo, przenosi fokus przez trzy puste pola i czeka na `aria-invalid="true"` oraz niepuste komunikaty błędów dla każdego pola. Wymaga działającego dev albo preview na porcie 5173; nie sprawdza wysyłki formularza ani wszystkich jego stanów, np. komunikatu po próbie wysłania.
+- what it does: pa11y-ci, WCAG2AA/htmlcs, 12 scenariuszy — wszystkie 11 stron po załadowaniu oraz `contact.html?a11y=form-errors`. Dodatkowy scenariusz przenosi fokus przez trzy puste pola i czeka na `aria-invalid="true"` oraz niepuste komunikaty błędów dla każdego pola. Wymaga działającego dev albo preview na porcie 5173; nie sprawdza wysyłki formularza ani wszystkich jego stanów, np. komunikatu po próbie wysłania.
 
 ### `qa:server`
 

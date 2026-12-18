@@ -30,9 +30,6 @@
     {
       "url": "http://127.0.0.1:5173/contact.html?a11y=form-errors",
       "actions": [
-        "wait for element #demo-legal-modal.is-open to be added",
-        "click element #demo-legal-modal [data-demo-legal-accept]",
-        "wait for element #demo-legal-modal:not(.is-open) to be added",
         "click element #name",
         "click element #email",
         "click element #message",

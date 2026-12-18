@@ -8,17 +8,9 @@ const {
   composePage, productionHtml, productionWorker,
 } = require("./build-config.js");
 
-const DEMO_MODAL_MODULE = path.join(rootDir, "js", "features", "demo-modal.js");
-const DEMO_MODAL_INITIALIZER = "initDemoLegalModal";
-const DEMO_MODAL_MARKUP = /\bid=(['"])demo-legal-modal\1/;
-const DEMO_MODAL_ID = "demo-legal-modal";
-const DEMO_MODAL_CLASS = "demo-legal-modal";
-const DEMO_MODAL_OPEN_CLASS = "is-open";
-const DEMO_MODAL_CLOSED_ATTRIBUTES = ["hidden", "inert"];
 const PAGE_CLASS = "page";
 const PAGE_MODIFIER = "page--";
 const REDUCED_ENTRY_PAGES = ["404.html", "cookies.html", "privacy-policy.html", "terms-of-use.html"];
-const IMPORT_STATEMENT = /\bimport\s+([\s\S]*?)\s+from\s*(['"])([^'"]+)\2\s*;?/g;
 const HTML_COMMENT = /<!--[\s\S]*?-->/g;
 const JS_COMMENT_OR_LITERAL = /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|'(?:[^'\\\r\n]|\\[\s\S])*'|"(?:[^"\\\r\n]|\\[\s\S])*"|`(?:[^`\\]|\\[\s\S])*`/g;
 const MENU_DATA = "data/menu.json";
@@ -62,34 +54,6 @@ function filesBelow(directory) {
 
 function withoutComments(code) {
   return code.replace(JS_COMMENT_OR_LITERAL, (token) => (/^\/[/*]/.test(token) ? " " : token));
-}
-
-// Literal text never executes; template substitutions do, so they are kept.
-function withoutLiterals(code) {
-  return code.replace(JS_COMMENT_OR_LITERAL, (token) =>
-    token.startsWith("`") ? (token.match(/\$\{[\s\S]*?\}/g) || []).join(" ") : " ");
-}
-
-function moduleImports(code) {
-  return [...code.matchAll(IMPORT_STATEMENT)].flatMap((statement) =>
-    statement[1].replace(/[{}]/g, ",").split(",").flatMap((clause) => {
-      const names = clause.trim().match(/[\w$]+/g);
-      return names ? [{ binding: names[names.length - 1], specifier: statement[3] }] : [];
-    }),
-  );
-}
-
-function initializesDemoModal(moduleFile, visited = new Set()) {
-  if (visited.has(moduleFile) || !fs.existsSync(moduleFile)) return false;
-  visited.add(moduleFile);
-  const code = withoutComments(fs.readFileSync(moduleFile, "utf8"));
-  const executed = new Set(withoutLiterals(code.replace(IMPORT_STATEMENT, "")).match(/[\w$]+/g) || []);
-  return moduleImports(code).some(({ binding, specifier }) => {
-    if (!specifier.startsWith(".") || !executed.has(binding)) return false;
-    const imported = path.resolve(path.dirname(moduleFile), specifier);
-    return (imported === DEMO_MODAL_MODULE && binding === DEMO_MODAL_INITIALIZER)
-      || initializesDemoModal(imported, visited);
-  });
 }
 
 function documentHead(page, html) {
@@ -175,14 +139,6 @@ function classNames(tag) {
 function openTag(html, tagName) {
   for (const tag of html.matchAll(OPEN_TAG)) {
     if (tag[1].toLowerCase() === tagName) return tag[0];
-  }
-  return null;
-}
-
-// The element carrying the id, never an id spelled out in a script or a neighbouring tag.
-function elementById(html, id) {
-  for (const tag of html.matchAll(OPEN_TAG)) {
-    if (tagAttribute(tag[0], "id") === id) return tag[0];
   }
   return null;
 }
@@ -368,26 +324,6 @@ function validateBodyContract(page, markup) {
 }
 
 /*
- initDemoLegalModal() opens the dialog, so every copy of the wrapper ships closed. A copy
- that drifts leaves its controls focusable inside an aria-hidden subtree before a script runs.
-*/
-function validateDemoModalWrapper(page, markup) {
-  const scope = `${page}: #${DEMO_MODAL_ID}`;
-  const tag = elementById(markup, DEMO_MODAL_ID);
-  assert(tag, `${scope} is not carried by any element of the page`);
-  const classes = classNames(tag);
-  assert(classes.includes(DEMO_MODAL_CLASS), `${scope} is missing the ${DEMO_MODAL_CLASS} class`);
-  assert(!classes.includes(DEMO_MODAL_OPEN_CLASS),
-    `${scope} ships the ${DEMO_MODAL_OPEN_CLASS} class, so the dialog is open before any script runs`);
-  const attributes = tagAttributes(tag);
-  assert(attributes.has("aria-hidden"), `${scope} is missing aria-hidden`);
-  assert.equal(attributes.get("aria-hidden"), "true", `${scope} must start with aria-hidden="true"`);
-  for (const attribute of DEMO_MODAL_CLOSED_ATTRIBUTES) {
-    assert(attributes.has(attribute), `${scope} is missing ${attribute}`);
-  }
-}
-
-/*
  Relative paths below a directory, each carrying the lower-cased extension build-images.js
  names its outputs after, so both image trees are read the same way. A missing tree holds none.
 */
@@ -566,7 +502,6 @@ function validateSource() {
     assert(!filesBelow(path.join(rootDir, directory)).some((file) => /\.min\.(css|js)$/.test(file)),
       `Generated production assets found in source ${directory}/`);
   }
-  const demoModalEntries = new Map();
   const metadata = [];
   for (const page of htmlPages) {
     /*
@@ -582,16 +517,6 @@ function validateSource() {
 
     const markup = html.replace(HTML_COMMENT, "");
     validateBodyContract(page, markup);
-
-    if (!demoModalEntries.has(entry)) {
-      demoModalEntries.set(entry, initializesDemoModal(path.join(rootDir, entry)));
-    }
-    if (DEMO_MODAL_MARKUP.test(markup)) {
-      assert(demoModalEntries.get(entry),
-        `${page} ships #demo-legal-modal markup its entry never initialises: `
-        + `no executed path from ${entry} reaches ${DEMO_MODAL_INITIALIZER}()`);
-      validateDemoModalWrapper(page, markup);
-    }
 
     const head = documentHead(page, html);
     assert(hasThemePreload(head),
