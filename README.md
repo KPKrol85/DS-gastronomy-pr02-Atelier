@@ -47,8 +47,8 @@ Każda podstrona ma własny szablon HTML w katalogu głównym. Wspólny nagłów
 ├── gallery.html
 ├── contact.html
 ├── cookies.html
-├── polityka-prywatnosci.html
-├── regulamin.html
+├── privacy-policy.html
+├── terms-of-use.html
 ├── offline.html
 ├── thank-you.html
 ├── 404.html
@@ -171,7 +171,7 @@ Workflow wyłącznie weryfikuje projekt i zbudowaną paczkę. Nie publikuje ani 
 
 ### Wdrożenie
 
-Repozytorium przygotowuje statyczną paczkę `dist/` oraz pliki `_headers` i `_redirects` w formacie Netlify. Reguły określają nagłówki, cache i odpowiedź 404. Ścieżki manifestu, Service Workera i metadanych zakładają publikację w katalogu głównym domeny. Przed wdrożeniem wykonaj `npm run build`, a następnie opublikuj wyłącznie `dist/` ze złożonymi stronami, ręcznie przez Netlify CLI; szablony z katalogu głównego zawierają znaczniki partiali i nie są kompletnymi stronami. Zobacz też [wymagania operacyjne publikacji](docs/settings.md#ci-i-ręczne-wdrożenie).
+Repozytorium przygotowuje statyczną paczkę `dist/` oraz pliki `_headers` i `_redirects` w formacie Netlify. Reguły określają nagłówki, cache, stałe przekierowania 301 z dawnych polskich adresów stron prawnych (`polityka-prywatnosci.html`, `regulamin.html`) i odpowiedź 404. Ścieżki manifestu, Service Workera i metadanych zakładają publikację w katalogu głównym domeny. Przed wdrożeniem wykonaj `npm run build`, a następnie opublikuj wyłącznie `dist/` ze złożonymi stronami, ręcznie przez Netlify CLI; szablony z katalogu głównego zawierają znaczniki partiali i nie są kompletnymi stronami. Zobacz też [wymagania operacyjne publikacji](docs/settings.md#ci-i-ręczne-wdrożenie).
 
 Formularz w `contact.html` ma oznaczenia Netlify Forms, ukryte pole `form-name`, honeypot i przekierowanie do `thank-you.html`. Obsługa zgłoszeń zależy od konfiguracji hostingu; lokalny serwer nie potwierdza ich dostawy. Strona kontaktowa zawiera również bezpośrednio osadzoną mapę Google Maps.
 
@@ -272,8 +272,8 @@ Each page has its own HTML template at the repository root. The shared header an
 ├── gallery.html
 ├── contact.html
 ├── cookies.html
-├── polityka-prywatnosci.html
-├── regulamin.html
+├── privacy-policy.html
+├── terms-of-use.html
 ├── offline.html
 ├── thank-you.html
 ├── 404.html
@@ -396,7 +396,7 @@ The workflow only validates the project and the built package. It does not publi
 
 ### Deployment
 
-The repository prepares a static `dist/` package and `_headers` and `_redirects` files in Netlify format. Rules define headers, caching and the 404 response. Manifest, Service Worker and metadata paths assume deployment at the domain root. Before deployment, run `npm run build`, then publish only `dist/`, which holds the composed pages, manually through Netlify CLI; the root templates carry partial markers and are not complete pages. See also the [operational deployment requirements](docs/settings.md#ci-i-ręczne-wdrożenie).
+The repository prepares a static `dist/` package and `_headers` and `_redirects` files in Netlify format. Rules define headers, caching, permanent 301 redirects from the former Polish legal-page URLs (`polityka-prywatnosci.html`, `regulamin.html`) and the 404 response. Manifest, Service Worker and metadata paths assume deployment at the domain root. Before deployment, run `npm run build`, then publish only `dist/`, which holds the composed pages, manually through Netlify CLI; the root templates carry partial markers and are not complete pages. See also the [operational deployment requirements](docs/settings.md#ci-i-ręczne-wdrożenie).
 
 The form in `contact.html` has Netlify Forms attributes, a hidden `form-name` field, a honeypot and a redirect to `thank-you.html`. Submission handling depends on hosting configuration; the local server does not confirm delivery. The contact page also contains a directly embedded Google Maps iframe.
 
