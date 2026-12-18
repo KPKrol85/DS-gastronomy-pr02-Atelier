@@ -8,7 +8,7 @@
       "tags": ["Wegetariańskie"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "przystawki",
+        "category": "starters",
         "slug": "risotto",
         "variants": [
           {
@@ -41,7 +41,7 @@
       "tags": ["Bezglutenowe"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "przystawki",
+        "category": "starters",
         "slug": "carpaccio",
         "variants": [
           {
@@ -74,7 +74,7 @@
       "tags": ["Wegetariańskie", "Sezonowe"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "przystawki",
+        "category": "starters",
         "slug": "burrata",
         "variants": [
           {
@@ -107,8 +107,8 @@
       "tags": ["Signature"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "dania-glowne",
-        "slug": "kaczka",
+        "category": "main-courses",
+        "slug": "duck",
         "variants": [
           {
             "width": 480,
@@ -140,8 +140,8 @@
       "tags": ["Bezglutenowe", "Light"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "dania-glowne",
-        "slug": "dorsz",
+        "category": "main-courses",
+        "slug": "cod",
         "variants": [
           {
             "width": 480,
@@ -173,7 +173,7 @@
       "tags": ["Wegetariańskie", "Sezonowe"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "dania-glowne",
+        "category": "main-courses",
         "slug": "ravioli",
         "variants": [
           {
@@ -206,8 +206,8 @@
       "tags": ["Classic"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "zupy",
-        "slug": "bulion",
+        "category": "soups",
+        "slug": "broth",
         "variants": [
           {
             "width": 480,
@@ -239,8 +239,8 @@
       "tags": ["Wegetariańskie", "Bezglutenowe"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "zupy",
-        "slug": "krem-kalafior",
+        "category": "soups",
+        "slug": "cauliflower-cream",
         "variants": [
           {
             "width": 480,
@@ -272,8 +272,8 @@
       "tags": ["Spicy", "Wegańskie"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "zupy",
-        "slug": "krem-kokos",
+        "category": "soups",
+        "slug": "coconut-cream",
         "variants": [
           {
             "width": 480,
@@ -305,7 +305,7 @@
       "tags": ["Limited"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "kuchnia-szefa",
+        "category": "chefs-kitchen",
         "slug": "amuse",
         "variants": [
           {
@@ -338,8 +338,8 @@
       "tags": ["Signature", "Premium"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "kuchnia-szefa",
-        "slug": "poledwica",
+        "category": "chefs-kitchen",
+        "slug": "tenderloin",
         "variants": [
           {
             "width": 480,
@@ -371,8 +371,8 @@
       "tags": ["Regionalne", "Limited"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "kuchnia-szefa",
-        "slug": "sandacz",
+        "category": "chefs-kitchen",
+        "slug": "zander",
         "variants": [
           {
             "width": 480,
@@ -404,8 +404,8 @@
       "tags": ["Signature"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "desery",
-        "slug": "cytrusowe-ciasto",
+        "category": "desserts",
+        "slug": "citrus-cake",
         "variants": [
           {
             "width": 480,
@@ -437,8 +437,8 @@
       "tags": ["Bezglutenowe", "Premium"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "desery",
-        "slug": "mus-czekoladowy",
+        "category": "desserts",
+        "slug": "chocolate-mousse",
         "variants": [
           {
             "width": 480,
@@ -470,7 +470,7 @@
       "tags": ["Sezonowe"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "desery",
+        "category": "desserts",
         "slug": "semifreddo",
         "variants": [
           {
@@ -503,8 +503,8 @@
       "tags": ["Signature"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "drinki",
-        "slug": "koktajl",
+        "category": "drinks",
+        "slug": "cocktail",
         "variants": [
           {
             "width": 480,
@@ -536,7 +536,7 @@
       "tags": ["Classic"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "drinki",
+        "category": "drinks",
         "slug": "old-fashioned",
         "variants": [
           {
@@ -569,7 +569,7 @@
       "tags": ["Bezalkoholowe", "Wegańskie"],
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
-        "category": "drinki",
+        "category": "drinks",
         "slug": "mocktail",
         "variants": [
           {
