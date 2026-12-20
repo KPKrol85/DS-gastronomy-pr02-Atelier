@@ -146,6 +146,8 @@ Usunięte komendy build:dist, clean:dist, dev:server, validate:html, check* i os
 
 ## CI i ręczne wdrożenie
 
-Wykonywalna konfiguracja CI znajduje się w [`.github/workflows/quality.yml`](../.github/workflows/quality.yml); kolejność publicznych poleceń opisuje [README](../README.md#ciągła-integracja). CI buduje i weryfikuje paczkę, ale jej nie publikuje.
+Workflow [CI](../.github/workflows/ci.yml) działa przy push do `main`, przy pull requeście do `main` i przez `workflow_dispatch`. Uruchamia jedno zadanie na `ubuntu-latest` z limitem 30 minut. Nowsze uruchomienie anuluje wcześniejsze w grupie o tej samej nazwie workflow, zdarzeniu i referencji Git.
+
+Po pobraniu repozytorium bez zapisywania poświadczeń Git akcja `setup-node` odczytuje `engines.node` z [`package.json`](../package.json) i używa cache npm opartego na `package-lock.json`. Zadanie wykonuje kolejno `npm ci`, `npm run qa`, `npm run build` i `npm run qa:dist`. Kontrole obejmują ESLint, integralność źródeł i paczki, HTML, linki lokalne i audyt Pa11y dla źródeł i produkcji. Błąd zatrzymuje dalsze kroki. Publikacja na Netlify jest osobnym procesem.
 
 Przed ręcznym wdrożeniem przez Netlify CLI wykonaj `npm run build` i publikuj wyłącznie `dist/`, w katalogu głównym domeny. Szablony źródłowe z markerami partiali nie są gotową witryną. Paczka zawiera `_headers` i `_redirects`; dostawa Netlify Forms zależy od konfiguracji hostingu i nie jest potwierdzana przez lokalne kontrole. Kontekst publikacji opisuje sekcja [Wdrożenie](../README.md#wdrożenie).

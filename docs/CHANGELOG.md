@@ -115,6 +115,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Centralized shared header and footer markup into canonical HTML partials, integrating composition into development, production builds and QA, with the Service Worker cache raised to v1.6.
 - Added SHA-256 precache fingerprint verification to production integrity checks, detecting changed cached assets during builds.
 - Standardized package metadata and declared the supported Node.js range `^22.23.5`, aligning the lockfile root, CI and bilingual setup documentation.
+- Standardized GitHub Actions CI with manifest-based Node.js selection, a lockfile-based npm cache, scoped run cancellation, a job timeout and read-only checkout without persisted credentials.
 
 ### Testing
 

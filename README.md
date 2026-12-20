@@ -40,7 +40,7 @@ Każda podstrona ma własny szablon HTML w katalogu głównym. Wspólny nagłów
 ./
 ├── .github/
 │   └── workflows/
-│       └── quality.yml     # workflow CI: kontrole źródeł i paczki
+│       └── ci.yml          # workflow CI: kontrole źródeł i paczki
 ├── index.html
 ├── about.html
 ├── menu.html
@@ -158,14 +158,14 @@ Do pojedynczych kontroli, które same uruchamiają serwer, używaj [`npm run qa:
 
 ### Ciągła integracja
 
-Repozytorium zawiera jeden workflow GitHub Actions: [`.github/workflows/quality.yml`](.github/workflows/quality.yml). Uruchamia się przy push do `main`, przy pull requeście kierowanym do `main` oraz ręcznie przez `workflow_dispatch`.
+Workflow GitHub Actions [CI](.github/workflows/ci.yml) uruchamia się przy push do `main`, przy pull requeście kierowanym do `main` oraz ręcznie przez `workflow_dispatch`. Nowsze uruchomienie anuluje wcześniejsze w tej samej grupie, wyznaczonej przez nazwę workflow, zdarzenie i referencję Git.
 
-Zadanie działa na `ubuntu-latest`: pobiera repozytorium, konfiguruje Node.js 22 z zakresu `^22.23.5` zgodnego z polem `engines` oraz cache zależności npm, a następnie wykonuje kolejno:
+Jedno zadanie działa na `ubuntu-latest` z limitem 30 minut. Pobiera repozytorium, konfiguruje Node.js według `engines.node` z `package.json` i używa cache npm opartego na `package-lock.json`. Następnie wykonuje kolejno następujące polecenia.
 
 1. `npm ci` — instalacja zależności z pliku lock.
-2. `npm run qa` — kontrole źródeł.
+2. `npm run qa` — ESLint, integralność źródeł, walidacja HTML, linki lokalne i dostępność.
 3. `npm run build` — build paczki produkcyjnej.
-4. `npm run qa:dist` — walidacja zbudowanej paczki.
+4. `npm run qa:dist` — integralność paczki, walidacja HTML, linki lokalne i dostępność.
 
 Workflow wyłącznie weryfikuje projekt i zbudowaną paczkę. Nie publikuje ani nie wdraża witryny; opisane niżej wdrożenie na Netlify pozostaje poza tym procesem.
 
@@ -265,7 +265,7 @@ Each page has its own HTML template at the repository root. The shared header an
 ./
 ├── .github/
 │   └── workflows/
-│       └── quality.yml     # CI workflow: source and package checks
+│       └── ci.yml          # CI workflow: source and package checks
 ├── index.html
 ├── about.html
 ├── menu.html
@@ -383,14 +383,14 @@ For individual checks that manage their own server, use [`npm run qa:server`](do
 
 ### Continuous Integration
 
-The repository contains one GitHub Actions workflow: [`.github/workflows/quality.yml`](.github/workflows/quality.yml). It runs on pushes to `main`, on pull requests targeting `main`, and manually through `workflow_dispatch`.
+The GitHub Actions [CI workflow](.github/workflows/ci.yml) runs on pushes to `main`, on pull requests targeting `main`, and manually through `workflow_dispatch`. A newer run cancels an earlier run in the same group, defined by the workflow name, event and Git ref.
 
-The job runs on `ubuntu-latest`: it checks out the repository, sets up Node.js 22 from the `^22.23.5` range matching the `engines` field, with npm dependency caching, and then runs in order:
+One job runs on `ubuntu-latest` with a 30-minute timeout. It checks out the repository, sets up Node.js using `engines.node` from `package.json` and uses an npm cache keyed by `package-lock.json`. It then runs the following commands in order.
 
 1. `npm ci` — install locked dependencies.
-2. `npm run qa` — source quality checks.
+2. `npm run qa` — ESLint, source integrity, HTML validation, local link checks and accessibility audits.
 3. `npm run build` — production package build.
-4. `npm run qa:dist` — validation of the built package.
+4. `npm run qa:dist` — package integrity, HTML validation, local link checks and accessibility audits.
 
 The workflow only validates the project and the built package. It does not publish or deploy the website; the Netlify deployment described below remains outside this process.
 
