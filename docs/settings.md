@@ -8,7 +8,21 @@ Ten dokument jest miejscem utrzymania szczegółowej dokumentacji operacyjnej pu
 
 ## Wymagania
 
-Polecenia uruchamiaj z katalogu głównego repozytorium po `npm ci`. Wymagane są npm oraz Node.js w zakresie `^22.23.5` (od `22.23.5` do wersji poniżej `23.0.0`), zadeklarowanym w polu `engines` w [`package.json`](../package.json); ten sam zakres stosuje CI. Zakres mieści się w wymaganiach `engines` wszystkich pakietów z `package-lock.json`, a dolna granica odpowiada aktualnemu wydaniu bezpieczeństwa linii LTS 22. Inne linie Node.js nie zostały zweryfikowane. Zweryfikowane środowisko: Node.js `22.23.5` i npm `10.9.9` na Windows x64.
+Polecenia uruchamiaj z katalogu głównego repozytorium po `npm ci`. Wymagane są npm oraz Node.js w zakresie `^22.23.5` (od `22.23.5` do wersji poniżej `23.0.0`), zadeklarowanym w polu `engines` w [`package.json`](../package.json); ten sam zakres stosuje CI. Zakres mieści się w wymaganiach `engines` wszystkich pakietów z `package-lock.json` poza opcjonalnym `@img/sharp-win32-ia32` (`^20.9.0`, wyłącznie 32-bitowy Windows), a dolna granica odpowiada aktualnemu wydaniu bezpieczeństwa linii LTS 22. Inne linie Node.js nie zostały zweryfikowane. Zweryfikowane środowisko: Node.js `22.23.5` i npm `10.9.9` na Windows x64.
+
+## Zależności
+
+Projekt ma wyłącznie zależności deweloperskie. `npm ci` uruchamia także skrypt instalacyjny Puppeteera, który pobiera Chrome dla audytów pa11y do `~/.cache/puppeteer` (na Windows ok. 0,7 GB po rozpakowaniu). Jeśli instalacja pominie skrypty, pobierz przeglądarkę poleceniem `npx puppeteer browsers install`.
+
+`overrides` w `package.json` wymuszają wydania z poprawkami bezpieczeństwa tam, gdzie pakiet nadrzędny nie dopuszcza ich w swoim zakresie:
+
+| Override | Powód |
+| --- | --- |
+| `css-what` `^8.1.0` | Poprawki są tylko w 8.x; `cheerio-select`, `css-select` i `svgo` deklarują starsze linie. |
+| `parse5` `^8.1.1` | Poprawka jest tylko w 8.x; `cheerio` deklaruje `^7`. |
+| `linkinator` → `glob` `^14.0.9` | `linkinator` deklaruje `^13`, którego wszystkie wydania zgłasza `npm audit`. |
+
+Wpis usuń, gdy pakiet nadrzędny sam dopuści poprawioną wersję, a `npm audit` pozostanie czysty bez niego. Zależności zmieniaj przez npm; po zmianie wykonaj `npm ci`, `npm audit` i pełny workflow. `npm ls` może oznaczać `@img/sharp-wasm32`, `@emnapi/runtime` i `tslib` jako `extraneous`: wariant WASM pakietu `sharp` 0.35 nie ogranicza platformy, więc npm instaluje go także na x64.
 
 ## Publiczny workflow
 
@@ -74,7 +88,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 - command: `npm run images:build`
 - definition: [`scripts/images/build-images.js`](../scripts/images/build-images.js)
-- what it does: Osobny generator obrazów assets/img-src/ → assets/img-optimized/. Zastępuje zawartość katalogu wynikowego wariantami odpowiadającymi źródłom i kopiuje SVG; wynik pozostaje śledzony w Git. Nie jest częścią builda.
+- what it does: Osobny generator obrazów assets/img-src/ → assets/img-optimized/. Zastępuje zawartość katalogu wynikowego wariantami odpowiadającymi źródłom i kopiuje SVG; wynik pozostaje śledzony w Git. Nie jest częścią builda. AVIF powstaje z `quality: 45` i `tune: "ssim"` (sharp 0.35 domyślnie używa `iq`). Śledzone obrazy wygenerował sharp 0.33.5: sharp 0.35.6 odtwarza identyczne JPEG, WebP i SVG, ale inne bajty AVIF. Ponowna generacja zmieni więc także precache'owany `hero/hero-768x614.avif`, co wymaga podniesienia `CACHE_VERSION` i nowego fingerprintu.
 
 ### `lint`
 
@@ -110,7 +124,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 - command: `npm run qa:a11y`
 - definition: [`package.json`](../package.json), [`.pa11yci`](../.pa11yci)
-- what it does: pa11y-ci, WCAG2AA/htmlcs, 12 scenariuszy — wszystkie 11 stron po załadowaniu oraz `contact.html?a11y=form-errors`. Dodatkowy scenariusz przenosi fokus przez trzy puste pola i czeka na `aria-invalid="true"` oraz niepuste komunikaty błędów dla każdego pola. Wymaga działającego dev albo preview na porcie 5173; nie sprawdza wysyłki formularza ani wszystkich jego stanów, np. komunikatu po próbie wysłania.
+- what it does: pa11y-ci, WCAG2AA/htmlcs, 12 scenariuszy — wszystkie 11 stron po załadowaniu oraz `contact.html?a11y=form-errors`. Dodatkowy scenariusz przenosi fokus przez trzy puste pola i czeka na `aria-invalid="true"` oraz niepuste komunikaty błędów dla każdego pola. Wymaga działającego dev albo preview na porcie 5173; nie sprawdza wysyłki formularza ani wszystkich jego stanów, np. komunikatu po próbie wysłania. Przeglądarkę dostarcza Puppeteer (zobacz [Zależności](#zależności)).
 
 ### `qa:server`
 
@@ -142,7 +156,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 Szablony stron w katalogu głównym, partials/header.html i partials/footer.html, css/style.css, moduły CSS, wejścia JS i sw.js są kanonicznymi źródłami. Wspólny nagłówek i stopka istnieją wyłącznie w partials/; szablony wskazują je znacznikami `<!-- partial:header -->` i `<!-- partial:footer -->`. scripts/build-config.js utrzymuje listę stron, rejestr partiali z composeHtml(), pliki runtime i mapowanie ścieżek. Build składa strony z partiali i zmienia tylko referencje zasobów w złożonych kopiach HTML i w kopii SW; bootstrap jest kopiowany bez zmian. dist/ pozostaje ignorowany. Nie generuj ani nie edytuj css/style.min.css, js/script.min.js ani js/core.min.js w źródłach.
 
-Usunięte komendy build:dist, clean:dist, dev:server, validate:html, check* i osobne build:js:script/core są pokryte przez powyższy workflow. Nie zmieniono zależności ani targetu es2018.
+Usunięte komendy build:dist, clean:dist, dev:server, validate:html, check* i osobne build:js:script/core są pokryte przez powyższy workflow. Target esbuild pozostaje es2018.
 
 ## CI i ręczne wdrożenie
 

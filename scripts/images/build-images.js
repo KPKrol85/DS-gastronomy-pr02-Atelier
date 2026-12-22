@@ -74,7 +74,8 @@ async function buildRaster(srcPath, relPath) {
 
   const outputs = [];
   outputs.push({ ext: ".webp", format: "webp", options: { quality: 75 } });
-  outputs.push({ ext: ".avif", format: "avif", options: { quality: 45 } });
+  // sharp 0.35 defaults AVIF to the "iq" tune; "ssim" keeps the encoder behaviour the committed images were built with.
+  outputs.push({ ext: ".avif", format: "avif", options: { quality: 45, tune: "ssim" } });
 
   if (ext === ".png") {
     outputs.push({ ext, format: "png", options: { quality: 80, compressionLevel: 9, adaptiveFiltering: true } });

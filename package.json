@@ -35,20 +35,24 @@
     "qa:dist:server": "node scripts/qa-server.js --dist"
   },
   "devDependencies": {
-    "baseline-browser-mapping": "^2.10.0",
-    "cross-env": "^10.1.0",
     "cssnano": "^6.1.2",
-    "esbuild": "^0.24.0",
-    "eslint": "^8.57.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
     "fast-glob": "^3.3.2",
-    "html-validate": "^9.3.0",
+    "html-validate": "^11.29.0",
     "http-server": "^14.1.1",
     "linkinator": "^7.5.3",
-    "pa11y-ci": "^3.1.0",
-    "postcss": "^8.4.47",
+    "pa11y-ci": "^5.0.0",
+    "postcss": "^8.5.35",
     "postcss-cli": "^11.0.0",
     "postcss-import": "^16.1.0",
-    "sharp": "^0.33.5",
-    "start-server-and-test": "^2.0.5"
+    "sharp": "^0.35.6"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "linkinator": {
+      "glob": "^14.0.9"
+    },
+    "parse5": "^8.1.1"
   }
 }

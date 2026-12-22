@@ -116,6 +116,9 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Added SHA-256 precache fingerprint verification to production integrity checks, detecting changed cached assets during builds.
 - Standardized package metadata and declared the supported Node.js range `^22.23.5`, aligning the lockfile root, CI and bilingual setup documentation.
 - Standardized GitHub Actions CI with manifest-based Node.js selection, a lockfile-based npm cache, scoped run cancellation, a job timeout and read-only checkout without persisted credentials.
+- Remediated all 40 npm audit findings (1 critical, 27 high, 12 moderate) by upgrading the affected build and QA tooling, including ESLint 10, html-validate 11, pa11y-ci 5 and Sharp 0.35, with documented overrides for `css-what`, `parse5` and linkinator's `glob`.
+- Removed the unused `cross-env`, `start-server-and-test` and direct `baseline-browser-mapping` development dependencies.
+- Raised the Service Worker cache to v1.22 for production CSS and JavaScript bundles rebuilt by the updated tooling.
 
 ### Testing
 

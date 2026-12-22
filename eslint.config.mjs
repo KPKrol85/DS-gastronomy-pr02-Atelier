@@ -1,5 +1,6 @@
 const sharedRules = {
-  'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+  // caughtErrors keeps the ESLint 8 default: unused catch bindings are not reported.
+  'no-unused-vars': ['warn', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
   'no-undef': 'error'
 };
 

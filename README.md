@@ -109,7 +109,7 @@ Wymagane są npm oraz Node.js w zakresie `^22.23.5` (od `22.23.5` do wersji poni
 npm ci
 ```
 
-Szczegółowy opis poleceń, ich wymagań i ograniczeń jest utrzymywany w [dokumentacji operacyjnej](docs/settings.md); wykonywalne definicje pozostają w `package.json` oraz wskazanych tam skryptach i konfiguracjach.
+`npm ci` pobiera również przeglądarkę Chrome dla audytów pa11y do `~/.cache/puppeteer` (na Windows ok. 0,7 GB po rozpakowaniu). Szczegółowy opis poleceń, ich wymagań i ograniczeń jest utrzymywany w [dokumentacji operacyjnej](docs/settings.md); wykonywalne definicje pozostają w `package.json` oraz wskazanych tam skryptach i konfiguracjach.
 
 ### Development lokalny
 
@@ -210,6 +210,7 @@ Skonfigurowano minifikację CSS i bundling/minifikację JS. Obrazy korzystają z
 - Utrzymuj dane w `data/menu.json` oraz statyczne karty HTML pełniące rolę fallbacku.
 - Zmiany stron i publicznych zasobów zestawiaj z listami w `scripts/build-config.js`, `sw.js`, `manifest.webmanifest` i `sitemap.xml`.
 - Po zmianach zasobów cache aktualizuj `CACHE_VERSION` w `sw.js`. Wydanie zmieniające zawartość precache wymaga także nowego `PRECACHE_FINGERPRINT`; build odrzuca niezgodny fingerprint. [Sposób obliczania, postępowanie przy błędzie i ograniczenia kontroli](docs/settings.md#qadistintegrity) są opisane w referencji operacyjnej.
+- Wymuszone wersje zależności w `package.json` (`overrides`) i warunki ich usunięcia opisuje [referencja zależności](docs/settings.md#zależności).
 - [CHANGELOG.md](docs/CHANGELOG.md) jest zapisem znaczących ukończonych zmian; aktualizuj go, gdy zakres zadania na to pozwala, lub zgłoś potrzebę wpisu.
 - [Zakończony plan rozwoju z 2026-09-23](docs/archive/plans/PLAN-2026-09-23.md), który zastąpił plan z 2026-09-19, zachowuje ukończone zadania i warunki ich ukończenia; jest dokumentem archiwalnym, a nie aktywną listą zadań.
 - [Audyt techniczny z 2026-09-23](docs/archive/audits/AUDIT-2026-09-23.md) zachowuje uzgodnione ustalenia techniczne i statusy ich rozwiązania; jest dokumentem archiwalnym.
@@ -334,7 +335,7 @@ npm and Node.js in the `^22.23.5` range (from `22.23.5` up to, but excluding, `2
 npm ci
 ```
 
-Detailed command behavior, prerequisites and limitations are maintained in the [operational reference](docs/settings.md); executable definitions remain in `package.json` and the scripts and configuration it references.
+`npm ci` also downloads the Chrome browser used by the pa11y audits into `~/.cache/puppeteer` (about 0.7 GB unpacked on Windows). Detailed command behavior, prerequisites and limitations are maintained in the [operational reference](docs/settings.md); executable definitions remain in `package.json` and the scripts and configuration it references.
 
 ### Local Development
 
@@ -435,6 +436,7 @@ CSS minification and JS bundling/minification are configured. Images use `pictur
 - Maintain `data/menu.json` and the static HTML cards used as fallback content.
 - Check page and public asset changes against the lists in `scripts/build-config.js`, `sw.js`, `manifest.webmanifest` and `sitemap.xml`.
 - Update `CACHE_VERSION` in `sw.js` when cached resources change. A release that changes precached content also needs a new `PRECACHE_FINGERPRINT`; the build rejects a mismatched fingerprint. The operational reference describes [calculation, failure handling and check limitations](docs/settings.md#qadistintegrity).
+- The [dependency reference](docs/settings.md#zależności) describes the version `overrides` in `package.json` and when to remove them.
 - [CHANGELOG.md](docs/CHANGELOG.md) records significant completed changes; update it when task scope permits, or report that an entry is needed.
 - [Completed development plan of 2026-09-23](docs/archive/plans/PLAN-2026-09-23.md), which superseded the 2026-09-19 plan, preserves the completed tasks and their completion conditions; it is an archived document, not an active task list.
 - [Technical audit of 2026-09-23](docs/archive/audits/AUDIT-2026-09-23.md) preserves the reconciled technical findings and their resolution statuses; it is an archived document.
