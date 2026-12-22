@@ -8,7 +8,7 @@
     <meta name="description" content="Przykładowe menu fikcyjnej restauracji Atelier No.02: przystawki, dania główne, zupy, desery oraz autorskie koktajle. Poznaj składniki i ceny w stylu fine dining." />
     <link rel="canonical" href="https://ds-gastronomy-pr02-atelier.netlify.app/menu.html" />
     <meta name="robots" content="index,follow" />
-    <meta name="author" content="KP_Code" />
+    <meta name="author" content="KP_Code Digital Studio" />
     <!-- PWA / UI -->
     <meta name="color-scheme" content="light dark" />
     <meta name="application-name" content="Atelier No.02" />
@@ -31,14 +31,14 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Atelier No.02 — fine dining" />
+    <meta property="og:image:alt" content="Grafika projektu Atelier No.02: sztućce w wieńcu z kłosów, hasło „Profesjonalna Strona dla Gastronomii” i podpis KP_Code." />
     <meta property="og:locale" content="pl_PL" />
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Menu | Atelier No.02" />
     <meta name="twitter:description" content="Poznaj przykładowe menu fikcyjnej restauracji Atelier No.02: dania sezonowe, desery i autorskie koktajle w stylu fine dining." />
     <meta name="twitter:image" content="https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/og-img/og-img-1200x630.jpg" />
-    <meta name="twitter:image:alt" content="Atelier No.02 — fine dining" />
+    <meta name="twitter:image:alt" content="Grafika projektu Atelier No.02: sztućce w wieńcu z kłosów, hasło „Profesjonalna Strona dla Gastronomii” i podpis KP_Code." />
     <meta name="twitter:site" content="@KP_Code_85" />
     <meta name="twitter:creator" content="@KP_Code_85" />
     <!-- Preload fonts -->
@@ -76,34 +76,45 @@
         "@context": "https://schema.org",
         "@graph": [
           {
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-              {
-                "@type": "ListItem",
-                "position": 1,
-                "name": "Strona główna",
-                "item": "https://ds-gastronomy-pr02-atelier.netlify.app/"
-              },
-              {
-                "@type": "ListItem",
-                "position": 2,
-                "name": "Menu",
-                "item": "https://ds-gastronomy-pr02-atelier.netlify.app/menu.html"
-              }
-            ]
+            "@type": "WebSite",
+            "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#website",
+            "url": "https://ds-gastronomy-pr02-atelier.netlify.app/",
+            "name": "Atelier No.02",
+            "description": "Demonstracyjna strona fikcyjnej restauracji fine dining Atelier No.02 — projekt portfolio KP_Code Digital Studio.",
+            "inLanguage": "pl-PL",
+            "author": {
+              "@type": "Organization",
+              "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#author",
+              "name": "KP_Code Digital Studio",
+              "url": "https://www.kpcode.pl/"
+            },
+            "publisher": { "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#author" }
           },
           {
-            "@type": "Organization",
-            "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#organization",
-            "name": "Atelier No.02",
-            "url": "https://ds-gastronomy-pr02-atelier.netlify.app/",
-            "logo": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/logo/logo/logo-light-mode.svg"
+            "@type": "CollectionPage",
+            "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/menu.html#webpage",
+            "url": "https://ds-gastronomy-pr02-atelier.netlify.app/menu.html",
+            "name": "Menu | Atelier No.02",
+            "description": "Przykładowe menu fikcyjnej restauracji Atelier No.02: przystawki, dania główne, zupy, desery oraz autorskie koktajle. Poznaj składniki i ceny w stylu fine dining.",
+            "inLanguage": "pl-PL",
+            "isPartOf": { "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#website" },
+            "breadcrumb": { "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/menu.html#breadcrumb" },
+            "mainEntity": { "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/menu.html#menu" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/menu.html#breadcrumb",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Strona główna", "item": "https://ds-gastronomy-pr02-atelier.netlify.app/" },
+              { "@type": "ListItem", "position": 2, "name": "Menu", "item": "https://ds-gastronomy-pr02-atelier.netlify.app/menu.html" }
+            ]
           },
           {
             "@type": "Menu",
             "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/menu.html#menu",
-            "name": "Menu",
             "url": "https://ds-gastronomy-pr02-atelier.netlify.app/menu.html",
+            "name": "Przykładowe menu Atelier No.02",
+            "description": "Przykładowa karta fikcyjnej restauracji Atelier No.02. Nazwy dań, opisy i ceny powstały na potrzeby demonstracji.",
             "inLanguage": "pl-PL",
             "hasMenuSection": [
               {
@@ -115,76 +126,24 @@
                     "name": "Risotto z Gruszką i Szałwią",
                     "description": "Ryż Carnaroli, karmelizowana gruszka, masło szałwiowe, parmezan dojrzewający.",
                     "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/starters/risotto-960x640.jpg",
-                    "suitableForDiet": "https://schema.org/VegetarianDiet",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "39.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "suitableForDiet": "https://schema.org/VegetarianDiet"
                   },
                   {
                     "@type": "MenuItem",
                     "name": "Carpaccio z Polędwicy",
                     "description": "Polędwica wołowa sezonowana, rukola z oliwą truflową, parmezan, marynowane kapary.",
                     "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/starters/carpaccio-960x640.jpg",
-                    "suitableForDiet": "https://schema.org/GlutenFreeDiet",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "52.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "suitableForDiet": "https://schema.org/GlutenFreeDiet"
                   },
                   {
                     "@type": "MenuItem",
                     "name": "Burrata z Pesto Bazyliowym",
                     "description": "Świeża burrata, pieczone pomidory koktajlowe, pesto z bazylii i pistacji, oliwa z pierwszego tłoczenia.",
                     "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/starters/burrata-960x640.jpg",
-                    "suitableForDiet": "https://schema.org/VegetarianDiet",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "46.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "suitableForDiet": "https://schema.org/VegetarianDiet"
                   }
                 ]
               },
-
               {
                 "@type": "MenuSection",
                 "name": "Dania główne",
@@ -193,76 +152,24 @@
                     "@type": "MenuItem",
                     "name": "Kaczka w Glazurze Burgundowej",
                     "description": "Pierś z kaczki wolno pieczona, redukcja z wina i fig, puree z topinamburu, grillowana cykoria.",
-                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/main-courses/duck-960x640.jpg",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "92.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/main-courses/duck-960x640.jpg"
                   },
                   {
                     "@type": "MenuItem",
                     "name": "Dorsz Atlantycki z Cytrusami",
                     "description": "Sous-vide filet dorsza, pianka cytrynowa, mus z groszku cukrowego, chrupiące chipsy z jarmużu.",
                     "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/main-courses/cod-960x640.jpg",
-                    "suitableForDiet": "https://schema.org/GlutenFreeDiet",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "78.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "suitableForDiet": "https://schema.org/GlutenFreeDiet"
                   },
                   {
                     "@type": "MenuItem",
                     "name": "Ravioli z Pieczoną Dynią",
                     "description": "Ręcznie lepione ravioli, pieczona dynia piżmowa, masło palone z szałwią, chips z parmezanu.",
                     "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/main-courses/ravioli-960x640.jpg",
-                    "suitableForDiet": "https://schema.org/VegetarianDiet",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "64.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "suitableForDiet": "https://schema.org/VegetarianDiet"
                   }
                 ]
               },
-
               {
                 "@type": "MenuSection",
                 "name": "Zupy",
@@ -271,81 +178,24 @@
                     "@type": "MenuItem",
                     "name": "Bulion z Pieczonego Drobiu",
                     "description": "Długo gotowany bulion, pierożki z foie gras, olej z natki pietruszki, warzywa julienne.",
-                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/soups/broth-960x640.jpg",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "32.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/soups/broth-960x640.jpg"
                   },
                   {
                     "@type": "MenuItem",
                     "name": "Krem z Pieczonego Kalafiora",
                     "description": "Kalafior pieczony z laską wanilii, oliwa truflowa, prażone migdały, chip z parmezanu dojrzewającego.",
                     "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/soups/cauliflower-cream-960x640.jpg",
-                    "suitableForDiet": ["https://schema.org/VegetarianDiet", "https://schema.org/GlutenFreeDiet"],
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "28.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "suitableForDiet": ["https://schema.org/VegetarianDiet", "https://schema.org/GlutenFreeDiet"]
                   },
                   {
                     "@type": "MenuItem",
                     "name": "Krem Kokosowy z Trawą Cytrynową",
                     "description": "Mleko kokosowe, trawa cytrynowa, imbir, limonka, piklowane shiitake, olej z kolendry.",
                     "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/soups/coconut-cream-960x640.jpg",
-                    "suitableForDiet": "https://schema.org/VeganDiet",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "31.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Ostrość",
-                        "value": "tak"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "suitableForDiet": "https://schema.org/VeganDiet"
                   }
                 ]
               },
-
               {
                 "@type": "MenuSection",
                 "name": "Kuchnia szefa",
@@ -354,74 +204,22 @@
                     "@type": "MenuItem",
                     "name": "Amuse-Bouche Szefa",
                     "description": "Codziennie nowe trio przekąsek inspirowanych rynkiem lokalnym: tartaletka, marynowany łosoś, sorbet ziołowy.",
-                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/chefs-kitchen/amuse-960x640.jpg",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "29.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/chefs-kitchen/amuse-960x640.jpg"
                   },
                   {
                     "@type": "MenuItem",
                     "name": "Polędwica Sous-Vide",
                     "description": "Polędwica wołowa 48h sous-vide, demi-glace z jałowcem, puree z selera, karmelizowane szalotki.",
-                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/chefs-kitchen/tenderloin-960x640.jpg",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "118.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/chefs-kitchen/tenderloin-960x640.jpg"
                   },
                   {
                     "@type": "MenuItem",
                     "name": "Sandacz z Emulsją Szczypiorkową",
                     "description": "Sandacz z jeziora Rożnowskiego, emulsja szczypiorkowa, kawior z pstrąga, młode warzywa w maśle.",
-                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/chefs-kitchen/zander-960x640.jpg",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "96.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/chefs-kitchen/zander-960x640.jpg"
                   }
                 ]
               },
-
               {
                 "@type": "MenuSection",
                 "name": "Desery",
@@ -430,75 +228,23 @@
                     "@type": "MenuItem",
                     "name": "Cytrusowe Ciasto na Oliwie",
                     "description": "Oliwa z pierwszego tłoczenia, kandyzowana pomarańcza, krem mascarpone z miodem lawendowym.",
-                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/desserts/citrus-cake-960x640.jpg",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "34.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/desserts/citrus-cake-960x640.jpg"
                   },
                   {
                     "@type": "MenuItem",
                     "name": "Mus z Gorzkiej Czekolady",
                     "description": "70% kakao, chrupiące praline z orzechów laskowych, sorbet z wiśni, chrust kakaowy.",
                     "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/desserts/chocolate-mousse-960x640.jpg",
-                    "suitableForDiet": "https://schema.org/GlutenFreeDiet",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "36.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "suitableForDiet": "https://schema.org/GlutenFreeDiet"
                   },
                   {
                     "@type": "MenuItem",
                     "name": "Semifreddo z Owocami Leśnymi",
                     "description": "Ser mascarpone, konfitura z malin i jeżyn, biszkopt migdałowy, chips z białej czekolady.",
-                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/desserts/semifreddo-960x640.jpg",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "33.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/desserts/semifreddo-960x640.jpg"
                   }
                 ]
               },
-
               {
                 "@type": "MenuSection",
                 "name": "Drinki",
@@ -507,75 +253,19 @@
                     "@type": "MenuItem",
                     "name": "Koktajl Szampański",
                     "description": "Szampan brut, syrop malinowy, likier kwiatów czarnego bzu, bitter grejpfrutowy.",
-                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/drinks/cocktail-960x640.jpg",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "47.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/drinks/cocktail-960x640.jpg"
                   },
                   {
                     "@type": "MenuItem",
                     "name": "Old Fashioned",
                     "description": "Bourbon single barrel, bitter pomarańczowy, syrop cukrowy muscovado, skórka pomarańczy palona.",
-                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/drinks/old-fashioned-960x640.jpg",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "41.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ]
+                    "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/drinks/old-fashioned-960x640.jpg"
                   },
                   {
                     "@type": "MenuItem",
                     "name": "Ogrodowy Mocktail",
                     "description": "Tonik ogórkowy, świeży sok z limonki, syrop z białej herbaty, bitter ogrodowy, listki mięty.",
                     "image": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/subpage-menu/drinks/mocktail-960x640.jpg",
-                    "offers": {
-                      "@type": "Offer",
-                      "price": "29.00",
-                      "priceCurrency": "PLN"
-                    },
-                    "additionalProperty": [
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Bezalkoholowe",
-                        "value": "tak"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Alergeny",
-                        "value": "wg obsługi"
-                      },
-                      {
-                        "@type": "PropertyValue",
-                        "name": "Kaloryczność",
-                        "value": "brak danych"
-                      }
-                    ],
                     "suitableForDiet": "https://schema.org/VeganDiet"
                   }
                 ]

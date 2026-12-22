@@ -94,6 +94,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Renamed the privacy policy and terms pages to `privacy-policy.html` and `terms-of-use.html`, updating internal links, SEO metadata, sitemap, build and QA configuration, adding 301 redirects from the former Polish URLs, with the Service Worker cache raised to v1.19.
 - Renamed Polish and mixed-language image directories and files to English kebab-case, updating page, structured-data and menu-data references and regenerating byte-identical optimized variants, with the Service Worker cache raised to v1.20.
 - Standardized demonstration and contact content with a fictional-restaurant footer disclosure, author-attributed `studio@kpcode.pl` and `kpcode.pl` references across pages, legal documents, license and menu PDF, aligned metadata, manifest and screenshots, and removal of the automatic demonstration modal and its storage key, with the Service Worker cache raised to v1.21.
+- Standardized SEO metadata and structured data to present the site as a KP_Code Digital Studio demonstration project, replacing the restaurant `Organization` and menu `Offer` entities with a shared `WebSite` model, reducing the sitemap to canonical URLs and enforcing both in source QA, with the Service Worker cache raised to v1.23.
 
 ### Documentation
 

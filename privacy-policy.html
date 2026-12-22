@@ -8,7 +8,7 @@
     <meta name="description" content="Polityka prywatności serwisu demo Atelier No.02: administrator, zakres danych, cele, podstawy prawne, prawa użytkownika i kontakt." />
     <link rel="canonical" href="https://ds-gastronomy-pr02-atelier.netlify.app/privacy-policy.html" />
     <meta name="robots" content="index,follow" />
-    <meta name="author" content="KP_Code" />
+    <meta name="author" content="KP_Code Digital Studio" />
     <!-- PWA / UI -->
     <meta name="color-scheme" content="light dark" />
     <meta name="application-name" content="Atelier No.02" />
@@ -31,14 +31,14 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Atelier No.02 — fine dining" />
+    <meta property="og:image:alt" content="Grafika projektu Atelier No.02: sztućce w wieńcu z kłosów, hasło „Profesjonalna Strona dla Gastronomii” i podpis KP_Code." />
     <meta property="og:locale" content="pl_PL" />
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Polityka prywatności | Atelier No.02" />
     <meta name="twitter:description" content="Polityka prywatności serwisu demo Atelier No.02: administrator, zakres danych, cele, podstawy prawne, prawa użytkownika i kontakt." />
     <meta name="twitter:image" content="https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/og-img/og-img-1200x630.jpg" />
-    <meta name="twitter:image:alt" content="Atelier No.02 — fine dining" />
+    <meta name="twitter:image:alt" content="Grafika projektu Atelier No.02: sztućce w wieńcu z kłosów, hasło „Profesjonalna Strona dla Gastronomii” i podpis KP_Code." />
     <meta name="twitter:site" content="@KP_Code_85" />
     <meta name="twitter:creator" content="@KP_Code_85" />
     <!-- Preload fonts -->
@@ -76,27 +76,38 @@
         "@context": "https://schema.org",
         "@graph": [
           {
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-              { "@type": "ListItem", "position": 1, "name": "Strona główna", "item": "https://ds-gastronomy-pr02-atelier.netlify.app/" },
-              { "@type": "ListItem", "position": 2, "name": "Polityka prywatności", "item": "https://ds-gastronomy-pr02-atelier.netlify.app/privacy-policy.html" }
-            ]
+            "@type": "WebSite",
+            "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#website",
+            "url": "https://ds-gastronomy-pr02-atelier.netlify.app/",
+            "name": "Atelier No.02",
+            "description": "Demonstracyjna strona fikcyjnej restauracji fine dining Atelier No.02 — projekt portfolio KP_Code Digital Studio.",
+            "inLanguage": "pl-PL",
+            "author": {
+              "@type": "Organization",
+              "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#author",
+              "name": "KP_Code Digital Studio",
+              "url": "https://www.kpcode.pl/"
+            },
+            "publisher": { "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#author" }
           },
           {
             "@type": "WebPage",
             "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/privacy-policy.html#webpage",
-            "name": "Polityka prywatności | Atelier No.02",
             "url": "https://ds-gastronomy-pr02-atelier.netlify.app/privacy-policy.html",
+            "name": "Polityka prywatności | Atelier No.02",
+            "description": "Polityka prywatności serwisu demo Atelier No.02: administrator, zakres danych, cele, podstawy prawne, prawa użytkownika i kontakt.",
             "inLanguage": "pl-PL",
-            "isPartOf": { "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#organization" },
-            "dateModified": "2026-12-18"
+            "isPartOf": { "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#website" },
+            "dateModified": "2026-12-18",
+            "breadcrumb": { "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/privacy-policy.html#breadcrumb" }
           },
           {
-            "@type": "Organization",
-            "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#organization",
-            "name": "Atelier No.02",
-            "url": "https://ds-gastronomy-pr02-atelier.netlify.app/",
-            "logo": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/logo/logo/logo-light-mode.svg"
+            "@type": "BreadcrumbList",
+            "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/privacy-policy.html#breadcrumb",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Strona główna", "item": "https://ds-gastronomy-pr02-atelier.netlify.app/" },
+              { "@type": "ListItem", "position": 2, "name": "Polityka prywatności", "item": "https://ds-gastronomy-pr02-atelier.netlify.app/privacy-policy.html" }
+            ]
           }
         ]
       }

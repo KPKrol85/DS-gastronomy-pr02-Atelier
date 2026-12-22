@@ -39,6 +39,34 @@ const SELF_REFERENCES = [["ogUrl", "og:url"], ["breadcrumbItem", "breadcrumb ter
 const OPEN_TAG = /<([\w-]+)\b[^>]*>/g;
 const TAG_NAME = /^<\s*([\w:-]+)/;
 const TAG_ATTRIBUTE = /\s+([^\s/=>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/y;
+const SITEMAP = "sitemap.xml";
+const ROBOTS = "robots.txt";
+const FAQ_PAGE = "about.html";
+const PROJECT_AUTHOR = "KP_Code Digital Studio";
+const WEBSITE_ID = `${PRODUCTION_ORIGIN}/#website`;
+const SCHEMA_ORIGIN = "https://schema.org";
+const INDEXED = "index, follow";
+// The approved indexing directive and the JSON-LD @graph types of every page; utility pages declare none.
+const PAGE_CONTRACTS = {
+  "index.html": { robots: INDEXED, types: ["WebSite", "WebPage"] },
+  "about.html": { robots: INDEXED, types: ["WebSite", "AboutPage", BREADCRUMB_TYPE, "FAQPage"] },
+  "menu.html": { robots: INDEXED, types: ["WebSite", "CollectionPage", BREADCRUMB_TYPE, "Menu"] },
+  "gallery.html": { robots: INDEXED, types: ["WebSite", "ImageGallery", BREADCRUMB_TYPE] },
+  "contact.html": { robots: INDEXED, types: ["WebSite", "ContactPage", BREADCRUMB_TYPE] },
+  "cookies.html": { robots: INDEXED, types: ["WebSite", "WebPage", BREADCRUMB_TYPE] },
+  "privacy-policy.html": { robots: INDEXED, types: ["WebSite", "WebPage", BREADCRUMB_TYPE] },
+  "terms-of-use.html": { robots: INDEXED, types: ["WebSite", "WebPage", BREADCRUMB_TYPE] },
+  "offline.html": { robots: "noindex, nofollow", types: [] },
+  "thank-you.html": { robots: "noindex, follow", types: [] },
+  "404.html": { robots: "noindex, follow", types: [] },
+};
+const NON_PAGE_TYPES = ["WebSite", BREADCRUMB_TYPE, "Menu"];
+// The visible menu tags that Schema.org expresses as a RestrictedDiet.
+const MENU_DIETS = {
+  "Wegetariańskie": `${SCHEMA_ORIGIN}/VegetarianDiet`,
+  "Wegańskie": `${SCHEMA_ORIGIN}/VeganDiet`,
+  "Bezglutenowe": `${SCHEMA_ORIGIN}/GlutenFreeDiet`,
+};
 const PRECACHE_TEXT_FORMATS = [".html", ".css", ".js", ".json", ".webmanifest", ".svg"];
 
 function read(base, file) {
@@ -157,12 +185,12 @@ function cardField(card, className) {
   return null;
 }
 
-// Each .menu-card__tag in document order; the depth scan ends every <li> at its own closing tag.
-function cardTags(card) {
-  return [...card.matchAll(OPEN_TAG)]
-    .filter((tag) => classNames(tag[0]).includes("menu-card__tag"))
+// The text of each element carrying the class, in document order; the depth scan ends every <li> at its own closing tag.
+function textsWithClass(markup, className) {
+  return [...markup.matchAll(OPEN_TAG)]
+    .filter((tag) => classNames(tag[0]).includes(className))
     .map((tag) => {
-      const element = elementsOf(card, tag[1], tag.index)[0];
+      const element = elementsOf(markup, tag[1], tag.index)[0];
       return element ? elementText(element.content) : null;
     });
 }
@@ -184,7 +212,7 @@ function staticCards(scope, listContent) {
     assert(title, `${position} carries no .card__title`);
     assert(price, `${position} carries no .menu-card__price`);
     assert(description !== null, `${position} carries no .card__text`);
-    return { position, title, price, description, tags: cardTags(card.content) };
+    return { position, title, price, description, tags: textsWithClass(card.content, "menu-card__tag") };
   });
 }
 
@@ -497,12 +525,152 @@ function validateMetadataContract(entries) {
   entries.forEach(validateSelfReference);
 }
 
+function pageContract(page) {
+  assert(Object.hasOwn(PAGE_CONTRACTS, page), `${page} has no indexing and structured data contract in PAGE_CONTRACTS`);
+  return PAGE_CONTRACTS[page];
+}
+
+function validatePagePolicy(page, head) {
+  const directives = (metaContent(head, "name", "robots") || "").toLowerCase().split(",").map((part) => part.trim());
+  assert.equal(directives.join(", "), pageContract(page).robots,
+    `${page}: robots directive "${directives.join(", ")}" breaks the approved indexing policy "${pageContract(page).robots}"`);
+  assert.equal(metaContent(head, "name", "author"), PROJECT_AUTHOR,
+    `${page}: <meta name="author"> must name the project author, ${PROJECT_AUTHOR}`);
+}
+
+// Every object at any depth. One holding only an @id refers to an entity; any other @id declares it.
+function structuredDataObjects(value) {
+  if (Array.isArray(value)) return value.flatMap(structuredDataObjects);
+  if (!value || typeof value !== "object") return [];
+  return [value, ...Object.values(value).flatMap(structuredDataObjects)];
+}
+
+/*
+ The site presents a fictional restaurant, so each page describes itself and the website it belongs
+ to, never an operating business: exactly the contracted node types, references that resolve inside
+ the page, and a page node repeating the page's own canonical, title and description. Returns the
+ page's WebSite node, or null for a utility page.
+*/
+function validateStructuredData({ page, canonical, title, description }, head) {
+  const nodes = structuredDataNodes(page, head);
+  const { types } = pageContract(page);
+  assert.deepEqual(nodes.map((node) => node["@type"]).sort(), [...types].sort(),
+    `${page}: JSON-LD declares ${JSON.stringify(nodes.map((node) => node["@type"]))} where ${JSON.stringify(types)} is approved`);
+  if (!types.length) return null;
+
+  const declared = new Set();
+  const references = [];
+  for (const object of structuredDataObjects(nodes)) {
+    const id = object["@id"];
+    if (id === undefined) continue;
+    if (Object.keys(object).length === 1) {
+      references.push(id);
+      continue;
+    }
+    assert(!declared.has(id), `${page}: JSON-LD declares the entity ${id} more than once`);
+    declared.add(id);
+  }
+  for (const id of references) assert(declared.has(id), `${page}: JSON-LD references ${id}, which the page never declares`);
+
+  const pageNode = nodes.find((node) => node["@id"] === `${canonical}#webpage`);
+  assert(pageNode, `${page}: JSON-LD has no page node identified as ${canonical}#webpage`);
+  for (const [field, expected] of [["url", canonical], ["name", title], ["description", description]]) {
+    assert.equal(pageNode[field], expected,
+      `${page}: JSON-LD ${pageNode["@type"]} ${field} "${pageNode[field]}" does not match the page metadata "${expected}"`);
+  }
+  for (const node of nodes.filter((candidate) => !NON_PAGE_TYPES.includes(candidate["@type"]))) {
+    assert.equal(node.isPartOf?.["@id"], WEBSITE_ID, `${page}: JSON-LD ${node["@type"]} is not part of ${WEBSITE_ID}`);
+  }
+  return nodes.find((node) => node["@type"] === "WebSite");
+}
+
+// One website, one author: every page repeats the homepage's WebSite entity unchanged.
+function validateWebsiteEntity(websites) {
+  const expected = websites.get(HOME_PAGE);
+  assert.equal(expected["@id"], WEBSITE_ID, `${HOME_PAGE}: JSON-LD WebSite is not identified as ${WEBSITE_ID}`);
+  assert.equal(expected.url, `${PRODUCTION_ORIGIN}/`, `${HOME_PAGE}: JSON-LD WebSite url is not the production root`);
+  assert.equal(expected.author?.name, PROJECT_AUTHOR, `${HOME_PAGE}: JSON-LD WebSite is not attributed to ${PROJECT_AUTHOR}`);
+  for (const [page, website] of websites) {
+    assert.deepEqual(website, expected, `${page}: JSON-LD WebSite differs from the entity ${HOME_PAGE} declares`);
+  }
+}
+
+function nodeOfType(page, html, type) {
+  return structuredDataNodes(page, documentHead(page, html)).find((node) => node["@type"] === type);
+}
+
+function validateFaqParity() {
+  const html = composePage(FAQ_PAGE);
+  const markup = html.replace(HTML_COMMENT, "");
+  const questions = textsWithClass(markup, "faq__question");
+  const answers = textsWithClass(markup, "faq__answer");
+  const visible = questions.map((question, index) => [question, answers[index]]);
+  const declared = nodeOfType(FAQ_PAGE, html, "FAQPage").mainEntity
+    .map((question) => [question.name, question.acceptedAnswer?.text]);
+  assert(visible.length && questions.length === answers.length, `${FAQ_PAGE}: visible FAQ questions and answers do not pair up`);
+  assert.equal(declared.length, visible.length,
+    `${FAQ_PAGE}: FAQPage declares ${declared.length} questions where the page shows ${visible.length}`);
+  visible.forEach((entry, index) => assert.deepEqual(declared[index], entry,
+    `${FAQ_PAGE}: FAQPage question ${index + 1} ${JSON.stringify(declared[index])} does not match the visible ${JSON.stringify(entry)}`));
+}
+
+/*
+ The MenuItem a dish is published as. The whole object is compared, so an Offer or an unsupported
+ property added to a demonstration dish is refused along with drifted wording.
+*/
+function menuItemNode(item) {
+  const { basePath, category, slug, variants } = item.image;
+  const { width, height } = variants.reduce((widest, variant) => (variant.width > widest.width ? variant : widest));
+  const diets = item.tags.filter((tag) => Object.hasOwn(MENU_DIETS, tag)).map((tag) => MENU_DIETS[tag]);
+  return {
+    "@type": "MenuItem",
+    name: item.title,
+    description: item.description,
+    image: `${PRODUCTION_ORIGIN}/${basePath}/${category}/${slug}-${width}x${height}.jpg`,
+    ...(diets.length ? { suitableForDiet: diets.length === 1 ? diets[0] : diets } : {}),
+  };
+}
+
+// The static cards already mirror data/menu.json, so the Menu entity is held to the same data and the visible headings.
+function validateMenuStructuredData() {
+  const { items } = JSON.parse(read(rootDir, MENU_DATA));
+  const html = composePage(MENU_PAGE);
+  const markup = html.replace(HTML_COMMENT, "");
+  const categories = listsWith(markup, "data-menu-category").map((list) => tagAttribute(list.tag, "data-menu-category"));
+  const headings = textsWithClass(markup, "section-menu__title");
+  const sections = nodeOfType(MENU_PAGE, html, "Menu").hasMenuSection;
+  assert.deepEqual(sections.map((section) => section.name), headings,
+    `${MENU_PAGE}: Menu sections ${JSON.stringify(sections.map((section) => section.name))} do not match the visible ${JSON.stringify(headings)}`);
+  categories.forEach((category, index) => {
+    const expected = items.filter((item) => item.category === category).map(menuItemNode);
+    const declared = sections[index].hasMenuItem;
+    const scope = `${MENU_PAGE}: MenuSection "${sections[index].name}"`;
+    assert.equal(declared.length, expected.length, `${scope} lists ${declared.length} dishes where ${MENU_DATA} has ${expected.length}`);
+    expected.forEach((item, position) => assert.deepEqual(declared[position], item,
+      `${scope} item ${position + 1} is ${JSON.stringify(declared[position])} where ${MENU_DATA} gives ${JSON.stringify(item)}`));
+  });
+}
+
+// The sitemap lists exactly the canonical addresses of the indexable pages, and nothing it cannot keep current.
+function validateSitemap(entries) {
+  const sitemap = read(rootDir, SITEMAP);
+  const stale = sitemap.match(/<(?:lastmod|changefreq|priority)\b/);
+  assert(!stale, `${SITEMAP} carries the unmaintained element ${stale?.[0]}>`);
+  const listed = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1].trim());
+  const indexable = entries.filter(({ page }) => pageContract(page).robots === INDEXED).map(({ canonical }) => canonical);
+  assert.deepEqual([...listed].sort(), [...indexable].sort(),
+    `${SITEMAP} lists ${JSON.stringify(listed)} where the indexable canonical URLs are ${JSON.stringify(indexable)}`);
+  assert(read(rootDir, ROBOTS).split(/\r?\n/).includes(`Sitemap: ${PRODUCTION_ORIGIN}/${SITEMAP}`),
+    `${ROBOTS} does not reference ${PRODUCTION_ORIGIN}/${SITEMAP}`);
+}
+
 function validateSource() {
   for (const directory of ["css", "js"]) {
     assert(!filesBelow(path.join(rootDir, directory)).some((file) => /\.min\.(css|js)$/.test(file)),
       `Generated production assets found in source ${directory}/`);
   }
   const metadata = [];
+  const websites = new Map();
   for (const page of htmlPages) {
     /*
      Every contract reads the composed page that the servers and the build deliver. Composing also
@@ -512,8 +680,8 @@ function validateSource() {
     const html = composePage(page);
     assert(!/\.min\.(css|js)/.test(html), `${page} references a production bundle`);
     assert(html.includes('href="css/style.css"'), `${page} is missing source CSS`);
-    const entry = REDUCED_ENTRY_PAGES.includes(page) ? "js/core.js" : "js/script.js";
-    assert(html.includes(`src="${entry}"`), `${page} is missing its source JS entry`);
+    const script = REDUCED_ENTRY_PAGES.includes(page) ? "js/core.js" : "js/script.js";
+    assert(html.includes(`src="${script}"`), `${page} is missing its source JS entry`);
 
     const markup = html.replace(HTML_COMMENT, "");
     validateBodyContract(page, markup);
@@ -526,11 +694,19 @@ function validateSource() {
       `${page} is missing <meta name="color-scheme" content="light dark"> in <head>`);
     assert(hasMeta(head, "theme-color", "#ffffff"),
       `${page} is missing <meta name="theme-color" content="#ffffff"> in <head>`);
-    metadata.push(pageMetadata(page, head));
+    const entry = pageMetadata(page, head);
+    metadata.push(entry);
+    validatePagePolicy(page, head);
+    const website = validateStructuredData(entry, head);
+    if (website) websites.set(page, website);
   }
   validateMenuParity();
   validateImageProvenance();
   validateMetadataContract(metadata);
+  validateWebsiteEntity(websites);
+  validateFaqParity();
+  validateMenuStructuredData();
+  validateSitemap(metadata);
 }
 
 // The dist/ file a same-origin reference resolves to; an external address resolves to none.
@@ -634,6 +810,9 @@ function validateDist() {
     }
   }
   assert.equal(read(distDir, "js/bootstrap.js"), read(rootDir, "js/bootstrap.js"), "Stale bootstrap");
+  for (const file of [SITEMAP, ROBOTS]) {
+    assert.equal(read(distDir, file), read(rootDir, file), `Stale production ${file}`);
+  }
   console.log(`Production integrity passed: ${htmlPages.length} pages, CSS/JS, precache, manifest and menu assets.`);
 }
 

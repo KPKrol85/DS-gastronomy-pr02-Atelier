@@ -10,7 +10,7 @@
       content="Galeria fikcyjnej restauracji Atelier No.02: zdjęcia wnętrz, dań, deserów i napojów. Przejrzyj ujęcia oddające charakter lokalu i jego autorskich kompozycji." />
     <link rel="canonical" href="https://ds-gastronomy-pr02-atelier.netlify.app/gallery.html" />
     <meta name="robots" content="index,follow" />
-    <meta name="author" content="KP_Code" />
+    <meta name="author" content="KP_Code Digital Studio" />
     <!-- PWA / UI -->
     <meta name="color-scheme" content="light dark" />
     <meta name="application-name" content="Atelier No.02" />
@@ -33,14 +33,14 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Atelier No.02 — fine dining" />
+    <meta property="og:image:alt" content="Grafika projektu Atelier No.02: sztućce w wieńcu z kłosów, hasło „Profesjonalna Strona dla Gastronomii” i podpis KP_Code." />
     <meta property="og:locale" content="pl_PL" />
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Galeria | Atelier No.02" />
     <meta name="twitter:description" content="Zobacz galerię fikcyjnej restauracji Atelier No.02: wnętrza, dania, desery i napoje w obiektywie." />
     <meta name="twitter:image" content="https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/og-img/og-img-1200x630.jpg" />
-    <meta name="twitter:image:alt" content="Atelier No.02 — fine dining" />
+    <meta name="twitter:image:alt" content="Grafika projektu Atelier No.02: sztućce w wieńcu z kłosów, hasło „Profesjonalna Strona dla Gastronomii” i podpis KP_Code." />
     <meta name="twitter:site" content="@KP_Code_85" />
     <meta name="twitter:creator" content="@KP_Code_85" />
     <!-- Preload fonts -->
@@ -78,18 +78,37 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "WebSite",
+            "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#website",
+            "url": "https://ds-gastronomy-pr02-atelier.netlify.app/",
+            "name": "Atelier No.02",
+            "description": "Demonstracyjna strona fikcyjnej restauracji fine dining Atelier No.02 — projekt portfolio KP_Code Digital Studio.",
+            "inLanguage": "pl-PL",
+            "author": {
+              "@type": "Organization",
+              "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#author",
+              "name": "KP_Code Digital Studio",
+              "url": "https://www.kpcode.pl/"
+            },
+            "publisher": { "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#author" }
+          },
+          {
+            "@type": "ImageGallery",
+            "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/gallery.html#webpage",
+            "url": "https://ds-gastronomy-pr02-atelier.netlify.app/gallery.html",
+            "name": "Galeria | Atelier No.02",
+            "description": "Galeria fikcyjnej restauracji Atelier No.02: zdjęcia wnętrz, dań, deserów i napojów. Przejrzyj ujęcia oddające charakter lokalu i jego autorskich kompozycji.",
+            "inLanguage": "pl-PL",
+            "isPartOf": { "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#website" },
+            "breadcrumb": { "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/gallery.html#breadcrumb" }
+          },
+          {
             "@type": "BreadcrumbList",
+            "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/gallery.html#breadcrumb",
             "itemListElement": [
               { "@type": "ListItem", "position": 1, "name": "Strona główna", "item": "https://ds-gastronomy-pr02-atelier.netlify.app/" },
               { "@type": "ListItem", "position": 2, "name": "Galeria", "item": "https://ds-gastronomy-pr02-atelier.netlify.app/gallery.html" }
             ]
-          },
-          {
-            "@type": "Organization",
-            "@id": "https://ds-gastronomy-pr02-atelier.netlify.app/#organization",
-            "name": "Atelier No.02",
-            "url": "https://ds-gastronomy-pr02-atelier.netlify.app/",
-            "logo": "https://ds-gastronomy-pr02-atelier.netlify.app/assets/img-optimized/logo/logo/logo-light-mode.svg"
           }
         ]
       }

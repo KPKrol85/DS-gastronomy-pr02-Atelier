@@ -100,7 +100,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 - command: `npm run qa:source`
 - definition: [`scripts/validate-dist.js`](../scripts/validate-dist.js)
-- what it does: Sprawdza brak wygenerowanych minifikowanych plików w css/js oraz kontrakty złożonych stron, w tym znaczniki partiali i brak ręcznie wklejonego nagłówka lub stopki w szablonach.
+- what it does: Sprawdza brak wygenerowanych minifikowanych plików w css/js oraz kontrakty złożonych stron, w tym znaczniki partiali i brak ręcznie wklejonego nagłówka lub stopki w szablonach. Kontrakt SEO obejmuje autora, dyrektywę robots i zestaw typów JSON-LD każdej strony (`PAGE_CONTRACTS`), wspólną encję `WebSite`, referencje `@id`, zgodność węzła strony z canonical, tytułem i opisem, zgodność `FAQPage` z widocznym FAQ i `Menu` z `data/menu.json` oraz `sitemap.xml` równą liście indeksowanych adresów canonical. Nową stronę dodaj do `htmlPages` w `scripts/build-config.js` i do `PAGE_CONTRACTS`. Kontrola nie sprawdza słownika Schema.org ani uprawnień do wyników rozszerzonych.
 
 ### `qa:html`
 
@@ -137,7 +137,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 - command: `npm run qa:dist:integrity`
 - definition: [`scripts/validate-dist.js`](../scripts/validate-dist.js), [`scripts/build-config.js`](../scripts/build-config.js), [`sw.js`](../sw.js)
-- what it does: Sprawdza 11 stron, zasoby, CSS, manifest, obrazy menu, bootstrap i precache SW; porównuje każdą stronę dist ze złożonym szablonem po przekształceniu produkcyjnym; odrzuca źródła, znaczniki i partiale w dist. Oblicza również SHA-256 z wpisów `FILES_TO_CACHE` i wskazanych plików w dist, normalizując końce linii plików tekstowych do LF, i porównuje go z `PRECACHE_FINGERPRINT` w `sw.js`. Niezgodność przerywa kontrolę oraz `npm run build` i wypisuje `CACHE_VERSION`, zapisany oraz obliczony skrót. Dla wydania zmieniającego precache należy podnieść `CACHE_VERSION`, zapisać obliczony fingerprint i ponowić build; kontrola nie sprawdza wzrostu wersji względem poprzedniego wydania.
+- what it does: Sprawdza 11 stron, zasoby, CSS, manifest, obrazy menu, bootstrap, `sitemap.xml`, `robots.txt` i precache SW; porównuje każdą stronę dist ze złożonym szablonem po przekształceniu produkcyjnym; odrzuca źródła, znaczniki i partiale w dist. Oblicza również SHA-256 z wpisów `FILES_TO_CACHE` i wskazanych plików w dist, normalizując końce linii plików tekstowych do LF, i porównuje go z `PRECACHE_FINGERPRINT` w `sw.js`. Niezgodność przerywa kontrolę oraz `npm run build` i wypisuje `CACHE_VERSION`, zapisany oraz obliczony skrót. Dla wydania zmieniającego precache należy podnieść `CACHE_VERSION`, zapisać obliczony fingerprint i ponowić build; kontrola nie sprawdza wzrostu wersji względem poprzedniego wydania.
 
 ### `qa:dist:html`
 
