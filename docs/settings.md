@@ -88,7 +88,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 - command: `npm run images:build`
 - definition: [`scripts/images/build-images.js`](../scripts/images/build-images.js)
-- what it does: Osobny generator obrazów assets/img-src/ → assets/img-optimized/. Zastępuje zawartość katalogu wynikowego wariantami odpowiadającymi źródłom i kopiuje SVG; wynik pozostaje śledzony w Git. Nie jest częścią builda. AVIF powstaje z `quality: 45` i `tune: "ssim"` (sharp 0.35 domyślnie używa `iq`). Śledzone obrazy wygenerował sharp 0.33.5: sharp 0.35.6 odtwarza identyczne JPEG, WebP i SVG, ale inne bajty AVIF. Ponowna generacja zmieni więc także precache'owany `hero/hero-768x614.avif`, co wymaga podniesienia `CACHE_VERSION` i nowego fingerprintu.
+- what it does: Osobny generator obrazów assets/img-src/ → assets/img-optimized/. Zastępuje zawartość katalogu wynikowego wariantami odpowiadającymi źródłom i kopiuje SVG; wynik pozostaje śledzony w Git. Nie jest częścią builda. AVIF powstaje z `quality: 45` i `tune: "ssim"` (sharp 0.35 domyślnie używa `iq`). Śledzone obrazy wygenerował sharp 0.33.5, z wyjątkiem wariantów `og-img/` z sharp 0.35.6. Obrazy z wersji 0.33.5 sharp 0.35.6 odtwarza jako identyczne JPEG, WebP i SVG, ale z innymi bajtami AVIF. Ponowna generacja zmieni więc także precache'owany `hero/hero-768x614.avif`, co wymaga podniesienia `CACHE_VERSION` i nowego fingerprintu.
 
 ### `lint`
 
