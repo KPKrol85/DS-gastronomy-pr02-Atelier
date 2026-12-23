@@ -6,7 +6,7 @@
 
 Atelier No.02 to demonstracyjna, wielostronicowa witryna fikcyjnej restauracji fine dining, opracowana przez KP_Code Digital Studio. Statyczne strony HTML są uzupełniane modułami JavaScript i wspólnym arkuszem CSS.
 
-Projekt obejmuje stronę główną, informacje o restauracji, menu, galerię, kontakt, strony prawne oraz widoki offline, potwierdzenia formularza i 404. Nie zawiera systemu rezerwacji ani własnego backendu; formularz kontaktowy jest skonfigurowany do obsługi przez Netlify Forms.
+Projekt obejmuje stronę główną, informacje o restauracji, menu, galerię, kontakt, strony prawne oraz widoki offline, potwierdzenia formularza i 404. Nie zawiera systemu rezerwacji ani własnego backendu; formularz kontaktowy jest skonfigurowany do obsługi przez Netlify Forms. Menu, ceny, opinie i historia lokalu są przykładowe, natomiast telefon, e-mail, adres i mapa należą do autora projektu, KP_Code Digital Studio.
 
 ### Wersja online
 
@@ -18,7 +18,7 @@ Projekt obejmuje stronę główną, informacje o restauracji, menu, galerię, ko
 - Galeria z grupowanym lightboxem, podpisami, licznikiem, nawigacją klawiaturą i gestami oraz trybem pełnoekranowym.
 - Nawigacja z rozwijanymi sekcjami i mobilnym panelem z obsługą fokusa.
 - Motywy jasny i ciemny, preferencja systemowa oraz lokalny zapis wyboru użytkownika.
-- Formularz kontaktowy z natywnym POST, honeypotem, walidacją pól i komunikatem trwającej wysyłki. JavaScript nie symuluje udanej dostawy; rzeczywisty odbiór przez Netlify nie został sprawdzony.
+- Formularz kontaktowy z natywnym POST, honeypotem, walidacją pól, komunikatem trwającej wysyłki i blokadą wysyłki bez połączenia. JavaScript nie symuluje udanej dostawy; rzeczywisty odbiór przez Netlify nie został sprawdzony.
 - Komunikaty online/offline oraz informacja w stopce o fikcyjnej restauracji i demonstracyjnym projekcie KP_Code Digital Studio.
 
 ### Stack technologiczny
@@ -30,17 +30,25 @@ Projekt obejmuje stronę główną, informacje o restauracji, menu, galerię, ko
 
 ### Architektura
 
-Każda podstrona ma własny szablon HTML w katalogu głównym. Wspólny nagłówek i stopka istnieją wyłącznie w `partials/header.html` i `partials/footer.html`; szablony wskazują je całowierszowymi znacznikami `<!-- partial:header -->` i `<!-- partial:footer -->`. Funkcja `composeHtml()` w `scripts/build-config.js` wstawia partiale, zanim strona trafi do przeglądarki: serwer deweloperski w pamięci przy każdym żądaniu, a build przed zapisem do `dist/`. Przeglądarka zawsze otrzymuje więc kompletny statyczny dokument, także bez JavaScript. `js/script.js` uruchamia `js/app/init.js`, który rozdziela inicjalizatory wspólne i funkcje stron według `data-page`. `js/core.js` jest mniejszym wejściem używanym przez strony prawne i stronę 404.
+Każda podstrona ma własny szablon HTML w katalogu głównym. Wspólny nagłówek i stopka istnieją wyłącznie w `partials/header.html` i `partials/footer.html`; szablony wskazują je całowierszowymi znacznikami `<!-- partial:header -->` i `<!-- partial:footer -->`. Funkcja `composeHtml()` w `scripts/build-config.js` wstawia partiale, zanim strona trafi do przeglądarki: serwer deweloperski w pamięci przy każdym żądaniu, a build przed zapisem do `dist/`. Przeglądarka zawsze otrzymuje więc kompletny statyczny dokument, także bez JavaScript.
 
-`css/style.css` importuje warstwy `base`, `layout`, `components` i `pages`. Źródłowy HTML ładuje zwykły CSS i wejścia ES Modules. PostCSS oraz esbuild zapisują bundle `.min.css` i `.min.js` wyłącznie w `dist/`; build przekształca odwołania w złożonych kopiach HTML. Osobny `js/bootstrap.js` synchronizuje kolor motywu i rejestruje Service Workera.
+Szablon ładuje jedno z dwóch wejść ES Modules oraz osobny bootstrap:
+
+| Skrypt | Strony | Zakres |
+| --- | --- | --- |
+| `js/script.js` → `js/app/init.js` | `index`, `about`, `menu`, `gallery`, `contact`, `offline`, `thank-you` | Inicjalizatory wspólne, komunikaty o połączeniu i funkcje strony wybrane według `data-page` w `<body>`. |
+| `js/core.js` | `cookies`, `privacy-policy`, `terms-of-use`, `404` | Wyłącznie inicjalizatory wspólne: ikony, linki i kotwice, nawigacja, reveal i przełącznik motywu. |
+| `js/bootstrap.js` | wszystkie, poza bundle'ami | Synchronizacja koloru motywu i rejestracja Service Workera. |
+
+Skrypt inline w `<head>` każdego szablonu ustawia motyw przed pierwszym renderowaniem. `css/style.css` importuje warstwy `base`, `layout`, `components` i `pages`; tokeny projektowe znajdują się w `css/base/tokens.css`. Źródłowy HTML ładuje zwykły CSS i wejścia ES Modules, a PostCSS i esbuild zapisują bundle `.min.css` i `.min.js` wyłącznie w `dist/`, gdzie build przekształca odwołania w złożonych kopiach HTML.
+
+Podział na źródła i pliki generowane oraz kontrakty obejmujące wiele plików opisuje [referencja własności plików](docs/settings.md#własność-plików).
 
 ### Struktura projektu
 
 ```text
 ./
-├── .github/
-│   └── workflows/
-│       └── ci.yml          # workflow CI: kontrole źródeł i paczki
+├── .github/workflows/ci.yml   # workflow CI: kontrole źródeł i paczki
 ├── index.html
 ├── about.html
 ├── menu.html
@@ -52,20 +60,26 @@ Każda podstrona ma własny szablon HTML w katalogu głównym. Wspólny nagłów
 ├── offline.html
 ├── thank-you.html
 ├── 404.html
-├── partials/               # jedyne źródło wspólnego nagłówka i stopki
+├── partials/                  # jedyne źródło wspólnego nagłówka i stopki
 │   ├── header.html
 │   └── footer.html
-├── css/                    # wyłącznie źródła CSS
-├── js/                     # źródła: wejścia, bootstrap, app/, core/, features/
-├── data/menu.json
+├── css/                       # wyłącznie źródła CSS
+│   ├── style.css              # wejście importujące warstwy
+│   └── base/, layout/, components/, pages/
+├── js/                        # wyłącznie źródła JavaScript
+│   ├── script.js              # pełne wejście
+│   ├── core.js                # ograniczone wejście
+│   ├── bootstrap.js           # kolor motywu i rejestracja Service Workera
+│   └── app/, core/, features/
+├── data/menu.json             # kanoniczne dane menu
 ├── assets/
-│   ├── img-src/            # źródła obrazów
-│   ├── img-optimized/      # wygenerowane warianty
+│   ├── img-src/               # źródła obrazów
+│   ├── img-optimized/         # wygenerowane warianty (śledzone w Git)
 │   ├── fonts/
 │   ├── icons/
 │   └── docs/menu.pdf
 ├── scripts/
-│   ├── build-config.js
+│   ├── build-config.js        # rejestr stron, partiali i plików paczki
 │   ├── build-dist.js
 │   ├── validate-dist.js
 │   ├── dev-server.js
@@ -74,36 +88,32 @@ Każda podstrona ma własny szablon HTML w katalogu głównym. Wspólny nagłów
 │   ├── qa-server.js
 │   └── images/build-images.js
 ├── docs/
-│   ├── archive/            # zarchiwizowane dokumenty projektu
-│   │   ├── audits/
-│   │   │   ├── AUDIT-2026-09-23.md
-│   │   │   └── daily-AUDIT-2026-09-19.md
-│   │   ├── improvements/   # zakończone analizy i usprawnienia UI, QUALITY, UX
-│   │   │   ├── IMPROVEMENTS-UI-2026-09-24.md
-│   │   │   ├── IMPROVEMENTS-QUALITY-2026-09-25.md
-│   │   │   └── IMPROVEMENTS-UX-2026-09-26.md
-│   │   └── plans/
-│   │       ├── PLAN-2026-09-19.md
-│   │       └── PLAN-2026-09-23.md
-│   ├── CHANGELOG.md        # zapis znaczących zmian
-│   ├── CONTEXT-PROJECT.md  # techniczny kontekst projektu
-│   └── settings.md         # opis skryptów npm i workflow
-├── dist/                   # generated production package (ignored)
+│   ├── CHANGELOG.md           # zapis znaczących zmian
+│   ├── settings.md            # referencja operacyjna i techniczna
+│   └── archive/               # audits/, improvements/, plans/
+├── dist/                      # wygenerowana paczka produkcyjna (ignorowana)
 ├── manifest.webmanifest
 ├── sw.js
 ├── robots.txt
 ├── sitemap.xml
-├── _headers
-├── _redirects
+├── _headers                   # nagłówki HTTP Netlify
+├── _redirects                 # przekierowania Netlify i odpowiedź 404
+├── .htmlvalidate.json
+├── .pa11yci
+├── eslint.config.mjs
+├── postcss.config.js
 ├── package.json
 ├── package-lock.json
-├── AGENTS.md               # lokalne instrukcje pracy agenta
+├── AGENTS.md                  # zasady pracy agentów w repozytorium
+├── CLAUDE.md                  # odsyłacz do AGENTS.md
+├── IMPROVEMENTS-TECH.md       # otwarte propozycje usprawnień technicznych
+├── README.md
 └── LICENSE.md
 ```
 
 ### Instalacja
 
-Wymagane są npm oraz Node.js w zakresie `^22.23.5` (od `22.23.5` do wersji poniżej `23.0.0`), zadeklarowanym w polu `engines` w `package.json` i używanym przez CI. Dolna granica odpowiada aktualnemu wydaniu bezpieczeństwa linii LTS 22; inne linie Node.js nie zostały zweryfikowane. Zweryfikowane środowisko: Node.js `22.23.5` i npm `10.9.9` na Windows x64.
+Wymagane są npm oraz Node.js w zakresie `^22.23.5` (od `22.23.5` do wersji poniżej `23.0.0`), zadeklarowanym w polu `engines` w `package.json` i używanym przez CI. Zweryfikowane środowisko: Node.js `22.23.5` i npm `10.9.9` na Windows x64; inne linie Node.js nie zostały zweryfikowane.
 
 ```bash
 npm ci
@@ -138,7 +148,7 @@ Po zmianie źródeł obrazów dostępny jest osobny workflow:
 npm run images:build
 ```
 
-Generator zastępuje zawartość `assets/img-optimized/`, zapisując warianty odpowiadające źródłom w `assets/img-src/`.
+Generator zastępuje zawartość `assets/img-optimized/`, zapisując warianty odpowiadające źródłom w `assets/img-src/`. Obsługiwane formaty, nazewnictwo i skutki dla cache opisuje [referencja generatora](docs/settings.md#imagesbuild).
 
 ### Testy i walidacja
 
@@ -160,7 +170,7 @@ Do pojedynczych kontroli, które same uruchamiają serwer, używaj [`npm run qa:
 
 Workflow GitHub Actions [CI](.github/workflows/ci.yml) uruchamia się przy push do `main`, przy pull requeście kierowanym do `main` oraz ręcznie przez `workflow_dispatch`. Nowsze uruchomienie anuluje wcześniejsze w tej samej grupie, wyznaczonej przez nazwę workflow, zdarzenie i referencję Git.
 
-Jedno zadanie działa na `ubuntu-latest` z limitem 30 minut. Pobiera repozytorium, konfiguruje Node.js według `engines.node` z `package.json` i używa cache npm opartego na `package-lock.json`. Następnie wykonuje kolejno następujące polecenia.
+Jedno zadanie na `ubuntu-latest` używa Node.js według `engines.node` z `package.json` i wykonuje kolejno poniższe polecenia. Limit czasu, cache npm i zakres uprawnień opisuje [referencja CI](docs/settings.md#ci-i-ręczne-wdrożenie).
 
 1. `npm ci` — instalacja zależności z pliku lock.
 2. `npm run qa` — ESLint, integralność źródeł, walidacja HTML, linki lokalne i dostępność.
@@ -175,7 +185,7 @@ Repozytorium przygotowuje statyczną paczkę `dist/` oraz pliki `_headers` i `_r
 
 `_headers` stosuje do wszystkich adresów jedną politykę bezpieczeństwa z restrykcyjnym Content Security Policy. Strony, Service Worker, manifest, CSS, JS i dane mają `Cache-Control: no-cache`, a pliki w `assets/` — `public, max-age=86400`. Manifest ma jawny typ `application/manifest+json`. Lokalne serwery nie interpretują tego pliku, dlatego nagłówki trzeba sprawdzić po wdrożeniu. Uzasadnienie dyrektyw, utrzymanie skrótów CSP i ograniczenia opisuje [referencja nagłówków](docs/settings.md#nagłówki-http-i-cache).
 
-Formularz w `contact.html` ma oznaczenia Netlify Forms, ukryte pole `form-name`, honeypot i przekierowanie do `thank-you.html`. Obsługa zgłoszeń zależy od konfiguracji hostingu; lokalny serwer nie potwierdza ich dostawy. Strona kontaktowa zawiera również bezpośrednio osadzoną mapę Google Maps.
+Formularz w `contact.html` ma oznaczenia Netlify Forms, ukryte pole `form-name`, honeypot i przekierowanie do `thank-you.html`. Obsługa zgłoszeń zależy od konfiguracji hostingu; lokalny serwer nie potwierdza ich dostawy. Pod adresem innym niż domena produkcyjna strona pokazuje dodatkowo bezpośredni kontakt do autora. Strona kontaktowa zawiera również osadzoną mapę Google Maps, jedyny zasób zewnętrzny dopuszczony przez CSP.
 
 ### Dostępność
 
@@ -189,15 +199,17 @@ Każda strona zawiera tytuł, opis i autora (`KP_Code Digital Studio`). Osiem st
 
 ### PWA i obsługa offline
 
-`manifest.webmanifest` definiuje widok `standalone`, `start_url` i `scope` ustawione na `/`, ikony 192/512 px, zrzuty ekranu oraz skróty do menu, galerii i kontaktu. Źródłem Service Workera jest ręcznie utrzymywany `sw.js` z odwołaniami źródłowymi; build przekształca wyłącznie ścieżki CSS/JS w jego kopii w `dist/`. Precache obejmuje oba bundle, bootstrap oraz favicony 16/32 px używane także przez stronę offline.
+`manifest.webmanifest` definiuje widok `standalone`, `start_url` i `scope` ustawione na `/`, ikony 192/512 px, zrzuty ekranu oraz skróty do menu, galerii i kontaktu. Źródłem Service Workera jest ręcznie utrzymywany `sw.js` z odwołaniami źródłowymi; build przekształca wyłącznie ścieżki CSS/JS w jego kopii w `dist/`.
 
-Nazwa cache workera ma postać `atelierno02-v${CACHE_VERSION}`, gdzie `CACHE_VERSION` jest utrzymywane w `sw.js`. Wybrane strony i zasoby są precache'owane; nawigacja korzysta z sieci, następnie zapisanej strony lub `offline.html`. Pozostałe żądania GET korzystają najpierw z cache. Podczas instalacji worker pobiera precache z pominięciem cache HTTP, a podczas aktywacji usuwa cache o innych nazwach. Cache Storage działa niezależnie od nagłówków `Cache-Control`.
+Precache obejmuje siedem stron treściowych, `offline.html`, arkusz CSS, oba bundle JS, bootstrap, dane menu, manifest, ikony 16/32/192/512 px, logo i jeden wariant obrazu hero. `contact.html`, `thank-you.html` i `404.html` nie są precache'owane; strona kontaktowa jest dostępna offline dopiero po wcześniejszym otwarciu. Fonty i pozostałe obrazy trafiają do cache przy pierwszym użyciu.
 
-Obsługa offline zależy od udanej rejestracji, instalacji i dostępnych zasobów cache; żądania POST formularza nie są obsługiwane przez worker. W izolowanym lokalnym Chrome, na serwerze symulującym nagłówki Netlify, sprawdzono rejestrację produkcyjnego workera, wszystkie 20 wpisów precache, migrację z cache w wersji 1.24, zapisane strony i favicony offline oraz fallback nawigacji. Instalowalności PWA ani wdrożonej witryny nie zweryfikowano.
+Nazwa cache workera ma postać `atelierno02-v${CACHE_VERSION}`, gdzie `CACHE_VERSION` jest utrzymywane w `sw.js`. Nawigacja korzysta z sieci, następnie zapisanej strony lub `offline.html`, a pozostałe żądania GET najpierw z cache. Podczas instalacji worker pobiera precache z pominięciem cache HTTP, a podczas aktywacji usuwa cache o innych nazwach. Cache Storage działa niezależnie od nagłówków `Cache-Control`.
+
+Obsługa offline zależy od udanej rejestracji, instalacji i dostępnych zasobów cache; żądania POST formularza nie są obsługiwane przez worker. W lokalnym Chrome sprawdzono instalację produkcyjnego workera w wersji 1.25, wszystkie 21 wpisów precache, migrację z cache 1.24, zapisane strony i favicony offline oraz fallback nawigacji. Instalowalności PWA ani wdrożonej witryny nie zweryfikowano.
 
 ### Wydajność
 
-Skonfigurowano minifikację CSS i bundling/minifikację JS. Obrazy korzystają z `picture`, `srcset`, AVIF/WebP, wymiarów i selektywnego `loading="lazy"`. Strona główna preloaduje fonty i obraz hero, a deklaracje fontów używają `font-display: swap`. Nie podano wyników Lighthouse ani Core Web Vitals.
+Skonfigurowano minifikację CSS i bundling/minifikację JS. Obrazy korzystają z `picture`, `srcset`, AVIF/WebP, wymiarów i selektywnego `loading="lazy"`. Osiem stron treściowych preloaduje dwa fonty, a strona główna także obraz hero; deklaracje fontów używają `font-display: swap`. Nie podano wyników Lighthouse ani Core Web Vitals.
 
 ### Dane i trwałość stanu
 
@@ -209,17 +221,22 @@ Skonfigurowano minifikację CSS i bundling/minifikację JS. Obrazy korzystają z
 
 - Edytuj źródła CSS i moduły JS; przed preview lub wydaniem uruchom `npm run build`; nie poprawiaj ręcznie plików `.min.css` i `.min.js`.
 - Wspólny nagłówek i stopkę edytuj wyłącznie w `partials/header.html` i `partials/footer.html`. Każdy szablon strony zawiera dokładnie jeden znacznik `<!-- partial:header -->` i jeden `<!-- partial:footer -->`; brakujący, powtórzony lub nieznany znacznik oraz wklejony blok nagłówka lub stopki przerywają QA i build. Lokalne ścieżki w partialach oraz w `404.html` i `offline.html` zapisuj od `/`, ponieważ obie strony są serwowane pod dowolnym adresem; ścieżkę względną odrzuca QA.
-- Utrzymuj dane w `data/menu.json` oraz statyczne karty HTML pełniące rolę fallbacku.
-- Zmiany stron i publicznych zasobów zestawiaj z listami w `scripts/build-config.js`, `sw.js`, `manifest.webmanifest` i `sitemap.xml`.
+- Pozycje menu utrzymuj w `data/menu.json` razem ze statycznymi kartami, danymi strukturalnymi i plikiem `assets/docs/menu.pdf`. QA nie sprawdza zgodności PDF.
+- Przed dodaniem strony, zmianą danych menu, domeny, obrazów lub zasobów precache skorzystaj z [listy zmian obejmujących wiele plików](docs/settings.md#zmiany-obejmujące-wiele-plików).
 - Po zmianach zasobów cache aktualizuj `CACHE_VERSION` w `sw.js`. Wydanie zmieniające zawartość precache wymaga także nowego `PRECACHE_FINGERPRINT`; build odrzuca niezgodny fingerprint. [Sposób obliczania, postępowanie przy błędzie i ograniczenia kontroli](docs/settings.md#qadistintegrity) są opisane w referencji operacyjnej.
 - Po zmianie skryptu inline w szablonie zaktualizuj jego skrót SHA-256 w `_headers`; brakujący lub zbędny skrót odrzucają `npm run qa` i `npm run build`, podając oczekiwaną wartość. To kontrola statyczna: działanie CSP w przeglądarce i nagłówki trzeba sprawdzić po wdrożeniu. [Zasady i ograniczenia](docs/settings.md#content-security-policy) opisuje referencja operacyjna.
 - Wymuszone wersje zależności w `package.json` (`overrides`) i warunki ich usunięcia opisuje [referencja zależności](docs/settings.md#zależności).
-- [CHANGELOG.md](docs/CHANGELOG.md) jest zapisem znaczących ukończonych zmian; aktualizuj go, gdy zakres zadania na to pozwala, lub zgłoś potrzebę wpisu.
-- [Zakończony plan rozwoju z 2026-09-23](docs/archive/plans/PLAN-2026-09-23.md), który zastąpił plan z 2026-09-19, zachowuje ukończone zadania i warunki ich ukończenia; jest dokumentem archiwalnym, a nie aktywną listą zadań.
-- [Audyt techniczny z 2026-09-23](docs/archive/audits/AUDIT-2026-09-23.md) zachowuje uzgodnione ustalenia techniczne i statusy ich rozwiązania; jest dokumentem archiwalnym.
-- [Zakończony plan rozwoju z 2026-09-19](docs/archive/plans/PLAN-2026-09-19.md) zachowuje ukończony plan wdrożenia wraz z zapisem weryfikacji; jest dokumentem archiwalnym, a nie aktywną listą zadań.
-- [Zamknięty audyt frontendowy z 2026-09-19](docs/archive/audits/daily-AUDIT-2026-09-19.md) zachowuje historyczne ustalenia audytu i statusy ich rozwiązania.
-- Raporty [UI](docs/archive/improvements/IMPROVEMENTS-UI-2026-09-24.md), [QUALITY](docs/archive/improvements/IMPROVEMENTS-QUALITY-2026-09-25.md) i [UX](docs/archive/improvements/IMPROVEMENTS-UX-2026-09-26.md) w `docs/archive/improvements/` zachowują analizy, ukończone usprawnienia i zapisane ograniczenia weryfikacji.
+
+### Dokumentacja
+
+| Dokument | Rola |
+| --- | --- |
+| [README.md](README.md) | Dwujęzyczny przegląd projektu, architektury i podstawowych instrukcji. |
+| [docs/settings.md](docs/settings.md) | Szczegóły poleceń, własności plików, zależności, nagłówków HTTP, CI i wdrożenia. |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Znaczące ukończone zmiany i zasady ich zapisu. |
+| [IMPROVEMENTS-TECH.md](IMPROVEMENTS-TECH.md) | Otwarte propozycje usprawnień technicznych; niewdrożone. |
+| [AGENTS.md](AGENTS.md) | Zasady pracy agentów oraz cyklu życia planów, audytów i raportów. |
+| [docs/archive/](docs/archive/) | Zamknięte [audyty](docs/archive/audits/), [plany](docs/archive/plans/) i [raporty usprawnień](docs/archive/improvements/). Mają charakter historyczny i mogą wskazywać dawne ścieżki. |
 
 ### Licencja
 
@@ -235,7 +252,7 @@ Siedem ikon SVG w `assets/icons/svg-icon/` zawiera informacje o Font Awesome Fre
 
 Atelier No.02 is a multi-page demonstration website for a fictional fine dining restaurant, developed by KP_Code Digital Studio. Static HTML pages are enhanced with JavaScript modules and a shared CSS stylesheet.
 
-The project includes a homepage, restaurant information, menu, gallery, contact, legal pages, and offline, form confirmation and 404 views. It has no booking system or custom backend; the contact form is configured for Netlify Forms handling.
+The project includes a homepage, restaurant information, menu, gallery, contact, legal pages, and offline, form confirmation and 404 views. It has no booking system or custom backend; the contact form is configured for Netlify Forms handling. The menu, prices, reviews and restaurant history are sample content, while the phone number, email, address and map belong to the project author, KP_Code Digital Studio.
 
 ### Live Version
 
@@ -247,7 +264,7 @@ The project includes a homepage, restaurant information, menu, gallery, contact,
 - Gallery with grouped lightboxes, captions, counters, keyboard and gesture navigation, and fullscreen mode.
 - Navigation with dropdown sections and a mobile panel with focus handling.
 - Light and dark themes, system preference support and browser-local persistence of the user's choice.
-- Contact form with native POST, a honeypot, field validation and submission progress feedback. JavaScript does not simulate successful delivery; actual Netlify receipt has not been checked.
+- Contact form with native POST, a honeypot, field validation, submission progress feedback and blocked submission without a connection. JavaScript does not simulate successful delivery; actual Netlify receipt has not been checked.
 - Online/offline notices and a footer notice identifying the fictional restaurant and the KP_Code Digital Studio demonstration project.
 
 ### Tech Stack
@@ -259,17 +276,25 @@ The project includes a homepage, restaurant information, menu, gallery, contact,
 
 ### Architecture
 
-Each page has its own HTML template at the repository root. The shared header and footer exist only in `partials/header.html` and `partials/footer.html`; templates reference them with the whole-line markers `<!-- partial:header -->` and `<!-- partial:footer -->`. `composeHtml()` in `scripts/build-config.js` inserts the partials before a page reaches the browser: the development server does so in memory on every request, the build before writing `dist/`. The browser therefore always receives a complete static document, including without JavaScript. `js/script.js` runs `js/app/init.js`, which separates common initializers and page features using `data-page`. `js/core.js` is a smaller entry point used by legal pages and the 404 page.
+Each page has its own HTML template at the repository root. The shared header and footer exist only in `partials/header.html` and `partials/footer.html`; templates reference them with the whole-line markers `<!-- partial:header -->` and `<!-- partial:footer -->`. `composeHtml()` in `scripts/build-config.js` inserts the partials before a page reaches the browser: the development server does so in memory on every request, the build before writing `dist/`. The browser therefore always receives a complete static document, including without JavaScript.
 
-`css/style.css` imports the `base`, `layout`, `components` and `pages` layers. Source HTML loads ordinary CSS and ES Module entry points. PostCSS and esbuild write `.min.css` and `.min.js` bundles only into `dist/`; the build transforms references in the composed HTML copies. The separate `js/bootstrap.js` synchronizes the theme color and registers the Service Worker.
+A template loads one of two ES Module entries and a separate bootstrap script:
+
+| Script | Pages | Scope |
+| --- | --- | --- |
+| `js/script.js` → `js/app/init.js` | `index`, `about`, `menu`, `gallery`, `contact`, `offline`, `thank-you` | Common initializers, connection notices and page features selected by `data-page` on `<body>`. |
+| `js/core.js` | `cookies`, `privacy-policy`, `terms-of-use`, `404` | Common initializers only: icons, links and anchors, navigation, reveal and the theme toggle. |
+| `js/bootstrap.js` | all, outside the bundles | Theme color synchronization and Service Worker registration. |
+
+An inline script in the `<head>` of every template sets the theme before first render. `css/style.css` imports the `base`, `layout`, `components` and `pages` layers; design tokens are in `css/base/tokens.css`. Source HTML loads ordinary CSS and ES Module entry points, while PostCSS and esbuild write `.min.css` and `.min.js` bundles only into `dist/`, where the build transforms references in the composed HTML copies.
+
+The [file ownership reference](docs/settings.md#własność-plików) describes the split between sources and generated files and the contracts that span several files.
 
 ### Project Structure
 
 ```text
 ./
-├── .github/
-│   └── workflows/
-│       └── ci.yml          # CI workflow: source and package checks
+├── .github/workflows/ci.yml   # CI workflow: source and package checks
 ├── index.html
 ├── about.html
 ├── menu.html
@@ -281,20 +306,26 @@ Each page has its own HTML template at the repository root. The shared header an
 ├── offline.html
 ├── thank-you.html
 ├── 404.html
-├── partials/               # sole source of the shared header and footer
+├── partials/                  # sole source of the shared header and footer
 │   ├── header.html
 │   └── footer.html
-├── css/                    # CSS sources only
-├── js/                     # sources: entries, bootstrap, app/, core/, features/
-├── data/menu.json
+├── css/                       # CSS sources only
+│   ├── style.css              # entry importing the layers
+│   └── base/, layout/, components/, pages/
+├── js/                        # JavaScript sources only
+│   ├── script.js              # full entry
+│   ├── core.js                # reduced entry
+│   ├── bootstrap.js           # theme color and Service Worker registration
+│   └── app/, core/, features/
+├── data/menu.json             # canonical menu data
 ├── assets/
-│   ├── img-src/            # image sources
-│   ├── img-optimized/      # generated variants
+│   ├── img-src/               # image sources
+│   ├── img-optimized/         # generated variants (tracked in Git)
 │   ├── fonts/
 │   ├── icons/
 │   └── docs/menu.pdf
 ├── scripts/
-│   ├── build-config.js
+│   ├── build-config.js        # registry of pages, partials and package files
 │   ├── build-dist.js
 │   ├── validate-dist.js
 │   ├── dev-server.js
@@ -303,36 +334,32 @@ Each page has its own HTML template at the repository root. The shared header an
 │   ├── qa-server.js
 │   └── images/build-images.js
 ├── docs/
-│   ├── archive/            # archived project documents
-│   │   ├── audits/
-│   │   │   ├── AUDIT-2026-09-23.md
-│   │   │   └── daily-AUDIT-2026-09-19.md
-│   │   ├── improvements/   # completed UI, QUALITY and UX reviews and improvements
-│   │   │   ├── IMPROVEMENTS-UI-2026-09-24.md
-│   │   │   ├── IMPROVEMENTS-QUALITY-2026-09-25.md
-│   │   │   └── IMPROVEMENTS-UX-2026-09-26.md
-│   │   └── plans/
-│   │       ├── PLAN-2026-09-19.md
-│   │       └── PLAN-2026-09-23.md
-│   ├── CHANGELOG.md        # record of significant changes
-│   ├── CONTEXT-PROJECT.md  # technical project context
-│   └── settings.md         # npm scripts and workflow reference
-├── dist/                   # generated production package (ignored)
+│   ├── CHANGELOG.md           # record of significant changes
+│   ├── settings.md            # operational and technical reference
+│   └── archive/               # audits/, improvements/, plans/
+├── dist/                      # generated production package (ignored)
 ├── manifest.webmanifest
 ├── sw.js
 ├── robots.txt
 ├── sitemap.xml
-├── _headers
-├── _redirects
+├── _headers                   # Netlify HTTP headers
+├── _redirects                 # Netlify redirects and the 404 response
+├── .htmlvalidate.json
+├── .pa11yci
+├── eslint.config.mjs
+├── postcss.config.js
 ├── package.json
 ├── package-lock.json
-├── AGENTS.md               # local agent instructions
+├── AGENTS.md                  # repository rules for coding agents
+├── CLAUDE.md                  # pointer to AGENTS.md
+├── IMPROVEMENTS-TECH.md       # open technical improvement proposals
+├── README.md
 └── LICENSE.md
 ```
 
 ### Installation
 
-npm and Node.js in the `^22.23.5` range (from `22.23.5` up to, but excluding, `23.0.0`) are required; the range is declared in the `engines` field of `package.json` and used by CI. The lower bound matches the current security release of the Node.js 22 LTS line; other Node.js release lines have not been verified. Verified environment: Node.js `22.23.5` and npm `10.9.9` on Windows x64.
+npm and Node.js in the `^22.23.5` range (from `22.23.5` up to, but excluding, `23.0.0`) are required; the range is declared in the `engines` field of `package.json` and used by CI. Verified environment: Node.js `22.23.5` and npm `10.9.9` on Windows x64; other Node.js release lines have not been verified.
 
 ```bash
 npm ci
@@ -367,7 +394,7 @@ A separate workflow is available after changing image sources:
 npm run images:build
 ```
 
-The generator replaces the contents of `assets/img-optimized/`, writing variants corresponding to sources in `assets/img-src/`.
+The generator replaces the contents of `assets/img-optimized/`, writing variants corresponding to sources in `assets/img-src/`. The [generator reference](docs/settings.md#imagesbuild) covers supported formats, naming and the effect on the cache.
 
 ### Testing and Validation
 
@@ -389,7 +416,7 @@ For individual checks that manage their own server, use [`npm run qa:server`](do
 
 The GitHub Actions [CI workflow](.github/workflows/ci.yml) runs on pushes to `main`, on pull requests targeting `main`, and manually through `workflow_dispatch`. A newer run cancels an earlier run in the same group, defined by the workflow name, event and Git ref.
 
-One job runs on `ubuntu-latest` with a 30-minute timeout. It checks out the repository, sets up Node.js using `engines.node` from `package.json` and uses an npm cache keyed by `package-lock.json`. It then runs the following commands in order.
+One job on `ubuntu-latest` uses Node.js according to `engines.node` in `package.json` and runs the following commands in order. The [CI reference](docs/settings.md#ci-i-ręczne-wdrożenie) covers the timeout, npm cache and permissions.
 
 1. `npm ci` — install locked dependencies.
 2. `npm run qa` — ESLint, source integrity, HTML validation, local link checks and accessibility audits.
@@ -404,7 +431,7 @@ The repository prepares a static `dist/` package and `_headers` and `_redirects`
 
 `_headers` applies one security policy with a restrictive Content Security Policy to every route. Pages, the Service Worker, manifest, CSS, JS and data use `Cache-Control: no-cache`, while files in `assets/` use `public, max-age=86400`. The manifest has an explicit `application/manifest+json` type. Local servers do not interpret this file, so headers must be checked after deployment. The [header reference](docs/settings.md#nagłówki-http-i-cache) covers directive rationale, CSP hash maintenance and limitations.
 
-The form in `contact.html` has Netlify Forms attributes, a hidden `form-name` field, a honeypot and a redirect to `thank-you.html`. Submission handling depends on hosting configuration; the local server does not confirm delivery. The contact page also contains a directly embedded Google Maps iframe.
+The form in `contact.html` has Netlify Forms attributes, a hidden `form-name` field, a honeypot and a redirect to `thank-you.html`. Submission handling depends on hosting configuration; the local server does not confirm delivery. On any host other than the production domain, the page also shows the author's direct contact details. The contact page also embeds a Google Maps iframe, the only external resource the CSP allows.
 
 ### Accessibility
 
@@ -418,15 +445,17 @@ Every page includes a title, description and author (`KP_Code Digital Studio`). 
 
 ### PWA and Offline Support
 
-`manifest.webmanifest` defines `standalone` display, `start_url` and `scope` set to `/`, 192/512 px icons, screenshots and menu, gallery and contact shortcuts. The Service Worker source is the manually maintained `sw.js` with source references; the build transforms only CSS/JS paths in its `dist/` copy. Precache includes both bundles, bootstrap and the 16/32 px favicons, which the offline page also uses.
+`manifest.webmanifest` defines `standalone` display, `start_url` and `scope` set to `/`, 192/512 px icons, screenshots and menu, gallery and contact shortcuts. The Service Worker source is the manually maintained `sw.js` with source references; the build transforms only CSS/JS paths in its `dist/` copy.
 
-The worker's cache name follows `atelierno02-v${CACHE_VERSION}`, with `CACHE_VERSION` maintained in `sw.js`. Selected pages and assets are precached; navigation tries the network, then a saved page or `offline.html`. Other GET requests try the cache first. During installation, the worker fetches the precache past the HTTP cache; during activation, it removes caches with other names. Cache Storage works independently of the `Cache-Control` headers.
+Precache covers seven content pages, `offline.html`, the CSS stylesheet, both JS bundles, bootstrap, menu data, the manifest, 16/32/192/512 px icons, the logo and one hero image variant. `contact.html`, `thank-you.html` and `404.html` are not precached; the contact page is available offline only after an earlier visit. Fonts and other images enter the cache on first use.
 
-Offline support depends on successful registration, installation and available cached resources; form POST requests are not handled by the worker. An isolated local Chrome test on a server simulating the Netlify headers verified production worker registration, all 20 precache entries, migration from the 1.24 cache, saved pages and favicons offline, and the navigation fallback. PWA installability and the deployed website were not verified.
+The worker's cache name follows `atelierno02-v${CACHE_VERSION}`, with `CACHE_VERSION` maintained in `sw.js`. Navigation tries the network, then a saved page or `offline.html`, while other GET requests try the cache first. During installation, the worker fetches the precache past the HTTP cache; during activation, it removes caches with other names. Cache Storage works independently of the `Cache-Control` headers.
+
+Offline support depends on successful registration, installation and available cached resources; form POST requests are not handled by the worker. Local Chrome tests verified installation of the production worker at version 1.25, all 21 precache entries, migration from the 1.24 cache, saved pages and favicons offline, and the navigation fallback. PWA installability and the deployed website were not verified.
 
 ### Performance
 
-CSS minification and JS bundling/minification are configured. Images use `picture`, `srcset`, AVIF/WebP, dimensions and selective `loading="lazy"`. The homepage preloads fonts and the hero image, and font declarations use `font-display: swap`. No Lighthouse or Core Web Vitals results are reported.
+CSS minification and JS bundling/minification are configured. Images use `picture`, `srcset`, AVIF/WebP, dimensions and selective `loading="lazy"`. The eight content pages preload two fonts, and the homepage also preloads the hero image; font declarations use `font-display: swap`. No Lighthouse or Core Web Vitals results are reported.
 
 ### Data and State Persistence
 
@@ -438,17 +467,22 @@ CSS minification and JS bundling/minification are configured. Images use `pictur
 
 - Edit CSS sources and JS modules; run `npm run build` before preview or release; do not manually patch `.min.css` and `.min.js` files.
 - Edit the shared header and footer only in `partials/header.html` and `partials/footer.html`. Every page template contains exactly one `<!-- partial:header -->` and one `<!-- partial:footer -->` marker; a missing, repeated or unknown marker and a pasted header or footer block stop QA and the build. Start local paths in the partials, `404.html` and `offline.html` with `/`, because both pages are served at any requested address; QA rejects a relative path.
-- Maintain `data/menu.json` and the static HTML cards used as fallback content.
-- Check page and public asset changes against the lists in `scripts/build-config.js`, `sw.js`, `manifest.webmanifest` and `sitemap.xml`.
+- Maintain menu items in `data/menu.json` together with the static cards, structured data and `assets/docs/menu.pdf`. QA does not check the PDF for consistency.
+- Before adding a page or changing menu data, the domain, images or precached resources, use the [list of changes that span several files](docs/settings.md#zmiany-obejmujące-wiele-plików).
 - Update `CACHE_VERSION` in `sw.js` when cached resources change. A release that changes precached content also needs a new `PRECACHE_FINGERPRINT`; the build rejects a mismatched fingerprint. The operational reference describes [calculation, failure handling and check limitations](docs/settings.md#qadistintegrity).
 - After changing an inline script in a template, update its SHA-256 hash in `_headers`; `npm run qa` and `npm run build` reject a missing or obsolete hash and report the expected value. This is a static check: browser CSP enforcement and response headers must be verified after deployment. The operational reference describes the [rules and limitations](docs/settings.md#content-security-policy).
 - The [dependency reference](docs/settings.md#zależności) describes the version `overrides` in `package.json` and when to remove them.
-- [CHANGELOG.md](docs/CHANGELOG.md) records significant completed changes; update it when task scope permits, or report that an entry is needed.
-- [Completed development plan of 2026-09-23](docs/archive/plans/PLAN-2026-09-23.md), which superseded the 2026-09-19 plan, preserves the completed tasks and their completion conditions; it is an archived document, not an active task list.
-- [Technical audit of 2026-09-23](docs/archive/audits/AUDIT-2026-09-23.md) preserves the reconciled technical findings and their resolution statuses; it is an archived document.
-- [Completed development plan of 2026-09-19](docs/archive/plans/PLAN-2026-09-19.md) preserves the finished implementation plan together with its verification record; it is an archived document, not an active task list.
-- [Resolved frontend audit of 2026-09-19](docs/archive/audits/daily-AUDIT-2026-09-19.md) preserves the historical audit findings and their resolution statuses.
-- The [UI](docs/archive/improvements/IMPROVEMENTS-UI-2026-09-24.md), [QUALITY](docs/archive/improvements/IMPROVEMENTS-QUALITY-2026-09-25.md) and [UX](docs/archive/improvements/IMPROVEMENTS-UX-2026-09-26.md) reports in `docs/archive/improvements/` preserve the analyses, completed improvements and recorded verification limitations.
+
+### Documentation
+
+| Document | Role |
+| --- | --- |
+| [README.md](README.md) | Bilingual overview of the project, its architecture and basic instructions. |
+| [docs/settings.md](docs/settings.md) | Details of commands, file ownership, dependencies, HTTP headers, CI and deployment (in Polish). |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Significant completed changes and the entry policy. |
+| [IMPROVEMENTS-TECH.md](IMPROVEMENTS-TECH.md) | Open technical improvement proposals; not implemented. |
+| [AGENTS.md](AGENTS.md) | Rules for coding agents and the lifecycle of plans, audits and reports. |
+| [docs/archive/](docs/archive/) | Closed [audits](docs/archive/audits/), [plans](docs/archive/plans/) and [improvement reports](docs/archive/improvements/). They are historical and may name former paths. |
 
 ### License
 

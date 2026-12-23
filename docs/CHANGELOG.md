@@ -109,6 +109,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Documented the active development plan and current audit in both README language sections, aligning both project trees with the repository layout.
 - Reconciled project documentation with current dependencies, QA, metadata and Service Worker behavior, removed duplicate entries, and clarified completed work in archived reports (2026-09-26).
 - Consolidated build and QA command documentation into a single operational reference, aligning bilingual README guidance and project context without changing executable workflows.
+- Consolidated technical documentation and maintenance contracts into the bilingual README and docs/settings.md, aligning them with the current implementation.
 
 ### Build and Tooling
 

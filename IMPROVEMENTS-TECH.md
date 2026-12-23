@@ -73,8 +73,10 @@ The development server and production build compose page templates with common h
 
 ## Selection summary
 
-These five changes give responsibilities already shared across pages or tools explicit owners. They can be implemented independently, with some overlap in the startup and menu files. Changes that alter precached output use the existing release procedure in `docs/settings.md:122-126`. The four small proposals and one medium proposal form a focused candidate backlog. Each has a bounded verification scope.
+These five changes give responsibilities already shared across pages or tools explicit owners. They can be implemented independently, with some overlap in the startup and menu files. Changes that alter precached output use the existing release procedure in [`docs/settings.md`](docs/settings.md#qadistintegrity). The four small proposals and one medium proposal form a focused candidate backlog. Each has a bounded verification scope.
 
 ## Analysis limitations
+
+Evidence line numbers refer to the repository at the analysis date and may differ from the current files.
 
 The review used static source and configuration inspection, cross-checked against the changelog and archived plans, audits, and improvement reports. `npm run qa:source` passed for the current tree. Browser behavior, generated production output, and the deployed site were outside this verification.

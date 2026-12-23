@@ -1,14 +1,14 @@
-# settings.md
+# Atelier No.02 — referencja operacyjna i techniczna
 
 ## Rola dokumentu i źródła definicji
 
-Ten dokument jest miejscem utrzymania szczegółowej dokumentacji operacyjnej publicznych poleceń npm: ich wymagań, zachowania, wyboru pojedynczych kontroli i ograniczeń. Wykonywalne definicje pozostają w [`package.json`](../package.json) oraz wskazanych niżej skryptach i konfiguracjach; opis nie zastępuje tych plików.
+Ten dokument opisuje szczegóły publicznych poleceń npm, zależności, własność plików i kontrakty między nimi, nagłówki HTTP, CI oraz wdrożenie. Wykonywalne definicje pozostają w [`package.json`](../package.json) oraz wskazanych niżej skryptach i konfiguracjach; opis nie zastępuje tych plików.
 
-[`README.md`](../README.md) pozostaje dwujęzycznym przewodnikiem po instalacji, pracy lokalnej, buildzie, weryfikacji i wdrożeniu. [`CONTEXT-PROJECT.md`](CONTEXT-PROJECT.md) utrzymuje kontrakty architektury, własność źródeł i relacje między dev, buildem, QA, CI i publikacją. Po zmianie poleceń aktualizuj szczegóły tutaj, a w pozostałych dokumentach tylko dotknięte instrukcje wejściowe lub kontrakty i odsyłacze.
+[`README.md`](../README.md) jest dwujęzycznym przeglądem projektu, architektury i podstawowych instrukcji. Szczegóły aktualizuj tutaj, a w README tylko dotknięte instrukcje, kontrakty i odsyłacze, zawsze w obu językach.
 
 ## Wymagania
 
-Polecenia uruchamiaj z katalogu głównego repozytorium po `npm ci`. Wymagane są npm oraz Node.js w zakresie `^22.23.5` (od `22.23.5` do wersji poniżej `23.0.0`), zadeklarowanym w polu `engines` w [`package.json`](../package.json); ten sam zakres stosuje CI. Zakres mieści się w wymaganiach `engines` wszystkich pakietów z `package-lock.json` poza opcjonalnym `@img/sharp-win32-ia32` (`^20.9.0`, wyłącznie 32-bitowy Windows), a dolna granica odpowiada aktualnemu wydaniu bezpieczeństwa linii LTS 22. Inne linie Node.js nie zostały zweryfikowane. Zweryfikowane środowisko: Node.js `22.23.5` i npm `10.9.9` na Windows x64.
+Polecenia uruchamiaj z katalogu głównego repozytorium po `npm ci`. Wymagane są npm oraz Node.js w zakresie `^22.23.5` (od `22.23.5` do wersji poniżej `23.0.0`), zadeklarowanym w polu `engines` w [`package.json`](../package.json); ten sam zakres stosuje CI. Zakres mieści się w wymaganiach `engines` wszystkich pakietów z `package-lock.json` poza opcjonalnym `@img/sharp-win32-ia32` (`^20.9.0`, wyłącznie 32-bitowy Windows). Dolną granicę ustalono w grudniu 2026 r. na ówczesne wydanie bezpieczeństwa linii LTS 22. Inne linie Node.js nie zostały zweryfikowane. Zweryfikowane środowisko: Node.js `22.23.5` i npm `10.9.9` na Windows x64.
 
 ## Zależności
 
@@ -32,9 +32,9 @@ Wpis usuń, gdy pakiet nadrzędny sam dopuści poprawioną wersję, a `npm audit
 
 Dev i preview używają portu 5173; uruchamiaj je osobno. Przed `qa`, `qa:dist`, `qa:server` lub `qa:dist:server` zatrzymaj ręczny serwer, aby runner QA miał wolny port i mógł uruchomić właściwy serwer. Bezpośrednie kontrole `qa:links`, `qa:links:external` i `qa:a11y` wymagają natomiast działającego dev albo preview pod `http://127.0.0.1:5173`. QA źródeł nie generuje produkcji, QA dist nie przebudowuje paczki; przed preview lub kontrolą dist wykonaj `npm run build`.
 
-Runner QA używa API http-server w tym samym procesie: dla źródeł uruchamia ten sam składający serwer co `npm run dev`, dla dist zwykły http-server. Domyślnie sprawdza linki, następnie dostępność; zamyka serwer także po błędzie i nie wymaga ps-tree/wmic.exe. Przykłady wyboru jednej kontroli znajdują się przy [`qa:server`](#qaserver) i [`qa:dist:server`](#qadistserver).
+Runner QA uruchamia dla źródeł ten sam składający serwer co `npm run dev`, a dla dist zwykły http-server. Domyślnie sprawdza linki, następnie dostępność, i zamyka serwer także po błędzie. Przykłady wyboru jednej kontroli znajdują się przy [`qa:server`](#qaserver) i [`qa:dist:server`](#qadistserver).
 
-Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. Automatyczny audyt nie potwierdza pełnej zgodności WCAG, dostawy formularza, instalowalności PWA ani działania wdrożonej witryny.
+Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. Projekt nie ma testów jednostkowych. Automatyczny audyt nie potwierdza pełnej zgodności WCAG, dostawy formularza, instalowalności PWA ani działania wdrożonej witryny.
 
 ## package.json scripts
 
@@ -90,7 +90,9 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 - command: `npm run images:build`
 - definition: [`scripts/images/build-images.js`](../scripts/images/build-images.js)
-- what it does: Osobny generator obrazów assets/img-src/ → assets/img-optimized/. Zastępuje zawartość katalogu wynikowego wariantami odpowiadającymi źródłom i kopiuje SVG; wynik pozostaje śledzony w Git. Nie jest częścią builda. AVIF powstaje z `quality: 45` i `tune: "ssim"` (sharp 0.35 domyślnie używa `iq`). Śledzone obrazy wygenerował sharp 0.33.5, z wyjątkiem wariantów `og-img/` z sharp 0.35.6. Obrazy z wersji 0.33.5 sharp 0.35.6 odtwarza jako identyczne JPEG, WebP i SVG, ale z innymi bajtami AVIF. Ponowna generacja zmieni więc także precache'owany `hero/hero-768x614.avif`, co wymaga podniesienia `CACHE_VERSION` i nowego fingerprintu.
+- what it does: Osobny generator obrazów assets/img-src/ → assets/img-optimized/, niebędący częścią builda. Najpierw usuwa katalog wynikowy, a potem odtwarza go ze źródeł; wynik pozostaje śledzony w Git.
+- sources: Ze źródeł `.jpg`, `.jpeg` i `.png` powstają AVIF, WebP i plik w formacie źródła, a `.svg` jest kopiowany. Pliki w innych formatach są pomijane bez komunikatu. Końcówka `-SZERxWYS` w nazwie źródła (np. `hero-768x614.jpg`) wyznacza wymiary wyniku; obraz o innych wymiarach jest skalowany i kadrowany do środka. Bez tej końcówki pozostają wymiary źródła.
+- encoder: AVIF powstaje z `quality: 45` i `tune: "ssim"` (sharp 0.35 domyślnie używa `iq`). Śledzone obrazy wygenerował sharp 0.33.5, z wyjątkiem wariantów `og-img/` z sharp 0.35.6. Obrazy z wersji 0.33.5 sharp 0.35.6 odtwarza jako identyczne JPEG, WebP i SVG, ale z innymi bajtami AVIF. Ponowna generacja zmieni więc także precache'owany `hero/hero-768x614.avif`, co wymaga podniesienia `CACHE_VERSION` i nowego fingerprintu.
 
 ### `lint`
 
@@ -102,7 +104,12 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 - command: `npm run qa:source`
 - definition: [`scripts/validate-dist.js`](../scripts/validate-dist.js)
-- what it does: Sprawdza brak wygenerowanych minifikowanych plików w css/js oraz kontrakty złożonych stron, w tym znaczniki partiali i brak ręcznie wklejonego nagłówka lub stopki w szablonach. Kontrakt SEO obejmuje autora, dyrektywę robots i zestaw typów JSON-LD każdej strony (`PAGE_CONTRACTS`), wspólną encję `WebSite`, referencje `@id`, zgodność węzła strony z canonical, tytułem i opisem, zgodność `FAQPage` z widocznym FAQ i `Menu` z `data/menu.json` oraz `sitemap.xml` równą liście indeksowanych adresów canonical. Nową stronę dodaj do `htmlPages` w `scripts/build-config.js` i do `PAGE_CONTRACTS`. Kontrola nie sprawdza słownika Schema.org ani uprawnień do wyników rozszerzonych.
+- what it does: Sprawdza źródła i złożone strony bez uruchamiania serwera; pierwszy błąd przerywa kontrolę. Zakres obejmuje poniższe kontrakty.
+- pages: Brak wygenerowanych plików `.min.css` i `.min.js` w css/ i js/, poprawne znaczniki partiali bez ręcznie wklejonego nagłówka lub stopki, właściwe wejście JS strony, zgodność klasy `page--<nazwa>` z `data-page` oraz skrypt motywu, bootstrap i metadane motywu w `<head>`.
+- metadata: Niepusty tytuł i opis każdej strony, unikalne tytuły, opisy, `og:title`, nazwy w breadcrumb i adresy canonical oraz zgodność `og:url` i breadcrumb z canonical.
+- SEO: Autor, dyrektywa robots i zestaw typów JSON-LD każdej strony (`PAGE_CONTRACTS`), wspólna encja `WebSite`, referencje `@id`, zgodność węzła strony z canonical, tytułem i opisem, zgodność `FAQPage` z widocznym FAQ i `Menu` z `data/menu.json`, `sitemap.xml` równy liście indeksowanych adresów canonical oraz adres sitemapy w `robots.txt`. Kontrola nie sprawdza słownika Schema.org ani uprawnień do wyników rozszerzonych.
+- menu: Zgodność statycznych kart w `menu.html` i wyróżnionych kart w `index.html` z `data/menu.json` (wybór, kategoria, cena, opis, kolejność tagów) oraz istnienie tagu dla każdego filtra. PDF menu nie jest sprawdzany.
+- image provenance: Każdy plik AVIF, WebP, JPEG, PNG i SVG w `assets/img-optimized/` musi mieć odpowiadające mu źródło w `assets/img-src/`. Kontrola porównuje nazwy, nie treść, i nie wykrywa brakujących wariantów.
 - any-address pages: `404.html` i `offline.html` są serwowane pod dowolnym żądanym adresem, więc każdy lokalny `href`, `src`, `srcset` i `action` na tych złożonych stronach, także we wspólnym nagłówku i stopce, musi zaczynać się od `/`. Ścieżka względna przerywa kontrolę ze wskazaniem strony i wartości. Dozwolone są też fragmenty `#` i pełne adresy URL.
 - social images: Strony z `socialImage: true` w `PAGE_CONTRACTS` (osiem stron treściowych) deklarują dokładnie raz każdy wpis z `SOCIAL_IMAGE_METADATA`; strony systemowe nie deklarują żadnego `og:image*` ani `twitter:image*`. `og:image` i `twitter:image` wskazują ten sam znormalizowany, bezwzględny adres w domenie produkcyjnej i istniejący plik w `assets/img-optimized/`, z uwzględnieniem wielkości liter. Sharp dekoduje plik i porównuje jego format, szerokość i wysokość z `og:image:type`, `og:image:width` i `og:image:height`. Obsługiwane formaty to PNG, JPEG, WebP i GIF. Kontrola nie używa sieci i nie ocenia treści grafiki ani podglądu w serwisach społecznościowych.
 - CSP hashes: Porównuje skróty w `script-src` z `_headers` ze skryptami inline wszystkich złożonych stron. Brakujący skrót zgłasza z oczekiwaną wartością i miejscem skryptu (szablon lub partial i linia), a zbędny jako `obsolete`. Zasady i ograniczenia opisuje [Content Security Policy](#content-security-policy).
@@ -123,7 +130,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 - command: `npm run qa:links:external`
 - definition: [`scripts/qa-links.js`](../scripts/qa-links.js)
-- what it does: Opcjonalnie sprawdza również linki zewnętrzne na działającym serwerze.
+- what it does: Opcjonalnie sprawdza również linki zewnętrzne na działającym serwerze. Odpowiedź 999, stosowaną m.in. przez LinkedIn do blokowania automatów, linkinator oznacza jako pominiętą, więc brak błędu nie potwierdza działania takiego adresu.
 
 ### `qa:a11y`
 
@@ -159,9 +166,29 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 ## Własność plików
 
-Szablony stron w katalogu głównym, partials/header.html i partials/footer.html, css/style.css, moduły CSS, wejścia JS i sw.js są kanonicznymi źródłami. Wspólny nagłówek i stopka istnieją wyłącznie w partials/; szablony wskazują je znacznikami `<!-- partial:header -->` i `<!-- partial:footer -->`. scripts/build-config.js utrzymuje listę stron, rejestr partiali z composeHtml(), pliki runtime i mapowanie ścieżek. Build składa strony z partiali i zmienia tylko referencje zasobów w złożonych kopiach HTML i w kopii SW; bootstrap jest kopiowany bez zmian. dist/ pozostaje ignorowany. Nie generuj ani nie edytuj css/style.min.css, js/script.min.js ani js/core.min.js w źródłach.
+| Pliki | Status | Zasada |
+| --- | --- | --- |
+| Szablony `*.html`, `partials/`, `css/`, `js/`, `sw.js`, `data/menu.json` | źródła | Edytuj bezpośrednio. Nagłówek i stopka istnieją wyłącznie w `partials/`; szablony wskazują je znacznikami `<!-- partial:header -->` i `<!-- partial:footer -->`. |
+| `scripts/build-config.js` | źródło | Rejestr stron, partiali, plików paczki i mapowania ścieżek produkcyjnych; zawiera `composeHtml()`. |
+| `assets/img-src/` | źródła | Jedyne wejście generatora obrazów. |
+| `assets/img-optimized/` | generowane, śledzone | Odtwarzaj przez [`images:build`](#imagesbuild) i zapisuj w Git razem ze źródłami. |
+| `assets/docs/menu.pdf`, `assets/icons/`, `assets/fonts/` | utrzymywane ręcznie | Repozytorium nie zawiera ich generatora. Paczka obejmuje cztery zmienne fonty WOFF2 wskazane w `scripts/build-config.js`. |
+| `dist/` | generowane, ignorowane | Odtwarza je [`build`](#build). Nie edytuj; nie twórz plików `.min.css` ani `.min.js` w źródłach. |
 
-Usunięte komendy build:dist, clean:dist, dev:server, validate:html, check* i osobne build:js:script/core są pokryte przez powyższy workflow. Target esbuild pozostaje es2018.
+Build składa strony i zmienia tylko referencje zasobów w kopiach HTML i Service Workera; `js/bootstrap.js` kopiuje bez zmian.
+
+`js/features/icons.js` zawiera ścieżki siedmiu ikon Font Awesome Free z `assets/icons/svg-icon/` i wypełnia nimi elementy `<svg data-icon="...">`. Zachowaj informacje o licencji w obu miejscach.
+
+### Zmiany obejmujące wiele plików
+
+| Zmiana | Zaktualizuj |
+| --- | --- |
+| Nowa, usunięta lub przemianowana strona | `htmlPages` w `scripts/build-config.js`; `PAGE_CONTRACTS` i, dla ograniczonego wejścia JS, `REDUCED_ENTRY_PAGES` w `scripts/validate-dist.js`; `urls` w `.pa11yci`; `sitemap.xml` dla strony indeksowanej; nawigację w `partials/`; w razie potrzeby `sw.js`, `manifest.webmanifest` i `_redirects`. QA nie wykrywa braku strony w `.pa11yci`. |
+| Pozycje menu | `data/menu.json`, karty i JSON-LD `Menu` w `menu.html`, wyróżnione karty w `index.html`, `assets/docs/menu.pdf`. |
+| FAQ | Widoczna treść i JSON-LD `FAQPage` w `about.html`. |
+| Wczesny skrypt motywu | Identyczny blok w `<head>` wszystkich 11 szablonów i skrót w `_headers` ([zasady](#content-security-policy)). |
+| Zawartość precache | `CACHE_VERSION` i `PRECACHE_FINGERPRINT` w `sw.js` ([procedura](#qadistintegrity)). Dotyczy także HTML precache'owanych stron, partiali, CSS, JS, danych menu i manifestu. |
+| Domena produkcyjna | Adresy w szablonach HTML, `sitemap.xml`, `robots.txt`, `PRODUCTION_ORIGIN` w `scripts/validate-dist.js`, nazwa hosta w `js/features/form.js`, `homepage` w `package.json` i README. |
 
 ## Nagłówki HTTP i cache
 
@@ -211,7 +238,7 @@ Kontrola skrótów CSP jest statyczna: porównuje pliki, ale nie uruchamia polit
 
 ## CI i ręczne wdrożenie
 
-Workflow [CI](../.github/workflows/ci.yml) działa przy push do `main`, przy pull requeście do `main` i przez `workflow_dispatch`. Uruchamia jedno zadanie na `ubuntu-latest` z limitem 30 minut. Nowsze uruchomienie anuluje wcześniejsze w grupie o tej samej nazwie workflow, zdarzeniu i referencji Git.
+Workflow [CI](../.github/workflows/ci.yml) działa przy push do `main`, przy pull requeście do `main` i przez `workflow_dispatch`. Uruchamia jedno zadanie na `ubuntu-latest` z limitem 30 minut i uprawnieniem `contents: read`. Nowsze uruchomienie anuluje wcześniejsze w grupie o tej samej nazwie workflow, zdarzeniu i referencji Git.
 
 Po pobraniu repozytorium bez zapisywania poświadczeń Git akcja `setup-node` odczytuje `engines.node` z [`package.json`](../package.json) i używa cache npm opartego na `package-lock.json`. Zadanie wykonuje kolejno `npm ci`, `npm run qa`, `npm run build` i `npm run qa:dist`. Kontrole obejmują ESLint, integralność źródeł i paczki, HTML, linki lokalne i audyt Pa11y dla źródeł i produkcji. Błąd zatrzymuje dalsze kroki. Publikacja na Netlify jest osobnym procesem.
 
