@@ -404,7 +404,7 @@ function imagesBelow(directory) {
 }
 
 /*
- build-images.js removes assets/img-optimized/ and rebuilds it from assets/img-src/, so an
+ build-images.js replaces assets/img-optimized/ with a tree rebuilt from assets/img-src/, so an
  output no source can produce survives only until the next image build. Every generated file is
  therefore read back to the source that names it, under the same relative directory and stem:
  .avif and .webp are encoded from any supported raster, an original-format raster keeps its

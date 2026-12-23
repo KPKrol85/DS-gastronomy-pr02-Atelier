@@ -148,7 +148,7 @@ Po zmianie źródeł obrazów dostępny jest osobny workflow:
 npm run images:build
 ```
 
-Generator zastępuje zawartość `assets/img-optimized/`, zapisując warianty odpowiadające źródłom w `assets/img-src/`. Obsługiwane formaty, nazewnictwo i skutki dla cache opisuje [referencja generatora](docs/settings.md#imagesbuild).
+Generator sprawdza źródła w `assets/img-src/`, tworzy komplet wariantów w katalogu tymczasowym i dopiero po jego weryfikacji zastępuje nim zawartość `assets/img-optimized/`. Błąd źródła, generacji lub podmiany nie usuwa poprzednich obrazów. Obsługiwane formaty, nazewnictwo, postępowanie po błędzie i skutki dla cache opisuje [referencja generatora](docs/settings.md#imagesbuild).
 
 ### Testy i walidacja
 
@@ -394,7 +394,7 @@ A separate workflow is available after changing image sources:
 npm run images:build
 ```
 
-The generator replaces the contents of `assets/img-optimized/`, writing variants corresponding to sources in `assets/img-src/`. The [generator reference](docs/settings.md#imagesbuild) covers supported formats, naming and the effect on the cache.
+The generator validates the sources in `assets/img-src/`, creates the complete set of variants in a temporary directory and replaces the contents of `assets/img-optimized/` only after verifying it. A source, generation or replacement error does not delete the previous images. The [generator reference](docs/settings.md#imagesbuild) covers supported formats, naming, failure handling and the effect on the cache.
 
 ### Testing and Validation
 
