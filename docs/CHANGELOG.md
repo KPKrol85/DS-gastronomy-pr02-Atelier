@@ -95,6 +95,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Renamed Polish and mixed-language image directories and files to English kebab-case, updating page, structured-data and menu-data references and regenerating byte-identical optimized variants, with the Service Worker cache raised to v1.20.
 - Standardized demonstration and contact content with a fictional-restaurant footer disclosure, author-attributed `studio@kpcode.pl` and `kpcode.pl` references across pages, legal documents, license and menu PDF, aligned metadata, manifest and screenshots, and removal of the automatic demonstration modal and its storage key, with the Service Worker cache raised to v1.21.
 - Standardized SEO metadata and structured data to present the site as a KP_Code Digital Studio demonstration project, replacing the restaurant `Organization` and menu `Offer` entities with a shared `WebSite` model, reducing the sitemap to canonical URLs and enforcing both in source QA, with the Service Worker cache raised to v1.23.
+- Replaced the Open Graph graphics with the approved Atelier No.02 PNG artwork, aligning Open Graph and Twitter image URLs, MIME type and Polish alternative text across the eight content pages, with the Service Worker cache raised to v1.24.
 
 ### Documentation
 
