@@ -3,9 +3,10 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const sharp = require("sharp");
 const {
   rootDir, distDir, htmlPages, rootFiles, assetEntries, productionAssets,
-  composePage, productionHtml, productionWorker,
+  composePage, composePageWithOrigins, productionHtml, productionWorker,
 } = require("./build-config.js");
 
 const PAGE_CLASS = "page";
@@ -46,16 +47,19 @@ const PROJECT_AUTHOR = "KP_Code Digital Studio";
 const WEBSITE_ID = `${PRODUCTION_ORIGIN}/#website`;
 const SCHEMA_ORIGIN = "https://schema.org";
 const INDEXED = "index, follow";
-// The approved indexing directive and the JSON-LD @graph types of every page; utility pages declare none.
+/*
+ The approved indexing directive and JSON-LD @graph types of every page, and whether it carries the
+ social image metadata. Utility pages declare no types and no social image.
+*/
 const PAGE_CONTRACTS = {
-  "index.html": { robots: INDEXED, types: ["WebSite", "WebPage"] },
-  "about.html": { robots: INDEXED, types: ["WebSite", "AboutPage", BREADCRUMB_TYPE, "FAQPage"] },
-  "menu.html": { robots: INDEXED, types: ["WebSite", "CollectionPage", BREADCRUMB_TYPE, "Menu"] },
-  "gallery.html": { robots: INDEXED, types: ["WebSite", "ImageGallery", BREADCRUMB_TYPE] },
-  "contact.html": { robots: INDEXED, types: ["WebSite", "ContactPage", BREADCRUMB_TYPE] },
-  "cookies.html": { robots: INDEXED, types: ["WebSite", "WebPage", BREADCRUMB_TYPE] },
-  "privacy-policy.html": { robots: INDEXED, types: ["WebSite", "WebPage", BREADCRUMB_TYPE] },
-  "terms-of-use.html": { robots: INDEXED, types: ["WebSite", "WebPage", BREADCRUMB_TYPE] },
+  "index.html": { robots: INDEXED, types: ["WebSite", "WebPage"], socialImage: true },
+  "about.html": { robots: INDEXED, types: ["WebSite", "AboutPage", BREADCRUMB_TYPE, "FAQPage"], socialImage: true },
+  "menu.html": { robots: INDEXED, types: ["WebSite", "CollectionPage", BREADCRUMB_TYPE, "Menu"], socialImage: true },
+  "gallery.html": { robots: INDEXED, types: ["WebSite", "ImageGallery", BREADCRUMB_TYPE], socialImage: true },
+  "contact.html": { robots: INDEXED, types: ["WebSite", "ContactPage", BREADCRUMB_TYPE], socialImage: true },
+  "cookies.html": { robots: INDEXED, types: ["WebSite", "WebPage", BREADCRUMB_TYPE], socialImage: true },
+  "privacy-policy.html": { robots: INDEXED, types: ["WebSite", "WebPage", BREADCRUMB_TYPE], socialImage: true },
+  "terms-of-use.html": { robots: INDEXED, types: ["WebSite", "WebPage", BREADCRUMB_TYPE], socialImage: true },
   "offline.html": { robots: "noindex, nofollow", types: [] },
   "thank-you.html": { robots: "noindex, follow", types: [] },
   "404.html": { robots: "noindex, follow", types: [] },
@@ -67,6 +71,27 @@ const MENU_DIETS = {
   "Wegańskie": `${SCHEMA_ORIGIN}/VeganDiet`,
   "Bezglutenowe": `${SCHEMA_ORIGIN}/GlutenFreeDiet`,
 };
+// Every og:image* and twitter:image* entry a page with a social image declares, exactly once each.
+const SOCIAL_IMAGE_METADATA = [
+  ["property", "og:image"],
+  ["property", "og:image:type"],
+  ["property", "og:image:width"],
+  ["property", "og:image:height"],
+  ["property", "og:image:alt"],
+  ["name", "twitter:image"],
+  ["name", "twitter:image:alt"],
+];
+const SOCIAL_IMAGE_NAME = /^(?:og|twitter):image(?::|$)/i;
+const SOCIAL_IMAGE_TYPES = { png: "image/png", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif" };
+const HEADERS = "_headers";
+const CSP_HEADER = "content-security-policy";
+const CSP_RULE = "/*";
+const CSP_HASH_SOURCE = /^'sha\d+-.*'$/i;
+// One comment or tag; quoted attribute values are consumed whole, so markup inside them is never read as a tag.
+const HTML_TOKEN = /<!--(?:-?>|[\s\S]*?(?:--!?>|$))|<([a-z][^\s/>]*)(?:"[^"]*"|'[^']*'|[^"'>])*>/gi;
+const RAW_TEXT_ELEMENTS = ["script", "style", "textarea", "title", "noscript", "iframe"];
+// Import maps and speculation rules are not JavaScript, but script-src hashes govern them as well.
+const HASHED_SCRIPT_TYPE = /^(?:|module|importmap|speculationrules|(?:application|text)\/(?:x-)?(?:java|ecma)script|text\/(?:javascript1\.[0-5]|jscript|livescript))$/i;
 const PRECACHE_TEXT_FORMATS = [".html", ".css", ".js", ".json", ".webmanifest", ".svg"];
 
 function read(base, file) {
@@ -664,20 +689,166 @@ function validateSitemap(entries) {
     `${ROBOTS} does not reference ${PRODUCTION_ORIGIN}/${SITEMAP}`);
 }
 
-function validateSource() {
+/*
+ The file below assets/img-optimized/ that a social image URL addresses. Crawlers need an absolute
+ URL, so only the normalized form on the production origin is accepted. The decoded path is looked up
+ in the directory listing and never resolved against the disk: it cannot leave the directory, and its
+ letter case is held to what Linux and Netlify serve, also on Windows.
+*/
+function socialImageFile(owner, reference, images) {
+  const scope = `${owner}: og:image ${reference}`;
+  const address = reference.replace(/&amp;/g, "&");
+  const url = URL.canParse(address) ? new URL(address) : null;
+  assert(url && url.origin === PRODUCTION_ORIGIN && url.href === address,
+    `${scope} is not a normalized absolute URL on ${PRODUCTION_ORIGIN}`);
+  let file = null;
+  try {
+    file = decodeURIComponent(url.pathname).slice(1);
+  } catch {
+    assert.fail(`${scope} carries an invalid percent-encoding`);
+  }
+  assert(images.has(file), `${scope} addresses no existing file in ${IMAGE_OUTPUTS}/ (letter case included)`);
+  return file;
+}
+
+// What the file really is: decoding it completely also refuses a truncated or corrupt image.
+async function inspectImage(file) {
+  const image = sharp(fs.readFileSync(file));
+  const { format, width, height } = await image.metadata();
+  await image.stats();
+  return { type: SOCIAL_IMAGE_TYPES[format] ?? `unsupported format ${format}`, width: String(width), height: String(height) };
+}
+
+/*
+ The social image of every page against the files below base, which is the repository or dist/.
+ A page declares either the whole SOCIAL_IMAGE_METADATA set or none of it, as PAGE_CONTRACTS says,
+ and both networks share one image, so the declared type and dimensions describe twitter:image too.
+*/
+async function validateSocialImages(heads, base, label = "") {
+  const images = new Set(filesBelow(path.join(base, IMAGE_OUTPUTS))
+    .map((file) => path.relative(base, file).split(path.sep).join("/")));
+  const inspected = new Map();
+  for (const [page, head] of heads) {
+    const owner = label + page;
+    const declared = [...head.matchAll(/<meta\b[^>]*>/gi)].flatMap((tag) =>
+      ["property", "name"]
+        .filter((attribute) => SOCIAL_IMAGE_NAME.test(tagAttribute(tag[0], attribute) || ""))
+        .map((attribute) => `${attribute}="${tagAttribute(tag[0], attribute)}"`));
+    const expected = pageContract(page).socialImage
+      ? SOCIAL_IMAGE_METADATA.map(([attribute, value]) => `${attribute}="${value}"`) : [];
+    assert.deepEqual([...declared].sort(), [...expected].sort(),
+      `${owner}: social image metadata is [${declared.join(", ")}] where [${expected.join(", ")}] is approved, each exactly once`);
+    if (!expected.length) continue;
+
+    const metadata = Object.fromEntries(SOCIAL_IMAGE_METADATA.map(([attribute, value]) => {
+      const content = metaContent(head, attribute, value);
+      assert(content, `${owner}: ${value} has no content`);
+      return [value, content];
+    }));
+    const reference = metadata["og:image"];
+    assert.equal(metadata["twitter:image"], reference,
+      `${owner}: twitter:image ${metadata["twitter:image"]} does not match og:image ${reference}`);
+    const file = socialImageFile(owner, reference, images);
+    if (!inspected.has(file)) {
+      inspected.set(file, await inspectImage(path.join(base, file)).catch((error) =>
+        assert.fail(`${owner}: og:image file ${label}${file} is not a readable image: ${error.message}`)));
+    }
+    for (const [field, actual] of Object.entries(inspected.get(file))) {
+      assert.equal(metadata[`og:image:${field}`], actual,
+        `${owner}: og:image:${field} declares "${metadata[`og:image:${field}`]}" where ${label}${file} is "${actual}"`);
+    }
+  }
+}
+
+/*
+ The script-src sources every page is served with. The project keeps one policy, under /*; a second
+ one, a comma-separated list or script-src-elem would change what a browser enforces for inline
+ scripts, so each is refused here instead of being half understood.
+*/
+function scriptSources(base, label) {
+  const policies = [];
+  let rule = null;
+  for (const line of read(base, HEADERS).split(/\r?\n/).map((entry) => entry.trim())) {
+    if (line.startsWith("/")) rule = line;
+    const [, name, value] = line.match(/^([^\s:#/]+)\s*:\s*(.*)$/) || [];
+    if (name?.toLowerCase() === CSP_HEADER) policies.push({ rule, value });
+  }
+  const scope = `${label}${HEADERS}`;
+  assert(policies.length === 1 && policies[0].rule === CSP_RULE && !policies[0].value.includes(","),
+    `${scope} must declare exactly one Content-Security-Policy, under ${CSP_RULE}`);
+  const directives = new Map();
+  for (const directive of policies[0].value.split(";")) {
+    const [name, ...sources] = directive.trim().split(/\s+/);
+    // A browser ignores every repetition of a directive.
+    if (!directives.has(name.toLowerCase())) directives.set(name.toLowerCase(), sources);
+  }
+  assert(directives.has("script-src") && !directives.has("script-src-elem"),
+    `${scope} must govern inline scripts through script-src, without script-src-elem`);
+  return directives.get("script-src");
+}
+
+/*
+ The line and CSP hash of every inline script that script-src governs. Comments, external scripts and
+ data blocks such as JSON-LD need no hash. Line endings are normalized as an HTML parser does before
+ a browser hashes the text, so CRLF and LF checkouts agree; nothing else in the text is changed.
+*/
+function inlineScripts(source) {
+  const html = source.replace(/\r\n?/g, "\n");
+  const scripts = [];
+  const token = new RegExp(HTML_TOKEN);
+  for (let match = token.exec(html); match; match = token.exec(html)) {
+    const name = match[1]?.toLowerCase();
+    if (!RAW_TEXT_ELEMENTS.includes(name)) continue;
+    const start = token.lastIndex;
+    const length = html.slice(start).search(new RegExp(`</${name}[\\s/>]`, "i"));
+    if (length === -1) break;
+    token.lastIndex = start + length;
+    const content = html.slice(start, start + length);
+    if (name !== "script" || !content || tagAttribute(match[0], "src") !== null) continue;
+    if (!HASHED_SCRIPT_TYPE.test(tagAttribute(match[0], "type") ?? "")) continue;
+    scripts.push({
+      line: html.slice(0, match.index).split("\n").length,
+      hash: `'sha256-${crypto.createHash("sha256").update(content).digest("base64")}'`,
+    });
+  }
+  return scripts;
+}
+
+// scripts maps each needed hash to the places that need it; the policy must list exactly those hashes.
+function validateScriptHashes(scripts, base, label = "") {
+  const sources = scriptSources(base, label);
+  const problems = [...scripts]
+    .filter(([hash]) => !sources.includes(hash))
+    .map(([hash, locations]) => `  missing ${hash}, required by the inline script at ${locations.join(", ")}`);
+  for (const source of sources) {
+    if (CSP_HASH_SOURCE.test(source) && !scripts.has(source)) problems.push(`  obsolete ${source}, matching no inline script`);
+  }
+  assert(!problems.length, `${label}${HEADERS}: script-src hashes do not match the inline scripts of the registered pages.\n`
+    + `${problems.join("\n")}\nReview the script change, then update script-src in ${HEADERS}.`);
+}
+
+function collectScripts(scripts, html, locate) {
+  for (const { line, hash } of inlineScripts(html)) {
+    scripts.set(hash, [...(scripts.get(hash) || []), locate(line)]);
+  }
+}
+
+async function validateSource() {
   for (const directory of ["css", "js"]) {
     assert(!filesBelow(path.join(rootDir, directory)).some((file) => /\.min\.(css|js)$/.test(file)),
       `Generated production assets found in source ${directory}/`);
   }
   const metadata = [];
   const websites = new Map();
+  const heads = new Map();
+  const scripts = new Map();
   for (const page of htmlPages) {
     /*
      Every contract reads the composed page that the servers and the build deliver. Composing also
      holds the shared-component contract: one whole-line marker per registered partial, no unknown,
      repeated or nested marker, and no hand-written copy of the header or footer in the template.
     */
-    const html = composePage(page);
+    const { html, lineOrigins } = composePageWithOrigins(page);
     assert(!/\.min\.(css|js)/.test(html), `${page} references a production bundle`);
     assert(html.includes('href="css/style.css"'), `${page} is missing source CSS`);
     const script = REDUCED_ENTRY_PAGES.includes(page) ? "js/core.js" : "js/script.js";
@@ -699,6 +870,8 @@ function validateSource() {
     validatePagePolicy(page, head);
     const website = validateStructuredData(entry, head);
     if (website) websites.set(page, website);
+    heads.set(page, head);
+    collectScripts(scripts, html, (line) => `${lineOrigins[line - 1].file}:${lineOrigins[line - 1].line}`);
   }
   validateMenuParity();
   validateImageProvenance();
@@ -707,6 +880,8 @@ function validateSource() {
   validateFaqParity();
   validateMenuStructuredData();
   validateSitemap(metadata);
+  await validateSocialImages(heads, rootDir);
+  validateScriptHashes(scripts, rootDir);
 }
 
 // The dist/ file a same-origin reference resolves to; an external address resolves to none.
@@ -741,8 +916,8 @@ function precacheFingerprint(precached) {
   return sha256(JSON.stringify(records));
 }
 
-function validateDist() {
-  validateSource();
+async function validateDist() {
+  await validateSource();
   for (const entry of [...htmlPages, ...rootFiles, ...assetEntries, ...Object.values(productionAssets)]) {
     assert(fs.existsSync(path.join(distDir, entry)), `Missing production entry: ${entry}`);
   }
@@ -752,6 +927,8 @@ function validateDist() {
     assert(!fs.existsSync(path.join(distDir, entry)), `Source-only entry in production: ${entry}`);
   }
 
+  const heads = new Map();
+  const scripts = new Map();
   for (const page of htmlPages) {
     const html = read(distDir, page);
     assert(!/<!--\s*partial\b/i.test(html), `${page} in dist/ still carries a partial marker, so it was never composed`);
@@ -766,7 +943,11 @@ function validateDist() {
         }
       }
     }
+    heads.set(page, documentHead(page, html));
+    collectScripts(scripts, html, (line) => `dist/${page}:${line}`);
   }
+  await validateSocialImages(heads, distDir, "dist/");
+  validateScriptHashes(scripts, distDir, "dist/");
   const css = read(distDir, "css/style.min.css");
   assert(!/@import\b/.test(css), "Production CSS still depends on source imports");
   for (const match of css.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/g)) {
@@ -813,12 +994,16 @@ function validateDist() {
   for (const file of [SITEMAP, ROBOTS]) {
     assert.equal(read(distDir, file), read(rootDir, file), `Stale production ${file}`);
   }
-  console.log(`Production integrity passed: ${htmlPages.length} pages, CSS/JS, precache, manifest and menu assets.`);
+  console.log(`Production integrity passed: ${htmlPages.length} pages, CSS/JS, precache, manifest, menu and social images, CSP script hashes.`);
 }
 
-if (process.argv.includes("--source")) {
-  validateSource();
+async function validate() {
+  if (!process.argv.includes("--source")) return validateDist();
+  await validateSource();
   console.log("Source asset contract passed.");
-} else {
-  validateDist();
 }
+
+validate().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

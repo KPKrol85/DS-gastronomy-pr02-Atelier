@@ -103,6 +103,8 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 - command: `npm run qa:source`
 - definition: [`scripts/validate-dist.js`](../scripts/validate-dist.js)
 - what it does: Sprawdza brak wygenerowanych minifikowanych plików w css/js oraz kontrakty złożonych stron, w tym znaczniki partiali i brak ręcznie wklejonego nagłówka lub stopki w szablonach. Kontrakt SEO obejmuje autora, dyrektywę robots i zestaw typów JSON-LD każdej strony (`PAGE_CONTRACTS`), wspólną encję `WebSite`, referencje `@id`, zgodność węzła strony z canonical, tytułem i opisem, zgodność `FAQPage` z widocznym FAQ i `Menu` z `data/menu.json` oraz `sitemap.xml` równą liście indeksowanych adresów canonical. Nową stronę dodaj do `htmlPages` w `scripts/build-config.js` i do `PAGE_CONTRACTS`. Kontrola nie sprawdza słownika Schema.org ani uprawnień do wyników rozszerzonych.
+- social images: Strony z `socialImage: true` w `PAGE_CONTRACTS` (osiem stron treściowych) deklarują dokładnie raz każdy wpis z `SOCIAL_IMAGE_METADATA`; strony systemowe nie deklarują żadnego `og:image*` ani `twitter:image*`. `og:image` i `twitter:image` wskazują ten sam znormalizowany, bezwzględny adres w domenie produkcyjnej i istniejący plik w `assets/img-optimized/`, z uwzględnieniem wielkości liter. Sharp dekoduje plik i porównuje jego format, szerokość i wysokość z `og:image:type`, `og:image:width` i `og:image:height`. Obsługiwane formaty to PNG, JPEG, WebP i GIF. Kontrola nie używa sieci i nie ocenia treści grafiki ani podglądu w serwisach społecznościowych.
+- CSP hashes: Porównuje skróty w `script-src` z `_headers` ze skryptami inline wszystkich złożonych stron. Brakujący skrót zgłasza z oczekiwaną wartością i miejscem skryptu (szablon lub partial i linia), a zbędny jako `obsolete`. Zasady i ograniczenia opisuje [Content Security Policy](#content-security-policy).
 
 ### `qa:html`
 
@@ -139,7 +141,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 - command: `npm run qa:dist:integrity`
 - definition: [`scripts/validate-dist.js`](../scripts/validate-dist.js), [`scripts/build-config.js`](../scripts/build-config.js), [`sw.js`](../sw.js)
-- what it does: Sprawdza 11 stron, zasoby, CSS, manifest, obrazy menu, bootstrap, `sitemap.xml`, `robots.txt` i precache SW; porównuje każdą stronę dist ze złożonym szablonem po przekształceniu produkcyjnym; odrzuca źródła, znaczniki i partiale w dist. Oblicza również SHA-256 z wpisów `FILES_TO_CACHE` i wskazanych plików w dist, normalizując końce linii plików tekstowych do LF, i porównuje go z `PRECACHE_FINGERPRINT` w `sw.js`. Niezgodność przerywa kontrolę oraz `npm run build` i wypisuje `CACHE_VERSION`, zapisany oraz obliczony skrót. Dla wydania zmieniającego precache należy podnieść `CACHE_VERSION`, zapisać obliczony fingerprint i ponowić build; kontrola nie sprawdza wzrostu wersji względem poprzedniego wydania.
+- what it does: Sprawdza 11 stron, zasoby, CSS, manifest, obrazy menu, bootstrap, `sitemap.xml`, `robots.txt` i precache SW; porównuje każdą stronę dist ze złożonym szablonem po przekształceniu produkcyjnym; odrzuca źródła, znaczniki i partiale w dist. Oblicza również SHA-256 z wpisów `FILES_TO_CACHE` i wskazanych plików w dist, normalizując końce linii plików tekstowych do LF, i porównuje go z `PRECACHE_FINGERPRINT` w `sw.js`. Niezgodność przerywa kontrolę oraz `npm run build` i wypisuje `CACHE_VERSION`, zapisany oraz obliczony skrót. Dla wydania zmieniającego precache należy podnieść `CACHE_VERSION`, zapisać obliczony fingerprint i ponowić build; kontrola nie sprawdza wzrostu wersji względem poprzedniego wydania. Najpierw wykonuje pełną kontrolę [`qa:source`](#qasource), a potem powtarza reguły obrazów społecznościowych i skrótów CSP na stronach, obrazach i `_headers` z `dist/`; komunikaty wskazują wtedy pliki `dist/`.
 
 ### `qa:dist:html`
 
@@ -178,11 +180,9 @@ Punktem wyjścia jest `default-src 'none'`; każda dopuszczona kategoria ma wła
 | `form-action`, `frame-ancestors` | `'self'`: natywny POST Netlify Forms i osadzanie wyłącznie w tej samej domenie, zgodnie z `X-Frame-Options`. |
 | `object-src`, `base-uri` | `'none'`: projekt ich nie używa. |
 
-Po zmianie skryptu inline, nawet samych wcięć, wykonaj `npm run build`, oblicz skróty poniższym poleceniem i zaktualizuj `_headers`. Skróty dotyczą treści z końcami linii LF; przeglądarka normalizuje CRLF, więc buildy z Windows i CI mają te same wartości.
+Zgodność skrótów ze skryptami sprawdzają [`qa:source`](#qasource) i [`qa:dist:integrity`](#qadistintegrity), a więc także `npm run build`. Po zmianie skryptu inline, nawet samych wcięć, uruchom `npm run qa:source`, sprawdź zmianę skryptu, przenieś skrót z komunikatu `missing` do `script-src` i usuń skrót oznaczony jako `obsolete`. Kontrola nigdy nie zmienia `_headers`. Skróty dotyczą treści z końcami linii LF; przeglądarka normalizuje CRLF, więc buildy z Windows i CI mają te same wartości.
 
-```bash
-node -e "const fs=require('node:fs'),c=require('node:crypto');for(const f of fs.readdirSync('dist').filter(n=>n.endsWith('.html')))for(const m of fs.readFileSync('dist/'+f,'utf8').replace(/\r\n/g,'\n').matchAll(/<script>([\s\S]*?)<\/script>/g))console.log(f,'sha256-'+c.createHash('sha256').update(m[1]).digest('base64'))"
-```
+Kontrola wymaga dokładnie jednej polityki `Content-Security-Policy`, pod `/*`, z dyrektywą `script-src` i bez `script-src-elem`. Skrótu wymagają skrypty klasyczne, moduły, import maps i speculation rules; pomijane są skrypty z `src`, puste, zakomentowane i bloki danych.
 
 Bloki JSON-LD nie wymagają skrótu. Zmiany stylu przez `element.style` są dozwolone, a atrybuty `style`, elementy `<style>` i atrybuty zdarzeń są blokowane. Nowy zasób zewnętrzny wymaga jawnego źródła we właściwej dyrektywie; nie dodawaj `'unsafe-inline'` ani `'unsafe-eval'`.
 
@@ -205,7 +205,7 @@ Cache HTTP jest niezależny od Cache Storage Service Workera, opisanego przy [`q
 
 ### Ograniczenia weryfikacji
 
-`dev`, `preview` i serwery QA nie interpretują `_headers`, więc polecenia QA nie wykryją nieaktualnego skrótu ani zasobu zablokowanego przez CSP. Po wdrożeniu sprawdź nagłówki odpowiedzi (np. `curl -I`) dla `/`, `/contact`, `/sw.js` i pliku z `/assets/` oraz konsolę przeglądarki na stronie kontaktowej.
+Kontrola skrótów CSP jest statyczna: porównuje pliki, ale nie uruchamia polityki w przeglądarce. `dev`, `preview` i serwery QA nie interpretują `_headers`, więc polecenia QA nie wykryją zasobu, atrybutu zdarzenia ani stylu zablokowanego przez CSP, ani nagłówków faktycznie wysyłanych przez Netlify. Po wdrożeniu sprawdź nagłówki odpowiedzi (np. `curl -I`) dla `/`, `/contact`, `/sw.js` i pliku z `/assets/` oraz konsolę przeglądarki na stronie kontaktowej.
 
 ## CI i ręczne wdrożenie
 
