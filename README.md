@@ -171,7 +171,9 @@ Workflow wyłącznie weryfikuje projekt i zbudowaną paczkę. Nie publikuje ani 
 
 ### Wdrożenie
 
-Repozytorium przygotowuje statyczną paczkę `dist/` oraz pliki `_headers` i `_redirects` w formacie Netlify. Reguły określają nagłówki, cache, stałe przekierowania 301 z dawnych polskich adresów stron prawnych (`polityka-prywatnosci.html`, `regulamin.html`) i odpowiedź 404. Ścieżki manifestu, Service Workera i metadanych zakładają publikację w katalogu głównym domeny. Przed wdrożeniem wykonaj `npm run build`, a następnie opublikuj wyłącznie `dist/` ze złożonymi stronami, ręcznie przez Netlify CLI; szablony z katalogu głównego zawierają znaczniki partiali i nie są kompletnymi stronami. Zobacz też [wymagania operacyjne publikacji](docs/settings.md#ci-i-ręczne-wdrożenie).
+Repozytorium przygotowuje statyczną paczkę `dist/` oraz pliki `_headers` i `_redirects` w formacie Netlify. Reguły określają nagłówki bezpieczeństwa, cache HTTP, stałe przekierowania 301 z dawnych polskich adresów stron prawnych (`polityka-prywatnosci.html`, `regulamin.html`) i odpowiedź 404. Ścieżki manifestu, Service Workera i metadanych zakładają publikację w katalogu głównym domeny. Przed wdrożeniem wykonaj `npm run build`, a następnie opublikuj wyłącznie `dist/` ze złożonymi stronami, ręcznie przez Netlify CLI; szablony z katalogu głównego zawierają znaczniki partiali i nie są kompletnymi stronami. Zobacz też [wymagania operacyjne publikacji](docs/settings.md#ci-i-ręczne-wdrożenie).
+
+`_headers` stosuje do wszystkich adresów jedną politykę bezpieczeństwa z restrykcyjnym Content Security Policy. Strony, Service Worker, manifest, CSS, JS i dane mają `Cache-Control: no-cache`, a pliki w `assets/` — `public, max-age=86400`. Lokalne serwery nie interpretują tego pliku, dlatego nagłówki trzeba sprawdzić po wdrożeniu. Uzasadnienie dyrektyw, utrzymanie skrótów CSP i ograniczenia opisuje [referencja nagłówków](docs/settings.md#nagłówki-http-i-cache).
 
 Formularz w `contact.html` ma oznaczenia Netlify Forms, ukryte pole `form-name`, honeypot i przekierowanie do `thank-you.html`. Obsługa zgłoszeń zależy od konfiguracji hostingu; lokalny serwer nie potwierdza ich dostawy. Strona kontaktowa zawiera również bezpośrednio osadzoną mapę Google Maps.
 
@@ -189,7 +191,7 @@ Każda strona zawiera tytuł, opis i autora (`KP_Code Digital Studio`). Osiem st
 
 `manifest.webmanifest` definiuje widok `standalone`, `start_url` i `scope` ustawione na `/`, ikony 192/512 px, zrzuty ekranu oraz skróty do menu, galerii i kontaktu. Źródłem Service Workera jest ręcznie utrzymywany `sw.js` z odwołaniami źródłowymi; build przekształca wyłącznie ścieżki CSS/JS w jego kopii w `dist/`. Precache obejmuje oba bundle oraz bootstrap.
 
-Nazwa cache workera ma postać `atelierno02-v${CACHE_VERSION}`, gdzie `CACHE_VERSION` jest utrzymywane w `sw.js`. Wybrane strony i zasoby są precache'owane; nawigacja korzysta z sieci, następnie zapisanej strony lub `offline.html`. Pozostałe żądania GET korzystają najpierw z cache. Podczas aktywacji worker usuwa cache o innych nazwach.
+Nazwa cache workera ma postać `atelierno02-v${CACHE_VERSION}`, gdzie `CACHE_VERSION` jest utrzymywane w `sw.js`. Wybrane strony i zasoby są precache'owane; nawigacja korzysta z sieci, następnie zapisanej strony lub `offline.html`. Pozostałe żądania GET korzystają najpierw z cache. Podczas aktywacji worker usuwa cache o innych nazwach. Cache Storage działa niezależnie od nagłówków `Cache-Control`.
 
 Obsługa offline zależy od udanej rejestracji, instalacji i dostępnych zasobów cache; żądania POST formularza nie są obsługiwane przez worker. W izolowanym lokalnym Chrome sprawdzono ręczną rejestrację produkcyjnego workera, wszystkie 19 wpisów precache, działanie strony prawnej i motywu offline oraz fallback nawigacji. Instalowalności PWA ani wdrożonej witryny nie zweryfikowano.
 
@@ -210,6 +212,7 @@ Skonfigurowano minifikację CSS i bundling/minifikację JS. Obrazy korzystają z
 - Utrzymuj dane w `data/menu.json` oraz statyczne karty HTML pełniące rolę fallbacku.
 - Zmiany stron i publicznych zasobów zestawiaj z listami w `scripts/build-config.js`, `sw.js`, `manifest.webmanifest` i `sitemap.xml`.
 - Po zmianach zasobów cache aktualizuj `CACHE_VERSION` w `sw.js`. Wydanie zmieniające zawartość precache wymaga także nowego `PRECACHE_FINGERPRINT`; build odrzuca niezgodny fingerprint. [Sposób obliczania, postępowanie przy błędzie i ograniczenia kontroli](docs/settings.md#qadistintegrity) są opisane w referencji operacyjnej.
+- Po zmianie skryptu inline w szablonie zaktualizuj jego skrót SHA-256 w `_headers`; nieaktualny skrót blokuje skrypt dopiero na Netlify i nie jest wykrywany przez QA. [Sposób obliczania](docs/settings.md#content-security-policy) opisuje referencja operacyjna.
 - Wymuszone wersje zależności w `package.json` (`overrides`) i warunki ich usunięcia opisuje [referencja zależności](docs/settings.md#zależności).
 - [CHANGELOG.md](docs/CHANGELOG.md) jest zapisem znaczących ukończonych zmian; aktualizuj go, gdy zakres zadania na to pozwala, lub zgłoś potrzebę wpisu.
 - [Zakończony plan rozwoju z 2026-09-23](docs/archive/plans/PLAN-2026-09-23.md), który zastąpił plan z 2026-09-19, zachowuje ukończone zadania i warunki ich ukończenia; jest dokumentem archiwalnym, a nie aktywną listą zadań.
@@ -397,7 +400,9 @@ The workflow only validates the project and the built package. It does not publi
 
 ### Deployment
 
-The repository prepares a static `dist/` package and `_headers` and `_redirects` files in Netlify format. Rules define headers, caching, permanent 301 redirects from the former Polish legal-page URLs (`polityka-prywatnosci.html`, `regulamin.html`) and the 404 response. Manifest, Service Worker and metadata paths assume deployment at the domain root. Before deployment, run `npm run build`, then publish only `dist/`, which holds the composed pages, manually through Netlify CLI; the root templates carry partial markers and are not complete pages. See also the [operational deployment requirements](docs/settings.md#ci-i-ręczne-wdrożenie).
+The repository prepares a static `dist/` package and `_headers` and `_redirects` files in Netlify format. Rules define security headers, HTTP caching, permanent 301 redirects from the former Polish legal-page URLs (`polityka-prywatnosci.html`, `regulamin.html`) and the 404 response. Manifest, Service Worker and metadata paths assume deployment at the domain root. Before deployment, run `npm run build`, then publish only `dist/`, which holds the composed pages, manually through Netlify CLI; the root templates carry partial markers and are not complete pages. See also the [operational deployment requirements](docs/settings.md#ci-i-ręczne-wdrożenie).
+
+`_headers` applies one security policy with a restrictive Content Security Policy to every route. Pages, the Service Worker, manifest, CSS, JS and data use `Cache-Control: no-cache`, while files in `assets/` use `public, max-age=86400`. Local servers do not interpret this file, so headers must be checked after deployment. The [header reference](docs/settings.md#nagłówki-http-i-cache) covers directive rationale, CSP hash maintenance and limitations.
 
 The form in `contact.html` has Netlify Forms attributes, a hidden `form-name` field, a honeypot and a redirect to `thank-you.html`. Submission handling depends on hosting configuration; the local server does not confirm delivery. The contact page also contains a directly embedded Google Maps iframe.
 
@@ -415,7 +420,7 @@ Every page includes a title, description and author (`KP_Code Digital Studio`). 
 
 `manifest.webmanifest` defines `standalone` display, `start_url` and `scope` set to `/`, 192/512 px icons, screenshots and menu, gallery and contact shortcuts. The Service Worker source is the manually maintained `sw.js` with source references; the build transforms only CSS/JS paths in its `dist/` copy. Precache includes both bundles and bootstrap.
 
-The worker's cache name follows `atelierno02-v${CACHE_VERSION}`, with `CACHE_VERSION` maintained in `sw.js`. Selected pages and assets are precached; navigation tries the network, then a saved page or `offline.html`. Other GET requests try the cache first. During activation, the worker removes caches with other names.
+The worker's cache name follows `atelierno02-v${CACHE_VERSION}`, with `CACHE_VERSION` maintained in `sw.js`. Selected pages and assets are precached; navigation tries the network, then a saved page or `offline.html`. Other GET requests try the cache first. During activation, the worker removes caches with other names. Cache Storage works independently of the `Cache-Control` headers.
 
 Offline support depends on successful registration, installation and available cached resources; form POST requests are not handled by the worker. An isolated local Chrome test verified manual production worker registration, all 19 precache entries, offline legal-page and theme behavior, and the navigation fallback. PWA installability and the deployed website were not verified.
 
@@ -436,6 +441,7 @@ CSS minification and JS bundling/minification are configured. Images use `pictur
 - Maintain `data/menu.json` and the static HTML cards used as fallback content.
 - Check page and public asset changes against the lists in `scripts/build-config.js`, `sw.js`, `manifest.webmanifest` and `sitemap.xml`.
 - Update `CACHE_VERSION` in `sw.js` when cached resources change. A release that changes precached content also needs a new `PRECACHE_FINGERPRINT`; the build rejects a mismatched fingerprint. The operational reference describes [calculation, failure handling and check limitations](docs/settings.md#qadistintegrity).
+- After changing an inline script in a template, update its SHA-256 hash in `_headers`; a stale hash blocks the script only on Netlify and is not detected by QA. The operational reference describes the [calculation](docs/settings.md#content-security-policy).
 - The [dependency reference](docs/settings.md#zależności) describes the version `overrides` in `package.json` and when to remove them.
 - [CHANGELOG.md](docs/CHANGELOG.md) records significant completed changes; update it when task scope permits, or report that an entry is needed.
 - [Completed development plan of 2026-09-23](docs/archive/plans/PLAN-2026-09-23.md), which superseded the 2026-09-19 plan, preserves the completed tasks and their completion conditions; it is an archived document, not an active task list.

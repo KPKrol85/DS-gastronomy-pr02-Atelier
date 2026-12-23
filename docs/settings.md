@@ -158,10 +158,57 @@ Szablony stron w katalogu głównym, partials/header.html i partials/footer.html
 
 Usunięte komendy build:dist, clean:dist, dev:server, validate:html, check* i osobne build:js:script/core są pokryte przez powyższy workflow. Target esbuild pozostaje es2018.
 
+## Nagłówki HTTP i cache
+
+Kanonicznym źródłem jest [`_headers`](../_headers); build kopiuje plik do `dist/` bez zmian. Netlify dopasowuje reguły do adresu żądania, także przy przekierowaniach i odpowiedzi 404. Stosuje wszystkie pasujące reguły, a gdy nagłówek się powtarza, wygrywa ostatnia z nich w pliku. Wzorzec `/*.html` nie obejmuje `/` ani adresów bez rozszerzenia, dlatego wspólna polityka należy do `/*`, a wyjątki umieszczaj po niej.
+
+### Content Security Policy
+
+Punktem wyjścia jest `default-src 'none'`; każda dopuszczona kategoria ma własną dyrektywę:
+
+| Dyrektywa | Dozwolone źródło i powód |
+| --- | --- |
+| `script-src` | `'self'` oraz dwa skróty SHA-256: wczesny skrypt motywu (wszystkie strony) i przycisk ponowienia w `offline.html`. |
+| `style-src`, `font-src`, `manifest-src`, `worker-src` | `'self'`: arkusz CSS, lokalne fonty, manifest i Service Worker. |
+| `img-src` | `'self'` i `data:`: ikony lightboxa w CSS oraz obraz zastępczy menu i galerii. |
+| `connect-src` | `'self'`: `data/menu.json` i żądania Service Workera. |
+| `frame-src` | `https://www.google.com`: mapa na stronie kontaktowej. |
+| `form-action`, `frame-ancestors` | `'self'`: natywny POST Netlify Forms i osadzanie wyłącznie w tej samej domenie, zgodnie z `X-Frame-Options`. |
+| `object-src`, `base-uri` | `'none'`: projekt ich nie używa. |
+
+Po zmianie skryptu inline, nawet samych wcięć, wykonaj `npm run build`, oblicz skróty poniższym poleceniem i zaktualizuj `_headers`. Skróty dotyczą treści z końcami linii LF; przeglądarka normalizuje CRLF, więc buildy z Windows i CI mają te same wartości.
+
+```bash
+node -e "const fs=require('node:fs'),c=require('node:crypto');for(const f of fs.readdirSync('dist').filter(n=>n.endsWith('.html')))for(const m of fs.readFileSync('dist/'+f,'utf8').replace(/\r\n/g,'\n').matchAll(/<script>([\s\S]*?)<\/script>/g))console.log(f,'sha256-'+c.createHash('sha256').update(m[1]).digest('base64'))"
+```
+
+Bloki JSON-LD nie wymagają skrótu. Zmiany stylu przez `element.style` są dozwolone, a atrybuty `style`, elementy `<style>` i atrybuty zdarzeń są blokowane. Nowy zasób zewnętrzny wymaga jawnego źródła we właściwej dyrektywie; nie dodawaj `'unsafe-inline'` ani `'unsafe-eval'`.
+
+### Pozostałe nagłówki
+
+- `Strict-Transport-Security` ma roczny `max-age` bez `includeSubDomains` i `preload`. Netlify dodaje te dyrektywy do własnej wartości domyślnej dla `netlify.app`; projekt nie składa takich deklaracji dla domeny.
+- `Cross-Origin-Embedder-Policy` nie jest ustawiany: `require-corp` blokuje mapę Google, a projekt nie wymaga izolacji cross-origin.
+- `ETag` i `Vary` pozostają po stronie Netlify. Wspólny, ręczny `ETag` powoduje odpowiedzi 304 także dla zmienionych plików.
+
+### Cache HTTP
+
+| Zasoby | `Cache-Control` |
+| --- | --- |
+| HTML (także `/` i adresy bez rozszerzenia), Service Worker, manifest, CSS, JS, JSON, `robots.txt`, `sitemap.xml` | `no-cache` |
+| `assets/`: obrazy, fonty, ikony, PDF | `public, max-age=86400` |
+
+Nazwy plików nie zawierają skrótu treści, dlatego nie używaj `immutable`; podmieniony plik w `assets/` może dotrzeć do przeglądarki z opóźnieniem do jednej doby. Taki sam okres dotyczy odpowiedzi 404 w `/assets/`. Netlify unieważnia własny cache CDN przy każdym wdrożeniu.
+
+Cache HTTP jest niezależny od Cache Storage Service Workera, opisanego przy [`qa:dist:integrity`](#qadistintegrity). Zmiana samego `_headers` nie zmienia fingerprintu precache, a odpowiedzi zapisane wcześniej w Cache Storage zachowują dawne nagłówki do czasu odświeżenia. Worker pobiera precache przez cache HTTP przeglądarki, więc plik z `assets/` podmieniony pod tą samą nazwą może zapisać w poprzedniej wersji; zmienionemu zasobowi nadaj nową nazwę.
+
+### Ograniczenia weryfikacji
+
+`dev`, `preview` i serwery QA nie interpretują `_headers`, więc polecenia QA nie wykryją nieaktualnego skrótu ani zasobu zablokowanego przez CSP. Po wdrożeniu sprawdź nagłówki odpowiedzi (np. `curl -I`) dla `/`, `/contact`, `/sw.js` i pliku z `/assets/` oraz konsolę przeglądarki na stronie kontaktowej.
+
 ## CI i ręczne wdrożenie
 
 Workflow [CI](../.github/workflows/ci.yml) działa przy push do `main`, przy pull requeście do `main` i przez `workflow_dispatch`. Uruchamia jedno zadanie na `ubuntu-latest` z limitem 30 minut. Nowsze uruchomienie anuluje wcześniejsze w grupie o tej samej nazwie workflow, zdarzeniu i referencji Git.
 
 Po pobraniu repozytorium bez zapisywania poświadczeń Git akcja `setup-node` odczytuje `engines.node` z [`package.json`](../package.json) i używa cache npm opartego na `package-lock.json`. Zadanie wykonuje kolejno `npm ci`, `npm run qa`, `npm run build` i `npm run qa:dist`. Kontrole obejmują ESLint, integralność źródeł i paczki, HTML, linki lokalne i audyt Pa11y dla źródeł i produkcji. Błąd zatrzymuje dalsze kroki. Publikacja na Netlify jest osobnym procesem.
 
-Przed ręcznym wdrożeniem przez Netlify CLI wykonaj `npm run build` i publikuj wyłącznie `dist/`, w katalogu głównym domeny. Szablony źródłowe z markerami partiali nie są gotową witryną. Paczka zawiera `_headers` i `_redirects`; dostawa Netlify Forms zależy od konfiguracji hostingu i nie jest potwierdzana przez lokalne kontrole. Kontekst publikacji opisuje sekcja [Wdrożenie](../README.md#wdrożenie).
+Przed ręcznym wdrożeniem przez Netlify CLI wykonaj `npm run build` i publikuj wyłącznie `dist/`, w katalogu głównym domeny. Szablony źródłowe z markerami partiali nie są gotową witryną. Paczka zawiera `_headers` i `_redirects`; politykę nagłówków i jej utrzymanie opisuje sekcja [Nagłówki HTTP i cache](#nagłówki-http-i-cache). Dostawa Netlify Forms zależy od konfiguracji hostingu i nie jest potwierdzana przez lokalne kontrole. Kontekst publikacji opisuje sekcja [Wdrożenie](../README.md#wdrożenie).
