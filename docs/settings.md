@@ -103,6 +103,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 - command: `npm run qa:source`
 - definition: [`scripts/validate-dist.js`](../scripts/validate-dist.js)
 - what it does: Sprawdza brak wygenerowanych minifikowanych plików w css/js oraz kontrakty złożonych stron, w tym znaczniki partiali i brak ręcznie wklejonego nagłówka lub stopki w szablonach. Kontrakt SEO obejmuje autora, dyrektywę robots i zestaw typów JSON-LD każdej strony (`PAGE_CONTRACTS`), wspólną encję `WebSite`, referencje `@id`, zgodność węzła strony z canonical, tytułem i opisem, zgodność `FAQPage` z widocznym FAQ i `Menu` z `data/menu.json` oraz `sitemap.xml` równą liście indeksowanych adresów canonical. Nową stronę dodaj do `htmlPages` w `scripts/build-config.js` i do `PAGE_CONTRACTS`. Kontrola nie sprawdza słownika Schema.org ani uprawnień do wyników rozszerzonych.
+- any-address pages: `404.html` i `offline.html` są serwowane pod dowolnym żądanym adresem, więc każdy lokalny `href`, `src`, `srcset` i `action` na tych złożonych stronach, także we wspólnym nagłówku i stopce, musi zaczynać się od `/`. Ścieżka względna przerywa kontrolę ze wskazaniem strony i wartości. Dozwolone są też fragmenty `#` i pełne adresy URL.
 - social images: Strony z `socialImage: true` w `PAGE_CONTRACTS` (osiem stron treściowych) deklarują dokładnie raz każdy wpis z `SOCIAL_IMAGE_METADATA`; strony systemowe nie deklarują żadnego `og:image*` ani `twitter:image*`. `og:image` i `twitter:image` wskazują ten sam znormalizowany, bezwzględny adres w domenie produkcyjnej i istniejący plik w `assets/img-optimized/`, z uwzględnieniem wielkości liter. Sharp dekoduje plik i porównuje jego format, szerokość i wysokość z `og:image:type`, `og:image:width` i `og:image:height`. Obsługiwane formaty to PNG, JPEG, WebP i GIF. Kontrola nie używa sieci i nie ocenia treści grafiki ani podglądu w serwisach społecznościowych.
 - CSP hashes: Porównuje skróty w `script-src` z `_headers` ze skryptami inline wszystkich złożonych stron. Brakujący skrót zgłasza z oczekiwaną wartością i miejscem skryptu (szablon lub partial i linia), a zbędny jako `obsolete`. Zasady i ograniczenia opisuje [Content Security Policy](#content-security-policy).
 
@@ -188,6 +189,7 @@ Bloki JSON-LD nie wymagają skrótu. Zmiany stylu przez `element.style` są dozw
 
 ### Pozostałe nagłówki
 
+- `Content-Type: application/manifest+json` dla `/manifest.webmanifest` zastępuje domyślne `application/octet-stream` Netlify. `dev`, `preview` i serwery QA wysyłają właściwy typ bez tej reguły.
 - `Strict-Transport-Security` ma roczny `max-age` bez `includeSubDomains` i `preload`. Netlify dodaje te dyrektywy do własnej wartości domyślnej dla `netlify.app`; projekt nie składa takich deklaracji dla domeny.
 - `Cross-Origin-Embedder-Policy` nie jest ustawiany: `require-corp` blokuje mapę Google, a projekt nie wymaga izolacji cross-origin.
 - `ETag` i `Vary` pozostają po stronie Netlify. Wspólny, ręczny `ETag` powoduje odpowiedzi 304 także dla zmienionych plików.
@@ -201,11 +203,11 @@ Bloki JSON-LD nie wymagają skrótu. Zmiany stylu przez `element.style` są dozw
 
 Nazwy plików nie zawierają skrótu treści, dlatego nie używaj `immutable`; podmieniony plik w `assets/` może dotrzeć do przeglądarki z opóźnieniem do jednej doby. Taki sam okres dotyczy odpowiedzi 404 w `/assets/`. Netlify unieważnia własny cache CDN przy każdym wdrożeniu.
 
-Cache HTTP jest niezależny od Cache Storage Service Workera, opisanego przy [`qa:dist:integrity`](#qadistintegrity). Zmiana samego `_headers` nie zmienia fingerprintu precache, a odpowiedzi zapisane wcześniej w Cache Storage zachowują dawne nagłówki do czasu odświeżenia. Worker pobiera precache przez cache HTTP przeglądarki, więc plik z `assets/` podmieniony pod tą samą nazwą może zapisać w poprzedniej wersji; zmienionemu zasobowi nadaj nową nazwę.
+Cache HTTP jest niezależny od Cache Storage Service Workera, opisanego przy [`qa:dist:integrity`](#qadistintegrity). Zmiana samego `_headers` nie zmienia fingerprintu precache, a odpowiedzi zapisane wcześniej w Cache Storage zachowują dawne nagłówki do instalacji workera z nową `CACHE_VERSION`. Podczas instalacji worker pobiera precache z pominięciem cache HTTP przeglądarki (`cache: "reload"`): odpowiedź 304 z Netlify nie zawiera `Content-Type`, więc rewalidacja utrwaliłaby dawny typ. Pozostałe pliki z `assets/` worker zapisuje przy pierwszym użyciu przez cache HTTP, dlatego podmienionemu zasobowi nadaj nową nazwę.
 
 ### Ograniczenia weryfikacji
 
-Kontrola skrótów CSP jest statyczna: porównuje pliki, ale nie uruchamia polityki w przeglądarce. `dev`, `preview` i serwery QA nie interpretują `_headers`, więc polecenia QA nie wykryją zasobu, atrybutu zdarzenia ani stylu zablokowanego przez CSP, ani nagłówków faktycznie wysyłanych przez Netlify. Po wdrożeniu sprawdź nagłówki odpowiedzi (np. `curl -I`) dla `/`, `/contact`, `/sw.js` i pliku z `/assets/` oraz konsolę przeglądarki na stronie kontaktowej.
+Kontrola skrótów CSP jest statyczna: porównuje pliki, ale nie uruchamia polityki w przeglądarce. `dev`, `preview` i serwery QA nie interpretują `_headers`, więc polecenia QA nie wykryją zasobu, atrybutu zdarzenia ani stylu zablokowanego przez CSP, ani nagłówków faktycznie wysyłanych przez Netlify. Po wdrożeniu sprawdź nagłówki odpowiedzi (np. `curl -I`) dla `/`, `/contact`, `/sw.js`, `/manifest.webmanifest` (`Content-Type: application/manifest+json`) i pliku z `/assets/` oraz konsolę przeglądarki na stronie kontaktowej.
 
 ## CI i ręczne wdrożenie
 

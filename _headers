@@ -11,6 +11,10 @@
   Cross-Origin-Resource-Policy: same-origin
   Cache-Control: no-cache
 
+# Netlify serves .webmanifest as application/octet-stream by default.
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+
 # Images, fonts, icons and PDF: stable filenames, so revalidate after one day.
 /assets/*
   Cache-Control: public, max-age=86400

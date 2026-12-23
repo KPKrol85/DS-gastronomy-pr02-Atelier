@@ -97,6 +97,10 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Standardized SEO metadata and structured data to present the site as a KP_Code Digital Studio demonstration project, replacing the restaurant `Organization` and menu `Offer` entities with a shared `WebSite` model, reducing the sitemap to canonical URLs and enforcing both in source QA, with the Service Worker cache raised to v1.23.
 - Replaced the Open Graph graphics with the approved Atelier No.02 PNG artwork, aligning Open Graph and Twitter image URLs, MIME type and Polish alternative text across the eight content pages, with the Service Worker cache raised to v1.24.
 - Introduced a hash-based Content Security Policy and one consistent security header set for all routes, replacing the static ETag, conflicting and `immutable` cache rules with revalidation for pages, code and data and a one-day lifetime for static assets, and removing the embedder policy that blocked the contact page map.
+- Corrected the menu-card and gallery image placeholder, which now replaces failed images inside `picture` elements and images that failed before script initialization.
+- Restored the offline page favicon, precaching the 16 px and 32 px icons for offline use.
+- Corrected styles, scripts, images and navigation on the 404 and offline pages at nested addresses by making their references and the shared header and footer root-relative, and enforced this in source QA.
+- Served the web app manifest as `application/manifest+json` and made Service Worker installation bypass the HTTP cache so returning clients drop outdated response headers, with the Service Worker cache raised to v1.25.
 
 ### Documentation
 

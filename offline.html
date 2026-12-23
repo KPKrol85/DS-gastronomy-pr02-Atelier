@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl">
   <head>
+    <!-- This page answers any requested address, so every local reference is root-relative. -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Offline | Atelier No.02</title>
@@ -12,6 +13,10 @@
     <!-- PWA / UI -->
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" />
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/fav-icon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/fav-icon/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/fav-icon/apple-touch-icon.png" />
     <!-- Open Graph -->
     <meta property="og:title" content="Offline | Atelier No.02" />
     <meta property="og:description" content="Jesteś offline. Sprawdź, co możesz zrobić bez internetu i wróć do pełnej wersji strony, gdy połączenie zostanie przywrócone." />
@@ -42,9 +47,9 @@
         root.setAttribute("data-theme", theme);
       })();
     </script>
-    <script src="js/bootstrap.js" defer></script>
+    <script src="/js/bootstrap.js" defer></script>
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="/css/style.css" />
   </head>
 
   <!-- Body -->
@@ -80,7 +85,7 @@
         <div class="container">
           <div class="menu__cta">
             <button class="btn btn--primary" type="button" id="retry-connection">Spróbuj ponownie</button>
-            <a class="btn btn--ghost" href="index.html">Strona główna</a>
+            <a class="btn btn--ghost" href="/index.html">Strona główna</a>
           </div>
           <div class="section__header">
             <h2 class="section__title">Co możesz zrobić teraz</h2>
@@ -91,21 +96,21 @@
               <div class="card__body">
                 <h3 class="card__title">Zobacz menu</h3>
                 <p class="card__text">Sprawdź ostatnio zapisane pozycje i ceny.</p>
-                <a class="btn btn--ghost" href="menu.html">Przejdź do menu</a>
+                <a class="btn btn--ghost" href="/menu.html">Przejdź do menu</a>
               </div>
             </li>
             <li class="card">
               <div class="card__body">
                 <h3 class="card__title">Otwórz galerię</h3>
                 <p class="card__text">Zobacz zapisane zdjęcia wnętrz i dań.</p>
-                <a class="btn btn--ghost" href="gallery.html">Przejdź do galerii</a>
+                <a class="btn btn--ghost" href="/gallery.html">Przejdź do galerii</a>
               </div>
             </li>
             <li class="card">
               <div class="card__body">
                 <h3 class="card__title">Wróć później</h3>
                 <p class="card__text">Gdy połączenie wróci, odśwież stronę.</p>
-                <a class="btn btn--ghost" href="contact.html">Kontakt</a>
+                <a class="btn btn--ghost" href="/contact.html">Kontakt</a>
               </div>
             </li>
           </ul>
@@ -131,6 +136,6 @@
     </script>
 
     <!-- Script -->
-    <script type="module" src="js/script.js"></script>
+    <script type="module" src="/js/script.js"></script>
   </body>
 </html>

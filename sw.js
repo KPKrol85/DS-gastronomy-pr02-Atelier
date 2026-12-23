@@ -1,6 +1,6 @@
-const CACHE_VERSION = "1.24";
+const CACHE_VERSION = "1.25";
 /* exported PRECACHE_FINGERPRINT -- SHA-256 of the precached dist/ files, checked by scripts/validate-dist.js */
-const PRECACHE_FINGERPRINT = "91a8ce27545450426ebe92d7d01892cc105c0d869aa781bd79960f56d279a5b9";
+const PRECACHE_FINGERPRINT = "770eea8a7a2978deb9edfb2ed370ef661647d005ec9e63a374f80e325c9a0cd9";
 const CACHE_NAME = `atelierno02-v${CACHE_VERSION}`;
 
 const FILES_TO_CACHE = [
@@ -18,6 +18,8 @@ const FILES_TO_CACHE = [
   "/js/bootstrap.js",
   "/data/menu.json",
   "/manifest.webmanifest",
+  "/assets/icons/fav-icon/favicon-16x16.png",
+  "/assets/icons/fav-icon/favicon-32x32.png",
   "/assets/icons/fav-icon/web-app-manifest-192x192.png",
   "/assets/icons/fav-icon/web-app-manifest-512x512.png",
   "/assets/img-optimized/logo/logo/logo-light-mode.svg",
@@ -26,7 +28,9 @@ const FILES_TO_CACHE = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(FILES_TO_CACHE)));
+  // Bypass the HTTP cache: a 304 would keep the headers stored with an earlier response, such as an outdated Content-Type.
+  const requests = FILES_TO_CACHE.map((url) => new Request(url, { cache: "reload" }));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(requests)));
   self.skipWaiting();
 });
 

@@ -12,6 +12,9 @@ const {
 const PAGE_CLASS = "page";
 const PAGE_MODIFIER = "page--";
 const REDUCED_ENTRY_PAGES = ["404.html", "cookies.html", "privacy-policy.html", "terms-of-use.html"];
+// Served at whatever address was requested, at any depth: the 404 response and the worker's offline fallback.
+const ANY_ADDRESS_PAGES = ["404.html", "offline.html"];
+const ADDRESS_INDEPENDENT = /^(?:\/|#|[a-z][a-z\d+.-]*:)/i;
 const HTML_COMMENT = /<!--[\s\S]*?-->/g;
 const JS_COMMENT_OR_LITERAL = /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|'(?:[^'\\\r\n]|\\[\s\S])*'|"(?:[^"\\\r\n]|\\[\s\S])*"|`(?:[^`\\]|\\[\s\S])*`/g;
 const MENU_DATA = "data/menu.json";
@@ -150,6 +153,17 @@ function hasScript(head, source) {
     const reference = tagAttribute(tag[0], "src");
     return reference !== null && reference.replace(/^\.\//, "").split(/[?#]/)[0] === source;
   });
+}
+
+// A relative reference on such a page, its shared header and footer included, breaks below the site root.
+function validateAnyAddressPage(page, markup) {
+  for (const tag of markup.matchAll(OPEN_TAG)) {
+    for (const attribute of ["href", "src", "srcset", "action"]) {
+      const reference = tagAttribute(tag[0], attribute);
+      assert(reference === null || ADDRESS_INDEPENDENT.test(reference),
+        `${page}: ${attribute}="${reference}" is relative, but the page is served at any address; start it with /`);
+    }
+  }
 }
 
 function hasMeta(head, name, content) {
@@ -850,17 +864,19 @@ async function validateSource() {
     */
     const { html, lineOrigins } = composePageWithOrigins(page);
     assert(!/\.min\.(css|js)/.test(html), `${page} references a production bundle`);
-    assert(html.includes('href="css/style.css"'), `${page} is missing source CSS`);
+    const base = ANY_ADDRESS_PAGES.includes(page) ? "/" : "";
+    assert(html.includes(`href="${base}css/style.css"`), `${page} is missing source CSS`);
     const script = REDUCED_ENTRY_PAGES.includes(page) ? "js/core.js" : "js/script.js";
-    assert(html.includes(`src="${script}"`), `${page} is missing its source JS entry`);
+    assert(html.includes(`src="${base}${script}"`), `${page} is missing its source JS entry`);
 
     const markup = html.replace(HTML_COMMENT, "");
     validateBodyContract(page, markup);
+    if (base) validateAnyAddressPage(page, markup);
 
     const head = documentHead(page, html);
     assert(hasThemePreload(head),
       `${page} is missing the inline kp-theme preload script that sets data-theme in <head>`);
-    assert(hasScript(head, "js/bootstrap.js"), `${page} is missing the js/bootstrap.js reference in <head>`);
+    assert(hasScript(head, `${base}js/bootstrap.js`), `${page} is missing the js/bootstrap.js reference in <head>`);
     assert(hasMeta(head, "color-scheme", "light dark"),
       `${page} is missing <meta name="color-scheme" content="light dark"> in <head>`);
     assert(hasMeta(head, "theme-color", "#ffffff"),

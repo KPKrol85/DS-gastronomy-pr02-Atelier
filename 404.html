@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl">
   <head>
+    <!-- This page answers any requested address, so every local reference is root-relative. -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Atelier No.02 | Strona nie została znaleziona</title>
@@ -12,12 +13,12 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" />
     <!-- Favicons + manifest -->
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/fav-icon/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/fav-icon/favicon-16x16.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/fav-icon/apple-touch-icon.png" />
-    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/fav-icon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/fav-icon/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/fav-icon/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <!-- Styles -->
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="/css/style.css" />
     <!-- Theme preload -->
     <script>
       (function () {
@@ -43,7 +44,7 @@
         root.setAttribute("data-theme", theme);
       })();
     </script>
-    <script src="js/bootstrap.js" defer></script>
+    <script src="/js/bootstrap.js" defer></script>
   </head>
 
   <!-- Body -->
@@ -83,6 +84,6 @@
       <div class="nojs" role="status" aria-live="polite">JavaScript jest wyłączony. Niektóre funkcje mogą być ograniczone.</div>
     </noscript>
     <!-- Script -->
-    <script type="module" src="js/core.js" defer></script>
+    <script type="module" src="/js/core.js" defer></script>
   </body>
 </html>
