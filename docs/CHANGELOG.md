@@ -122,6 +122,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Remediated all 40 npm audit findings (1 critical, 27 high, 12 moderate) by upgrading the affected build and QA tooling, including ESLint 10, html-validate 11, pa11y-ci 5 and Sharp 0.35, with documented overrides for `css-what`, `parse5` and linkinator's `glob`.
 - Removed the unused `cross-env`, `start-server-and-test` and direct `baseline-browser-mapping` development dependencies.
 - Raised the Service Worker cache to v1.22 for production CSS and JavaScript bundles rebuilt by the updated tooling.
+- Remediated 11 high-severity npm audit findings caused by six `domutils` advisories, and two `dom-serializer` advisories not yet reported by npm audit, with documented `domutils` 4.1.2 and `dom-serializer` 3.2.0 overrides, leaving production output unchanged and the unused `pa11y-ci --sitemap` option unavailable.
 
 ### Testing
 

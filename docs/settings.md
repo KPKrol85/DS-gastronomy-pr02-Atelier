@@ -19,6 +19,8 @@ Projekt ma wyłącznie zależności deweloperskie. `npm ci` uruchamia także skr
 | Override | Powód |
 | --- | --- |
 | `css-what` `^8.1.0` | Poprawki są tylko w 8.x; `cheerio-select`, `css-select` i `svgo` deklarują starsze linie. |
+| `dom-serializer` `^3.2.0` | `cheerio` deklaruje `^2`, a poprawki GHSA-w993-rw2g-cjqj i GHSA-q2fm-67v7-6h8w są od 3.1.2. `npm audit` ich jeszcze nie zgłasza, więc jego czysty wynik nie wystarcza do usunięcia wpisu. Pełna ochrona HTML wymaga też `htmlparser2` 12 (zainstalowane 10.x), ale w projekcie `cheerio` niczego nie serializuje. |
+| `domutils` `^4.1.2` | Poprawki są tylko od 4.1.0; `css-select`, `cheerio-select`, `cheerio` i `htmlparser2` deklarują `^3`. Linia 4.x nie eksportuje `isTag`, więc selektory `cheerio` nie działają: nieużywana w projekcie opcja `pa11y-ci --sitemap` kończy się błędem. Lista `urls` w `.pa11yci`, linkinator i SVGO działają bez zmian. |
 | `parse5` `^8.1.1` | Poprawka jest tylko w 8.x; `cheerio` deklaruje `^7`. |
 | `linkinator` → `glob` `^14.0.9` | `linkinator` deklaruje `^13`, którego wszystkie wydania zgłasza `npm audit`. |
 
