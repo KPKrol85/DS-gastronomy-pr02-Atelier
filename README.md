@@ -42,7 +42,7 @@ Szablon ładuje jedno z dwóch wejść ES Modules oraz osobny bootstrap:
 
 Skrypt inline z `partials/theme-preload.html`, wstawiany w `<head>` każdej strony, ustawia motyw przed pierwszym renderowaniem: najpierw według zapisanego wyboru, potem atrybutu `data-theme` w `<html>`, a na końcu preferencji systemu. `css/style.css` importuje warstwy `base`, `layout`, `components` i `pages`; tokeny projektowe znajdują się w `css/base/tokens.css`. Źródłowy HTML ładuje zwykły CSS i wejścia ES Modules, a PostCSS i esbuild zapisują bundle `.min.css` i `.min.js` wyłącznie w `dist/`, gdzie build przekształca odwołania w złożonych kopiach HTML.
 
-Podział na źródła i pliki generowane oraz kontrakty obejmujące wiele plików opisuje [referencja własności plików](docs/settings.md#własność-plików).
+Podział na źródła i pliki generowane oraz kontrakty obejmujące wiele plików opisuje [referencja własności plików](docs/settings.md#file-ownership).
 
 ### Struktura projektu
 
@@ -107,7 +107,6 @@ Podział na źródła i pliki generowane oraz kontrakty obejmujące wiele plikó
 ├── package-lock.json
 ├── AGENTS.md                  # zasady pracy agentów w repozytorium
 ├── CLAUDE.md                  # odsyłacz do AGENTS.md
-├── IMPROVEMENTS-TECH.md       # otwarte propozycje usprawnień technicznych
 ├── README.md
 ├── THIRD-PARTY-NOTICES.md     # informacje o licencjach fontów
 └── LICENSE.md
@@ -172,7 +171,7 @@ Do pojedynczych kontroli, które same uruchamiają serwer, używaj [`npm run qa:
 
 Workflow GitHub Actions [CI](.github/workflows/ci.yml) uruchamia się przy push do `main`, przy pull requeście kierowanym do `main` oraz ręcznie przez `workflow_dispatch`. Nowsze uruchomienie anuluje wcześniejsze w tej samej grupie, wyznaczonej przez nazwę workflow, zdarzenie i referencję Git.
 
-Jedno zadanie na `ubuntu-latest` używa Node.js według `engines.node` z `package.json` i wykonuje kolejno poniższe polecenia. Limit czasu, cache npm i zakres uprawnień opisuje [referencja CI](docs/settings.md#ci-i-ręczne-wdrożenie).
+Jedno zadanie na `ubuntu-latest` używa Node.js według `engines.node` z `package.json` i wykonuje kolejno poniższe polecenia. Limit czasu, cache npm i zakres uprawnień opisuje [referencja CI](docs/settings.md#ci-and-manual-deployment).
 
 1. `npm ci` — instalacja zależności z pliku lock.
 2. `npm run qa` — ESLint, integralność źródeł, walidacja HTML, linki lokalne i dostępność.
@@ -183,9 +182,9 @@ Workflow wyłącznie weryfikuje projekt i zbudowaną paczkę. Nie publikuje ani 
 
 ### Wdrożenie
 
-Repozytorium przygotowuje statyczną paczkę `dist/` oraz pliki `_headers` i `_redirects` w formacie Netlify. Reguły określają nagłówki bezpieczeństwa, cache HTTP, stałe przekierowania 301 z dawnych polskich adresów stron prawnych (`polityka-prywatnosci.html`, `regulamin.html`) i odpowiedź 404. Ścieżki manifestu, Service Workera i metadanych zakładają publikację w katalogu głównym domeny. Przed wdrożeniem wykonaj `npm run build`, a następnie opublikuj wyłącznie `dist/` ze złożonymi stronami, ręcznie przez Netlify CLI; szablony z katalogu głównego zawierają znaczniki partiali i nie są kompletnymi stronami. Zobacz też [wymagania operacyjne publikacji](docs/settings.md#ci-i-ręczne-wdrożenie).
+Repozytorium przygotowuje statyczną paczkę `dist/` oraz pliki `_headers` i `_redirects` w formacie Netlify. Reguły określają nagłówki bezpieczeństwa, cache HTTP, stałe przekierowania 301 z dawnych polskich adresów stron prawnych (`polityka-prywatnosci.html`, `regulamin.html`) i odpowiedź 404. Ścieżki manifestu, Service Workera i metadanych zakładają publikację w katalogu głównym domeny. Przed wdrożeniem wykonaj `npm run build`, a następnie opublikuj wyłącznie `dist/` ze złożonymi stronami, ręcznie przez Netlify CLI; szablony z katalogu głównego zawierają znaczniki partiali i nie są kompletnymi stronami. Zobacz też [wymagania operacyjne publikacji](docs/settings.md#ci-and-manual-deployment).
 
-`_headers` stosuje do wszystkich adresów jedną politykę bezpieczeństwa z restrykcyjnym Content Security Policy. Strony, Service Worker, manifest, CSS, JS i dane mają `Cache-Control: no-cache`, a pliki w `assets/` — `public, max-age=86400`. Manifest ma jawny typ `application/manifest+json`. Lokalne serwery nie interpretują tego pliku, dlatego nagłówki trzeba sprawdzić po wdrożeniu. Uzasadnienie dyrektyw, utrzymanie skrótów CSP i ograniczenia opisuje [referencja nagłówków](docs/settings.md#nagłówki-http-i-cache).
+`_headers` stosuje do wszystkich adresów jedną politykę bezpieczeństwa z restrykcyjnym Content Security Policy. Strony, Service Worker, manifest, CSS, JS i dane mają `Cache-Control: no-cache`, a pliki w `assets/` — `public, max-age=86400`. Manifest ma jawny typ `application/manifest+json`. Lokalne serwery nie interpretują tego pliku, dlatego nagłówki trzeba sprawdzić po wdrożeniu. Uzasadnienie dyrektyw, utrzymanie skrótów CSP i ograniczenia opisuje [referencja nagłówków](docs/settings.md#http-headers-and-caching).
 
 Formularz w `contact.html` ma oznaczenia Netlify Forms, ukryte pole `form-name`, honeypot i przekierowanie do `thank-you.html`. Obsługa zgłoszeń zależy od konfiguracji hostingu; lokalny serwer nie potwierdza ich dostawy. Pod adresem innym niż domena produkcyjna strona pokazuje dodatkowo bezpośredni kontakt do autora. Strona kontaktowa zawiera również osadzoną mapę Google Maps, jedyny zasób zewnętrzny dopuszczony przez CSP.
 
@@ -225,10 +224,10 @@ Skonfigurowano minifikację CSS i bundling/minifikację JS. Obrazy korzystają z
 - Wspólny nagłówek, stopkę i wczesny skrypt motywu edytuj wyłącznie w `partials/header.html`, `partials/footer.html` i `partials/theme-preload.html`. Każdy szablon strony zawiera dokładnie jeden znacznik `<!-- partial:header -->`, jeden `<!-- partial:footer -->` i, w `<head>` przed `js/bootstrap.js`, jeden `<!-- partial:theme-preload -->`; brakujący, powtórzony lub nieznany znacznik oraz wklejona kopia wspólnego bloku przerywają QA i build. Lokalne ścieżki w partialach oraz w `404.html` i `offline.html` zapisuj od `/`, ponieważ obie strony są serwowane pod dowolnym adresem; ścieżkę względną odrzuca QA.
 - Pozycje menu utrzymuj w `data/menu.json` razem ze statycznymi kartami, danymi strukturalnymi i plikiem `assets/docs/menu.pdf`. QA nie sprawdza zgodności PDF, więc po zmianie menu porównaj go ręcznie.
 - Każda strona z `htmlPages` w `scripts/build-config.js` musi mieć w `.pa11yci` audyt bazowy, czyli zwykły adres bez parametrów i akcji. Brak takiego wpisu, adres niezarejestrowanej strony lub innego serwera oraz błędny wpis przerywają `npm run qa` i `npm run build`. To kontrola konfiguracji, a nie wynik audytu dostępności; [zasady](docs/settings.md#qasource) opisuje referencja operacyjna.
-- Przed dodaniem strony, zmianą danych menu, domeny, obrazów lub zasobów precache skorzystaj z [listy zmian obejmujących wiele plików](docs/settings.md#zmiany-obejmujące-wiele-plików).
+- Przed dodaniem strony, zmianą danych menu, domeny, obrazów lub zasobów precache skorzystaj z [listy zmian obejmujących wiele plików](docs/settings.md#changes-that-span-several-files).
 - Po zmianach zasobów cache aktualizuj `CACHE_VERSION` w `sw.js`. Wydanie zmieniające zawartość precache wymaga także nowego `PRECACHE_FINGERPRINT`; build odrzuca niezgodny fingerprint. [Sposób obliczania, postępowanie przy błędzie i ograniczenia kontroli](docs/settings.md#qadistintegrity) są opisane w referencji operacyjnej.
 - Po zmianie skryptu inline w `partials/theme-preload.html` lub `offline.html` zaktualizuj jego skrót SHA-256 w `_headers`; brakujący lub zbędny skrót odrzucają `npm run qa` i `npm run build`, podając oczekiwaną wartość. To kontrola statyczna: działanie CSP w przeglądarce i nagłówki trzeba sprawdzić po wdrożeniu. [Zasady i ograniczenia](docs/settings.md#content-security-policy) opisuje referencja operacyjna.
-- Wymuszone wersje zależności w `package.json` (`overrides`) i warunki ich usunięcia opisuje [referencja zależności](docs/settings.md#zależności).
+- Wymuszone wersje zależności w `package.json` (`overrides`) i warunki ich usunięcia opisuje [referencja zależności](docs/settings.md#dependencies).
 
 ### Dokumentacja
 
@@ -239,7 +238,6 @@ Skonfigurowano minifikację CSS i bundling/minifikację JS. Obrazy korzystają z
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Znaczące ukończone zmiany i zasady ich zapisu. |
 | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Informacje o licencjach fontów, publikowane z paczką produkcyjną. |
 | [assets/fonts/README.md](assets/fonts/README.md) | Wykaz, metadane i pochodzenie plików fontów (po angielsku). |
-| [IMPROVEMENTS-TECH.md](IMPROVEMENTS-TECH.md) | Otwarte propozycje usprawnień technicznych; niewdrożone. |
 | [AGENTS.md](AGENTS.md) | Zasady pracy agentów oraz cyklu życia planów, audytów i raportów. |
 | [docs/archive/](docs/archive/) | Zamknięte [audyty](docs/archive/audits/), [plany](docs/archive/plans/) i [raporty usprawnień](docs/archive/improvements/). Mają charakter historyczny i mogą wskazywać dawne ścieżki. |
 
@@ -295,7 +293,7 @@ A template loads one of two ES Module entries and a separate bootstrap script:
 
 The inline script from `partials/theme-preload.html`, composed into the `<head>` of every page, sets the theme before first render: from the stored choice, then the `data-theme` attribute on `<html>`, then the system preference. `css/style.css` imports the `base`, `layout`, `components` and `pages` layers; design tokens are in `css/base/tokens.css`. Source HTML loads ordinary CSS and ES Module entry points, while PostCSS and esbuild write `.min.css` and `.min.js` bundles only into `dist/`, where the build transforms references in the composed HTML copies.
 
-The [file ownership reference](docs/settings.md#własność-plików) describes the split between sources and generated files and the contracts that span several files.
+The [file ownership reference](docs/settings.md#file-ownership) describes the split between sources and generated files and the contracts that span several files.
 
 ### Project Structure
 
@@ -360,7 +358,6 @@ The [file ownership reference](docs/settings.md#własność-plików) describes t
 ├── package-lock.json
 ├── AGENTS.md                  # repository rules for coding agents
 ├── CLAUDE.md                  # pointer to AGENTS.md
-├── IMPROVEMENTS-TECH.md       # open technical improvement proposals
 ├── README.md
 ├── THIRD-PARTY-NOTICES.md     # font licensing notices
 └── LICENSE.md
@@ -425,7 +422,7 @@ For individual checks that manage their own server, use [`npm run qa:server`](do
 
 The GitHub Actions [CI workflow](.github/workflows/ci.yml) runs on pushes to `main`, on pull requests targeting `main`, and manually through `workflow_dispatch`. A newer run cancels an earlier run in the same group, defined by the workflow name, event and Git ref.
 
-One job on `ubuntu-latest` uses Node.js according to `engines.node` in `package.json` and runs the following commands in order. The [CI reference](docs/settings.md#ci-i-ręczne-wdrożenie) covers the timeout, npm cache and permissions.
+One job on `ubuntu-latest` uses Node.js according to `engines.node` in `package.json` and runs the following commands in order. The [CI reference](docs/settings.md#ci-and-manual-deployment) covers the timeout, npm cache and permissions.
 
 1. `npm ci` — install locked dependencies.
 2. `npm run qa` — ESLint, source integrity, HTML validation, local link checks and accessibility audits.
@@ -436,9 +433,9 @@ The workflow only validates the project and the built package. It does not publi
 
 ### Deployment
 
-The repository prepares a static `dist/` package and `_headers` and `_redirects` files in Netlify format. Rules define security headers, HTTP caching, permanent 301 redirects from the former Polish legal-page URLs (`polityka-prywatnosci.html`, `regulamin.html`) and the 404 response. Manifest, Service Worker and metadata paths assume deployment at the domain root. Before deployment, run `npm run build`, then publish only `dist/`, which holds the composed pages, manually through Netlify CLI; the root templates carry partial markers and are not complete pages. See also the [operational deployment requirements](docs/settings.md#ci-i-ręczne-wdrożenie).
+The repository prepares a static `dist/` package and `_headers` and `_redirects` files in Netlify format. Rules define security headers, HTTP caching, permanent 301 redirects from the former Polish legal-page URLs (`polityka-prywatnosci.html`, `regulamin.html`) and the 404 response. Manifest, Service Worker and metadata paths assume deployment at the domain root. Before deployment, run `npm run build`, then publish only `dist/`, which holds the composed pages, manually through Netlify CLI; the root templates carry partial markers and are not complete pages. See also the [operational deployment requirements](docs/settings.md#ci-and-manual-deployment).
 
-`_headers` applies one security policy with a restrictive Content Security Policy to every route. Pages, the Service Worker, manifest, CSS, JS and data use `Cache-Control: no-cache`, while files in `assets/` use `public, max-age=86400`. The manifest has an explicit `application/manifest+json` type. Local servers do not interpret this file, so headers must be checked after deployment. The [header reference](docs/settings.md#nagłówki-http-i-cache) covers directive rationale, CSP hash maintenance and limitations.
+`_headers` applies one security policy with a restrictive Content Security Policy to every route. Pages, the Service Worker, manifest, CSS, JS and data use `Cache-Control: no-cache`, while files in `assets/` use `public, max-age=86400`. The manifest has an explicit `application/manifest+json` type. Local servers do not interpret this file, so headers must be checked after deployment. The [header reference](docs/settings.md#http-headers-and-caching) covers directive rationale, CSP hash maintenance and limitations.
 
 The form in `contact.html` has Netlify Forms attributes, a hidden `form-name` field, a honeypot and a redirect to `thank-you.html`. Submission handling depends on hosting configuration; the local server does not confirm delivery. On any host other than the production domain, the page also shows the author's direct contact details. The contact page also embeds a Google Maps iframe, the only external resource the CSP allows.
 
@@ -478,21 +475,20 @@ CSS minification and JS bundling/minification are configured. Images use `pictur
 - Edit the shared header, footer and early theme script only in `partials/header.html`, `partials/footer.html` and `partials/theme-preload.html`. Every page template contains exactly one `<!-- partial:header -->`, one `<!-- partial:footer -->` and, in `<head>` before `js/bootstrap.js`, one `<!-- partial:theme-preload -->` marker; a missing, repeated or unknown marker and a pasted copy of a shared block stop QA and the build. Start local paths in the partials, `404.html` and `offline.html` with `/`, because both pages are served at any requested address; QA rejects a relative path.
 - Maintain menu items in `data/menu.json` together with the static cards, structured data and `assets/docs/menu.pdf`. QA does not check the PDF for consistency, so compare it manually after a menu change.
 - Every page in `htmlPages` in `scripts/build-config.js` needs a baseline audit in `.pa11yci`: its plain address without a query or actions. A missing entry, an address of an unregistered page or another server, and a malformed entry stop `npm run qa` and `npm run build`. This checks the configuration, not the outcome of an accessibility audit; the operational reference describes the [rules](docs/settings.md#qasource).
-- Before adding a page or changing menu data, the domain, images or precached resources, use the [list of changes that span several files](docs/settings.md#zmiany-obejmujące-wiele-plików).
+- Before adding a page or changing menu data, the domain, images or precached resources, use the [list of changes that span several files](docs/settings.md#changes-that-span-several-files).
 - Update `CACHE_VERSION` in `sw.js` when cached resources change. A release that changes precached content also needs a new `PRECACHE_FINGERPRINT`; the build rejects a mismatched fingerprint. The operational reference describes [calculation, failure handling and check limitations](docs/settings.md#qadistintegrity).
 - After changing the inline script in `partials/theme-preload.html` or `offline.html`, update its SHA-256 hash in `_headers`; `npm run qa` and `npm run build` reject a missing or obsolete hash and report the expected value. This is a static check: browser CSP enforcement and response headers must be verified after deployment. The operational reference describes the [rules and limitations](docs/settings.md#content-security-policy).
-- The [dependency reference](docs/settings.md#zależności) describes the version `overrides` in `package.json` and when to remove them.
+- The [dependency reference](docs/settings.md#dependencies) describes the version `overrides` in `package.json` and when to remove them.
 
 ### Documentation
 
 | Document | Role |
 | --- | --- |
 | [README.md](README.md) | Bilingual overview of the project, its architecture and basic instructions. |
-| [docs/settings.md](docs/settings.md) | Details of commands, file ownership, dependencies, HTTP headers, CI and deployment (in Polish). |
+| [docs/settings.md](docs/settings.md) | Details of commands, file ownership, dependencies, HTTP headers, CI and deployment. |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Significant completed changes and the entry policy. |
 | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Font licensing notices published with the production package (in Polish). |
 | [assets/fonts/README.md](assets/fonts/README.md) | Inventory, metadata and provenance of the font files. |
-| [IMPROVEMENTS-TECH.md](IMPROVEMENTS-TECH.md) | Open technical improvement proposals; not implemented. |
 | [AGENTS.md](AGENTS.md) | Rules for coding agents and the lifecycle of plans, audits and reports. |
 | [docs/archive/](docs/archive/) | Closed [audits](docs/archive/audits/), [plans](docs/archive/plans/) and [improvement reports](docs/archive/improvements/). They are historical and may name former paths. |
 
