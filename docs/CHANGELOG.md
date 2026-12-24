@@ -101,6 +101,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Restored the offline page favicon, precaching the 16 px and 32 px icons for offline use.
 - Corrected styles, scripts, images and navigation on the 404 and offline pages at nested addresses by making their references and the shared header and footer root-relative, and enforced this in source QA.
 - Served the web app manifest as `application/manifest+json` and made Service Worker installation bypass the HTTP cache so returning clients drop outdated response headers, with the Service Worker cache raised to v1.25.
+- Added verified font licensing and provenance records, and made the production build require and ship the OFL 1.1 text and third-party notices with the packaged fonts.
 
 ### Documentation
 

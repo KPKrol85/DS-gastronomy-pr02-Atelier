@@ -154,7 +154,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 - command: `npm run qa:dist:integrity`
 - definition: [`scripts/validate-dist.js`](../scripts/validate-dist.js), [`scripts/build-config.js`](../scripts/build-config.js), [`sw.js`](../sw.js)
-- what it does: Sprawdza 11 stron, zasoby, CSS, manifest, obrazy menu, bootstrap, `sitemap.xml`, `robots.txt` i precache SW; porównuje każdą stronę dist ze złożonym szablonem po przekształceniu produkcyjnym; odrzuca źródła, znaczniki i partiale w dist. Oblicza również SHA-256 z wpisów `FILES_TO_CACHE` i wskazanych plików w dist, normalizując końce linii plików tekstowych do LF, i porównuje go z `PRECACHE_FINGERPRINT` w `sw.js`. Niezgodność przerywa kontrolę oraz `npm run build` i wypisuje `CACHE_VERSION`, zapisany oraz obliczony skrót. Dla wydania zmieniającego precache należy podnieść `CACHE_VERSION`, zapisać obliczony fingerprint i ponowić build; kontrola nie sprawdza wzrostu wersji względem poprzedniego wydania. Najpierw wykonuje pełną kontrolę [`qa:source`](#qasource), a potem powtarza reguły obrazów społecznościowych i skrótów CSP na stronach, obrazach i `_headers` z `dist/`; komunikaty wskazują wtedy pliki `dist/`.
+- what it does: Sprawdza 11 stron, zasoby, CSS, manifest, obrazy menu, bootstrap, `sitemap.xml`, `robots.txt` i precache SW; wymaga `THIRD-PARTY-NOTICES.md` i `assets/fonts/OFL-1.1.txt` zgodnych ze źródłami; porównuje każdą stronę dist ze złożonym szablonem po przekształceniu produkcyjnym; odrzuca źródła, znaczniki i partiale w dist. Oblicza również SHA-256 z wpisów `FILES_TO_CACHE` i wskazanych plików w dist, normalizując końce linii plików tekstowych do LF, i porównuje go z `PRECACHE_FINGERPRINT` w `sw.js`. Niezgodność przerywa kontrolę oraz `npm run build` i wypisuje `CACHE_VERSION`, zapisany oraz obliczony skrót. Dla wydania zmieniającego precache należy podnieść `CACHE_VERSION`, zapisać obliczony fingerprint i ponowić build; kontrola nie sprawdza wzrostu wersji względem poprzedniego wydania. Najpierw wykonuje pełną kontrolę [`qa:source`](#qasource), a potem powtarza reguły obrazów społecznościowych i skrótów CSP na stronach, obrazach i `_headers` z `dist/`; komunikaty wskazują wtedy pliki `dist/`.
 
 ### `qa:dist:html`
 
@@ -178,6 +178,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 | `assets/img-src/` | źródła | Jedyne wejście generatora obrazów. |
 | `assets/img-optimized/` | generowane, śledzone | Odtwarzaj przez [`images:build`](#imagesbuild) i zapisuj w Git razem ze źródłami. |
 | `assets/docs/menu.pdf`, `assets/icons/`, `assets/fonts/` | utrzymywane ręcznie | Repozytorium nie zawiera ich generatora. Paczka obejmuje cztery zmienne fonty WOFF2 wskazane w `scripts/build-config.js`. |
+| `THIRD-PARTY-NOTICES.md`, `assets/fonts/OFL-1.1.txt`, `assets/fonts/README.md` | utrzymywane ręcznie | Informacje o licencjach, tekst OFL 1.1 oraz [pochodzenie fontów](../assets/fonts/README.md). Dwa pierwsze (`licenseFiles` w `scripts/build-config.js`) build publikuje w paczce; ich brak przerywa build. |
 | `dist/` | generowane, ignorowane | Odtwarza je [`build`](#build). Nie edytuj; nie twórz plików `.min.css` ani `.min.js` w źródłach. |
 
 Build składa strony i zmienia tylko referencje zasobów w kopiach HTML i Service Workera; `js/bootstrap.js` kopiuje bez zmian.
@@ -193,6 +194,7 @@ Build składa strony i zmienia tylko referencje zasobów w kopiach HTML i Servic
 | FAQ | Widoczna treść i JSON-LD `FAQPage` w `about.html`. |
 | Wczesny skrypt motywu | Identyczny blok w `<head>` wszystkich 11 szablonów i skrót w `_headers` ([zasady](#content-security-policy)). |
 | Zawartość precache | `CACHE_VERSION` i `PRECACHE_FINGERPRINT` w `sw.js` ([procedura](#qadistintegrity)). Dotyczy także HTML precache'owanych stron, partiali, CSS, JS, danych menu i manifestu. |
+| Pliki fontów | `@font-face` w `css/base/typography.css`, preload w szablonach, `assetEntries` w `scripts/build-config.js` oraz noty, tekst licencji i sumy kontrolne w `THIRD-PARTY-NOTICES.md`, `assets/fonts/OFL-1.1.txt` i `assets/fonts/README.md`. |
 | Domena produkcyjna | Adresy w szablonach HTML, `sitemap.xml`, `robots.txt`, `PRODUCTION_ORIGIN` w `scripts/validate-dist.js`, nazwa hosta w `js/features/form.js`, `homepage` w `package.json` i README. |
 
 ## Nagłówki HTTP i cache
