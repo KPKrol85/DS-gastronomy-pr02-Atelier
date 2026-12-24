@@ -37,13 +37,9 @@ The development server and production build compose page templates with common h
 
 ### IMP-TECH-04 — Give shared image fallback behavior a dedicated module
 
-- **Affected area:** Menu-card images and gallery thumbnails on the home, menu, and gallery pages.
-- **Evidence:** `js/features/menu.js:1-24`, `js/features/menu.js:189-223`, `js/app/init.js:1-19`, `js/features/lightbox.js:158-167`.
-- **Current implementation:** `menu.js` exports the placeholder setup for both menu-card images and gallery thumbnails. Startup calls it for existing markup, and menu rendering binds it again on newly rendered lists. The lightbox checks the thumbnail's `data-fallback-applied` flag before reusing it.
-- **Proposed improvement:** Move the placeholder and its binding logic into a shared image fallback module, imported by startup and the menu renderer.
-- **Expected engineering value:** Shared image handling has a clear owner, and gallery startup no longer obtains that behavior through the menu feature.
-- **Implementation scope:** Move the existing logic and update its imports. Keep the image selectors, binding and applied flags, placeholder, and handling of full-size lightbox failures.
-- **Acceptance criteria:** The shared module owns the placeholder and error binding. Initial and newly rendered target images receive one handler each and show the same placeholder on error. The lightbox still excludes placeholder thumbnails from full-size image recovery.
+- **Status:** COMPLETED — implemented and verified.
+- **Result:** `js/core/image-fallback.js` owns the placeholder, its application and the error binding, and exports only `initImageFallbacks()`. Startup and the menu renderer import it directly, so the gallery no longer obtains this behavior through the menu feature.
+- **Verification:** ESLint, source QA, the production build and production integrity passed. In Chrome, development and production matched the baseline on the home, menu and gallery pages for static, rendered, responsive, lazy-loaded and early image failures, with one error handler per image after repeated initialization. The lightbox reused loaded thumbnails and rejected placeholders, and the reduced bundle is byte-identical to the baseline.
 - **Impact:** Medium
 - **Effort:** Small
 

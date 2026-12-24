@@ -1,6 +1,7 @@
 import { initCommon } from "./init-common.js";
+import { initImageFallbacks } from "../core/image-fallback.js";
 import { initNetworkStatusBanner } from "../features/network.js";
-import { initImageFallbacks, renderFeaturedMenu, initMenuPage } from "../features/menu.js";
+import { renderFeaturedMenu, initMenuPage } from "../features/menu.js";
 import { initGalleryPage } from "../features/gallery.js";
 import { initLightbox } from "../features/lightbox.js";
 import { initForm } from "../features/form.js";
