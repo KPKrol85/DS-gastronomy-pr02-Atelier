@@ -12,7 +12,7 @@ import { initIcons } from "../features/icons.js";
 var COMMON_INITIALIZERS = [initIcons, initMisc, initNetworkStatusBanner, initNav, initReveal, initThemeToggle];
 
 var PAGE_INITIALIZERS = {
-  home: [initImageFallbacks, initForm, renderHomeFeaturedMenu, initLightbox],
+  home: [initImageFallbacks, renderHomeFeaturedMenu, initLightbox],
   contact: [initForm],
   menu: [initImageFallbacks, initMenuPage],
   gallery: [initImageFallbacks, initGalleryPage, initLightbox],

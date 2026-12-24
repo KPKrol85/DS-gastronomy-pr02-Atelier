@@ -1,6 +1,6 @@
-const CACHE_VERSION = "1.25";
+const CACHE_VERSION = "1.26";
 /* exported PRECACHE_FINGERPRINT -- SHA-256 of the precached dist/ files, checked by scripts/validate-dist.js */
-const PRECACHE_FINGERPRINT = "770eea8a7a2978deb9edfb2ed370ef661647d005ec9e63a374f80e325c9a0cd9";
+const PRECACHE_FINGERPRINT = "6d36c61203a1a819505d44b9651f3e424be5aafd3157de99eb6df863e7eff212";
 const CACHE_NAME = `atelierno02-v${CACHE_VERSION}`;
 
 const FILES_TO_CACHE = [
