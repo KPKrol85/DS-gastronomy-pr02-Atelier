@@ -142,3 +142,4 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Added source validation to keep static and featured menu cards consistent with canonical menu data across item selection, prices, categories, descriptions and ordered tags, and to reject menu filters without matching data tags.
 - Extended pa11y-ci coverage with a contact form validation-error scenario, verifying all three fields in both source and production QA.
 - Added source and production integrity checks that reject missing or inconsistent Open Graph and Twitter images and Content Security Policy script hashes that do not match the inline scripts.
+- Added source validation that requires a baseline pa11y-ci audit for every registered page and rejects missing, obsolete, duplicated, malformed or incorrectly targeted `.pa11yci` entries.

@@ -30,6 +30,9 @@ const DERIVED_RASTER_FORMATS = [".avif", ".webp"];
 const VECTOR_FORMAT = ".svg";
 const PRODUCTION_ORIGIN = "https://ds-gastronomy-pr02-atelier.netlify.app";
 const HOME_PAGE = "index.html";
+const PA11Y_CONFIG = ".pa11yci";
+// Where scripts/qa-server.js serves the source pages and dist/ to the link and accessibility checks.
+const QA_ORIGIN = "http://127.0.0.1:5173";
 const BREADCRUMB_TYPE = "BreadcrumbList";
 const JSON_LD_SCRIPT = /<script\b[^>]*\btype=(['"])application\/ld\+json\1[^>]*>([\s\S]*?)<\/script>/gi;
 const UNIQUE_METADATA = [
@@ -847,6 +850,72 @@ function collectScripts(scripts, html, locate) {
   }
 }
 
+function qaAddress(page) {
+  return `${QA_ORIGIN}/${page === HOME_PAGE ? "" : page}`;
+}
+
+/*
+ pa11y-ci audits what .pa11yci lists and nothing else, and it ignores the response status: a page
+ left out is never audited, and an address naming no page passes as an audit of the 404 page. Every
+ registered page therefore needs one baseline audit of its plain address, written as a string or as
+ an object holding only url, so that the shared defaults apply to the page as it loads. An entry with
+ a query, a fragment, actions or any other option audits one particular state; it is accepted beside
+ the baseline, never instead of it. The configuration alone is read here: no audit runs.
+*/
+function validatePa11yCoverage() {
+  let config = null;
+  try {
+    config = JSON.parse(read(rootDir, PA11Y_CONFIG));
+  } catch (error) {
+    assert.fail(`${PA11Y_CONFIG} cannot be read as JSON: ${error.message}`);
+  }
+  const entries = config?.urls;
+  assert(Array.isArray(entries) && entries.length, `${PA11Y_CONFIG} must list the audited pages in a non-empty "urls" array`);
+
+  const pages = new Map(htmlPages.map((page) => [qaAddress(page), page]));
+  const seen = new Map();
+  const baselines = new Set();
+  const scenarios = new Map();
+  const problems = [];
+  entries.forEach((entry, index) => {
+    const url = typeof entry === "string" ? entry : entry?.url;
+    if (typeof url !== "string") {
+      problems.push(`urls[${index}] is neither a URL string nor an object with a "url" string: ${JSON.stringify(entry)}`);
+      return;
+    }
+    const position = `urls[${index}] "${url}"`;
+    const page = pages.get(url.split(/[?#]/)[0]);
+    if (!page) {
+      const origin = URL.canParse(url) ? new URL(url).origin : null;
+      problems.push(origin === QA_ORIGIN
+        ? `${position} is not the address of a page registered in scripts/build-config.js; `
+          + `the homepage is ${QA_ORIGIN}/ and any other page ${QA_ORIGIN}/<file name>`
+        : `${position} does not address the local QA server, ${QA_ORIGIN}`);
+      return;
+    }
+    // Results are keyed by URL, so a repeated address hides the findings of all but its last audit.
+    if (seen.has(url)) {
+      problems.push(`${position} repeats the address of urls[${seen.get(url)}]; `
+        + "drop the copy, or give an additional scenario its own query");
+    } else {
+      seen.set(url, index);
+    }
+    const { actions } = entry;
+    if (actions !== undefined && !(Array.isArray(actions) && actions.length
+      && actions.every((action) => typeof action === "string" && action.trim()))) {
+      problems.push(`${position} declares actions that are not a non-empty list of strings`);
+    }
+    const plain = typeof entry === "string" || Object.keys(entry).length === 1;
+    if (plain && url === qaAddress(page)) baselines.add(page);
+    else scenarios.set(page, [...(scenarios.get(page) || []), `urls[${index}]`]);
+  });
+  for (const page of htmlPages.filter((name) => !baselines.has(name))) {
+    problems.push(`${page} has no baseline audit; add "${qaAddress(page)}"`
+      + (scenarios.has(page) ? `, which the specialized ${scenarios.get(page).join(", ")} cannot replace` : ""));
+  }
+  assert(!problems.length, `${PA11Y_CONFIG} does not cover the registered pages correctly:\n  ${problems.join("\n  ")}`);
+}
+
 async function validateSource() {
   for (const directory of ["css", "js"]) {
     assert(!filesBelow(path.join(rootDir, directory)).some((file) => /\.min\.(css|js)$/.test(file)),
@@ -889,6 +958,7 @@ async function validateSource() {
     heads.set(page, head);
     collectScripts(scripts, html, (line) => `${lineOrigins[line - 1].file}:${lineOrigins[line - 1].line}`);
   }
+  validatePa11yCoverage();
   validateMenuParity();
   validateImageProvenance();
   validateMetadataContract(metadata);
