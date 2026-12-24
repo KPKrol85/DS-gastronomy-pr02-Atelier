@@ -5,8 +5,8 @@ const path = require("node:path");
 const vm = require("node:vm");
 const sharp = require("sharp");
 const {
-  rootDir, distDir, htmlPages, rootFiles, assetEntries, licenseFiles, productionAssets,
-  composePage, composePageWithOrigins, productionHtml, productionWorker,
+  rootDir, distDir, htmlPages, htmlPartials, rootFiles, assetEntries, licenseFiles, productionAssets,
+  componentTags, composePage, composePageWithOrigins, productionHtml, productionWorker,
 } = require("./build-config.js");
 // The browser's own ES module: the supported Node.js range loads it through require() as it is.
 const { selectFeaturedMenuItems } = require("../js/core/featured-menu.js");
@@ -16,9 +16,10 @@ const PAGE_MODIFIER = "page--";
 const REDUCED_ENTRY_PAGES = ["404.html", "cookies.html", "privacy-policy.html", "terms-of-use.html"];
 // Served at whatever address was requested, at any depth: the 404 response and the worker's offline fallback.
 const ANY_ADDRESS_PAGES = ["404.html", "offline.html"];
+// Their heads load the stylesheet ahead of the theme script, which still runs before the first paint: both block it.
+const STYLESHEET_FIRST_PAGES = ["404.html", "thank-you.html"];
 const ADDRESS_INDEPENDENT = /^(?:\/|#|[a-z][a-z\d+.-]*:)/i;
 const HTML_COMMENT = /<!--[\s\S]*?-->/g;
-const JS_COMMENT_OR_LITERAL = /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|'(?:[^'\\\r\n]|\\[\s\S])*'|"(?:[^"\\\r\n]|\\[\s\S])*"|`(?:[^`\\]|\\[\s\S])*`/g;
 const MENU_DATA = "data/menu.json";
 const MENU_PAGE = "menu.html";
 const FEATURED_PAGE = "index.html";
@@ -111,10 +112,6 @@ function filesBelow(directory) {
   });
 }
 
-function withoutComments(code) {
-  return code.replace(JS_COMMENT_OR_LITERAL, (token) => (/^\/[/*]/.test(token) ? " " : token));
-}
-
 function documentHead(page, html) {
   const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
   assert(head, `${page} has no <head> to carry the theme contract`);
@@ -144,18 +141,40 @@ function tagAttribute(tag, name) {
   return value === undefined ? null : value;
 }
 
-function hasThemePreload(head) {
-  return [...head.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].some((script) => {
-    const code = withoutComments(script[1]);
-    return /(['"])kp-theme\1/.test(code) && /setAttribute\(\s*(['"])data-theme\1/.test(code);
-  });
-}
-
-function hasScript(head, source) {
-  return [...head.matchAll(/<script\b[^>]*>/gi)].some((tag) => {
+// The offset of the tag that loads an external script, or -1.
+function scriptOffset(head, source) {
+  const script = [...head.matchAll(/<script\b[^>]*>/gi)].find((tag) => {
     const reference = tagAttribute(tag[0], "src");
     return reference !== null && reference.replace(/^\.\//, "").split(/[?#]/)[0] === source;
   });
+  return script ? script.index : -1;
+}
+
+function stylesheetOffset(head) {
+  const stylesheet = [...head.matchAll(/<link\b[^>]*>/gi)].find((tag) =>
+    (tagAttribute(tag[0], "rel") || "").toLowerCase().split(" ").includes("stylesheet"));
+  return stylesheet ? stylesheet.index : -1;
+}
+
+/*
+ The composed page runs the early theme script exactly once: in its head, as a plain <script> that
+ blocks parsing, ahead of the deferred bootstrap and, except on STYLESHEET_FIRST_PAGES, ahead of the
+ stylesheet. Returns the script with LF line endings, the text every other page has to repeat.
+*/
+function validateThemePreload(page, html, head, bootstrap) {
+  const component = htmlPartials["theme-preload"];
+  const total = componentTags(html, component).length;
+  assert.equal(total, 1, `${page} runs ${total} inline kp-theme preload scripts that set data-theme where 1 is expected`);
+  const [theme] = componentTags(head, component);
+  assert(theme !== undefined, `${page} carries the inline kp-theme preload script outside <head>`);
+  const script = head.slice(theme, head.indexOf("</script>", theme)).replace(/\r\n?/g, "\n");
+  assert.equal(tagAttributes(script.match(OPEN_TAG)[0]).size, 0,
+    `${page}: ${component.file} must stay a plain <script>, so that it runs before the page is rendered`);
+  assert(theme < bootstrap, `${page} runs the inline kp-theme preload script after js/bootstrap.js, which reads its data-theme`);
+  const stylesheet = stylesheetOffset(head);
+  assert(stylesheet < 0 || theme < stylesheet || STYLESHEET_FIRST_PAGES.includes(page),
+    `${page} runs the inline kp-theme preload script after its stylesheet; move <!-- partial:theme-preload --> above it`);
+  return script;
 }
 
 // A relative reference on such a page, its shared header and footer included, breaks below the site root.
@@ -835,7 +854,8 @@ function validateScriptHashes(scripts, base, label = "") {
 
 function collectScripts(scripts, html, locate) {
   for (const { line, hash } of inlineScripts(html)) {
-    scripts.set(hash, [...(scripts.get(hash) || []), locate(line)]);
+    // A script composed from a partial has the same location on every page.
+    scripts.set(hash, [...new Set([...(scripts.get(hash) || []), locate(line)])]);
   }
 }
 
@@ -914,11 +934,12 @@ async function validateSource() {
   const websites = new Map();
   const heads = new Map();
   const scripts = new Map();
+  let themeScript = null;
   for (const page of htmlPages) {
     /*
      Every contract reads the composed page that the servers and the build deliver. Composing also
      holds the shared-component contract: one whole-line marker per registered partial, no unknown,
-     repeated or nested marker, and no hand-written copy of the header or footer in the template.
+     repeated or nested marker, and no hand-written header, footer or theme script in the template.
     */
     const { html, lineOrigins } = composePageWithOrigins(page);
     assert(!/\.min\.(css|js)/.test(html), `${page} references a production bundle`);
@@ -932,9 +953,12 @@ async function validateSource() {
     if (base) validateAnyAddressPage(page, markup);
 
     const head = documentHead(page, html);
-    assert(hasThemePreload(head),
-      `${page} is missing the inline kp-theme preload script that sets data-theme in <head>`);
-    assert(hasScript(head, `${base}js/bootstrap.js`), `${page} is missing the js/bootstrap.js reference in <head>`);
+    const bootstrap = scriptOffset(head, `${base}js/bootstrap.js`);
+    assert(bootstrap >= 0, `${page} is missing the js/bootstrap.js reference in <head>`);
+    const theme = validateThemePreload(page, html, head, bootstrap);
+    themeScript ??= theme;
+    assert.equal(theme, themeScript, `${page} composes the theme script with other whitespace than ${htmlPages[0]}, which changes `
+      + "its CSP hash; give <!-- partial:theme-preload --> the same indentation in every template");
     assert(hasMeta(head, "color-scheme", "light dark"),
       `${page} is missing <meta name="color-scheme" content="light dark"> in <head>`);
     assert(hasMeta(head, "theme-color", "#ffffff"),

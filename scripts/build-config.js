@@ -18,12 +18,18 @@ const htmlPages = [
 ];
 /*
  The shared components every page template composes, keyed by the name its whole-line
- <!-- partial:name --> marker uses. element and className identify the component itself, so a
- hand-written copy of it in a template, or a partial that loses or repeats it, is refused.
+ <!-- partial:name --> marker uses. element identifies the component itself together with className,
+ or with the patterns the code of an inline script matches, so a hand-written copy of it in a
+ template, or a partial that loses or repeats it, is refused.
 */
 const htmlPartials = {
   header: { file: "partials/header.html", element: "header", className: "site-header" },
   footer: { file: "partials/footer.html", element: "footer", className: "footer" },
+  "theme-preload": {
+    file: "partials/theme-preload.html",
+    element: "script",
+    inlineCode: [/(['"])kp-theme\1/, /setAttribute\(\s*(['"])data-theme\1/],
+  },
 };
 const rootFiles = [
   "manifest.webmanifest",
@@ -59,19 +65,38 @@ const PARTIAL_MARKER = /^([ \t]*)<!-- partial:([\w-]+) -->$/;
 const HTML_COMMENT = /<!--[\s\S]*?-->/g;
 const OPEN_TAG = /<([a-z][\w-]*)\b[^>]*>/gi;
 const CLASS_ATTRIBUTE = /\sclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i;
+const SRC_ATTRIBUTE = /\ssrc\s*=/i;
+const SCRIPT_END = /<\/script[\s/>]/i;
+const JS_COMMENT_OR_LITERAL = /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|'(?:[^'\\\r\n]|\\[\s\S])*'|"(?:[^"\\\r\n]|\\[\s\S])*"|`(?:[^`\\]|\\[\s\S])*`/g;
 
 function lineOf(text, index) {
   return text.slice(0, index).split("\n").length;
 }
 
+// The code of the inline script a tag opens, without its comments; empty for an external or unclosed script.
+function inlineScriptCode(markup, tag) {
+  const content = markup.slice(tag.index + tag[0].length);
+  const end = content.search(SCRIPT_END);
+  if (end < 0 || SRC_ATTRIBUTE.test(tag[0])) return "";
+  return content.slice(0, end).replace(JS_COMMENT_OR_LITERAL, (token) => (/^\/[/*]/.test(token) ? " " : token));
+}
+
 // Offsets of a component's opening tags. Comments are blanked in place, so a commented-out copy is no component.
-function componentTags(html, { element, className }) {
+function componentTags(html, { element, className, inlineCode }) {
   const markup = html.replace(HTML_COMMENT, (comment) => comment.replace(/[^\n]/g, " "));
   return [...markup.matchAll(OPEN_TAG)].filter((tag) => {
+    if (tag[1].toLowerCase() !== element) return false;
+    if (inlineCode) {
+      const code = inlineScriptCode(markup, tag);
+      return inlineCode.every((pattern) => pattern.test(code));
+    }
     const classes = tag[0].match(CLASS_ATTRIBUTE);
-    return tag[1].toLowerCase() === element
-      && Boolean(classes) && (classes[1] ?? classes[2] ?? classes[3]).split(/\s+/).includes(className);
+    return Boolean(classes) && (classes[1] ?? classes[2] ?? classes[3]).split(/\s+/).includes(className);
   }).map((tag) => tag.index);
+}
+
+function componentLabel({ element, className }) {
+  return className ? `<${element} class="${className}">` : `inline kp-theme <${element}>`;
 }
 
 // A partial holds its own component exactly once, no other shared component and no marker of its own.
@@ -92,7 +117,7 @@ function readPartial(page, name) {
     const count = componentTags(markup, component).length;
     const expected = other === name ? 1 : 0;
     if (count !== expected) {
-      throw new Error(`${file}: holds ${count} <${component.element} class="${component.className}"> `
+      throw new Error(`${file}: holds ${count} ${componentLabel(component)} `
         + `element(s) where ${expected} belong (composing ${page})`);
     }
   }
@@ -119,7 +144,7 @@ function composeHtmlWithOrigins(page, html) {
     }
     const [, indent, name] = marker;
     if (!Object.hasOwn(htmlPartials, name)) {
-      throw new Error(`${at}: unknown partial "${name}"; only ${Object.keys(htmlPartials).join(" and ")} are registered`);
+      throw new Error(`${at}: unknown partial "${name}"; only ${Object.keys(htmlPartials).join(", ")} are registered`);
     }
     if (markers.has(name)) {
       throw new Error(`${at}: repeats <!-- partial:${name} -->, already composed at ${markers.get(name).at}`);
@@ -129,7 +154,7 @@ function composeHtmlWithOrigins(page, html) {
   for (const [name, component] of Object.entries(htmlPartials)) {
     const copy = componentTags(html, component)[0];
     if (copy !== undefined) {
-      throw new Error(`${page}:${lineOf(html, copy)}: hand-written <${component.element} class="${component.className}">; `
+      throw new Error(`${page}:${lineOf(html, copy)}: hand-written ${componentLabel(component)}; `
         + `the shared ${name} lives only in ${component.file}, so replace the block with <!-- partial:${name} -->`);
     }
     if (!markers.has(name)) {
@@ -197,5 +222,5 @@ function productionWorker(worker) {
 
 module.exports = {
   rootDir, distDir, htmlPages, htmlPartials, rootFiles, assetEntries, licenseFiles, productionAssets,
-  composeHtml, composePage, composeHtmlWithOrigins, composePageWithOrigins, productionHtml, productionWorker,
+  componentTags, composeHtml, composePage, composeHtmlWithOrigins, composePageWithOrigins, productionHtml, productionWorker,
 };

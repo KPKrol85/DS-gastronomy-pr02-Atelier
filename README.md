@@ -30,7 +30,7 @@ Projekt obejmuje stronę główną, informacje o restauracji, menu, galerię, ko
 
 ### Architektura
 
-Każda podstrona ma własny szablon HTML w katalogu głównym. Wspólny nagłówek i stopka istnieją wyłącznie w `partials/header.html` i `partials/footer.html`; szablony wskazują je całowierszowymi znacznikami `<!-- partial:header -->` i `<!-- partial:footer -->`. Funkcja `composeHtml()` w `scripts/build-config.js` wstawia partiale, zanim strona trafi do przeglądarki: serwer deweloperski w pamięci przy każdym żądaniu, a build przed zapisem do `dist/`. Przeglądarka zawsze otrzymuje więc kompletny statyczny dokument, także bez JavaScript.
+Każda podstrona ma własny szablon HTML w katalogu głównym. Wspólny nagłówek, stopka i wczesny skrypt motywu istnieją wyłącznie w `partials/header.html`, `partials/footer.html` i `partials/theme-preload.html`; szablony wskazują je całowierszowymi znacznikami `<!-- partial:header -->`, `<!-- partial:footer -->` i `<!-- partial:theme-preload -->`. Funkcja `composeHtml()` w `scripts/build-config.js` wstawia partiale, zanim strona trafi do przeglądarki: serwer deweloperski w pamięci przy każdym żądaniu, a build przed zapisem do `dist/`. Przeglądarka zawsze otrzymuje więc kompletny statyczny dokument, także bez JavaScript.
 
 Szablon ładuje jedno z dwóch wejść ES Modules oraz osobny bootstrap:
 
@@ -40,7 +40,7 @@ Szablon ładuje jedno z dwóch wejść ES Modules oraz osobny bootstrap:
 | `js/core.js` | `cookies`, `privacy-policy`, `terms-of-use`, `404` | Wyłącznie inicjalizatory wspólne: ikony, linki i kotwice, nawigacja, reveal i przełącznik motywu. |
 | `js/bootstrap.js` | wszystkie, poza bundle'ami | Synchronizacja koloru motywu i rejestracja Service Workera. |
 
-Skrypt inline w `<head>` każdego szablonu ustawia motyw przed pierwszym renderowaniem. `css/style.css` importuje warstwy `base`, `layout`, `components` i `pages`; tokeny projektowe znajdują się w `css/base/tokens.css`. Źródłowy HTML ładuje zwykły CSS i wejścia ES Modules, a PostCSS i esbuild zapisują bundle `.min.css` i `.min.js` wyłącznie w `dist/`, gdzie build przekształca odwołania w złożonych kopiach HTML.
+Skrypt inline z `partials/theme-preload.html`, wstawiany w `<head>` każdej strony, ustawia motyw przed pierwszym renderowaniem: najpierw według zapisanego wyboru, potem atrybutu `data-theme` w `<html>`, a na końcu preferencji systemu. `css/style.css` importuje warstwy `base`, `layout`, `components` i `pages`; tokeny projektowe znajdują się w `css/base/tokens.css`. Źródłowy HTML ładuje zwykły CSS i wejścia ES Modules, a PostCSS i esbuild zapisują bundle `.min.css` i `.min.js` wyłącznie w `dist/`, gdzie build przekształca odwołania w złożonych kopiach HTML.
 
 Podział na źródła i pliki generowane oraz kontrakty obejmujące wiele plików opisuje [referencja własności plików](docs/settings.md#własność-plików).
 
@@ -60,9 +60,10 @@ Podział na źródła i pliki generowane oraz kontrakty obejmujące wiele plikó
 ├── offline.html
 ├── thank-you.html
 ├── 404.html
-├── partials/                  # jedyne źródło wspólnego nagłówka i stopki
+├── partials/                  # jedyne źródło wspólnego nagłówka, stopki i wczesnego skryptu motywu
 │   ├── header.html
-│   └── footer.html
+│   ├── footer.html
+│   └── theme-preload.html
 ├── css/                       # wyłącznie źródła CSS
 │   ├── style.css              # wejście importujące warstwy
 │   └── base/, layout/, components/, pages/
@@ -124,7 +125,7 @@ npm ci
 
 ### Development lokalny
 
-`npm run dev` serwuje źródła i składa strony z szablonów i partiali w pamięci; build produkcyjny nie jest potrzebny. Po zmianie szablonu, partiala, CSS lub JS odśwież stronę — serwer nie zapisuje plików ani nie obserwuje zmian. Szablon otwarty bezpośrednio z dysku nie zawiera nagłówka ani stopki. Szczegóły tras i obsługi błędów opisuje [referencja dev](docs/settings.md#dev).
+`npm run dev` serwuje źródła i składa strony z szablonów i partiali w pamięci; build produkcyjny nie jest potrzebny. Po zmianie szablonu, partiala, CSS lub JS odśwież stronę — serwer nie zapisuje plików ani nie obserwuje zmian. Szablon otwarty bezpośrednio z dysku nie zawiera nagłówka, stopki ani wczesnego skryptu motywu. Szczegóły tras i obsługi błędów opisuje [referencja dev](docs/settings.md#dev).
 
 ```bash
 npm run dev
@@ -221,12 +222,12 @@ Skonfigurowano minifikację CSS i bundling/minifikację JS. Obrazy korzystają z
 ### Utrzymanie projektu
 
 - Edytuj źródła CSS i moduły JS; przed preview lub wydaniem uruchom `npm run build`; nie poprawiaj ręcznie plików `.min.css` i `.min.js`.
-- Wspólny nagłówek i stopkę edytuj wyłącznie w `partials/header.html` i `partials/footer.html`. Każdy szablon strony zawiera dokładnie jeden znacznik `<!-- partial:header -->` i jeden `<!-- partial:footer -->`; brakujący, powtórzony lub nieznany znacznik oraz wklejony blok nagłówka lub stopki przerywają QA i build. Lokalne ścieżki w partialach oraz w `404.html` i `offline.html` zapisuj od `/`, ponieważ obie strony są serwowane pod dowolnym adresem; ścieżkę względną odrzuca QA.
+- Wspólny nagłówek, stopkę i wczesny skrypt motywu edytuj wyłącznie w `partials/header.html`, `partials/footer.html` i `partials/theme-preload.html`. Każdy szablon strony zawiera dokładnie jeden znacznik `<!-- partial:header -->`, jeden `<!-- partial:footer -->` i, w `<head>` przed `js/bootstrap.js`, jeden `<!-- partial:theme-preload -->`; brakujący, powtórzony lub nieznany znacznik oraz wklejona kopia wspólnego bloku przerywają QA i build. Lokalne ścieżki w partialach oraz w `404.html` i `offline.html` zapisuj od `/`, ponieważ obie strony są serwowane pod dowolnym adresem; ścieżkę względną odrzuca QA.
 - Pozycje menu utrzymuj w `data/menu.json` razem ze statycznymi kartami, danymi strukturalnymi i plikiem `assets/docs/menu.pdf`. QA nie sprawdza zgodności PDF, więc po zmianie menu porównaj go ręcznie.
 - Każda strona z `htmlPages` w `scripts/build-config.js` musi mieć w `.pa11yci` audyt bazowy, czyli zwykły adres bez parametrów i akcji. Brak takiego wpisu, adres niezarejestrowanej strony lub innego serwera oraz błędny wpis przerywają `npm run qa` i `npm run build`. To kontrola konfiguracji, a nie wynik audytu dostępności; [zasady](docs/settings.md#qasource) opisuje referencja operacyjna.
 - Przed dodaniem strony, zmianą danych menu, domeny, obrazów lub zasobów precache skorzystaj z [listy zmian obejmujących wiele plików](docs/settings.md#zmiany-obejmujące-wiele-plików).
 - Po zmianach zasobów cache aktualizuj `CACHE_VERSION` w `sw.js`. Wydanie zmieniające zawartość precache wymaga także nowego `PRECACHE_FINGERPRINT`; build odrzuca niezgodny fingerprint. [Sposób obliczania, postępowanie przy błędzie i ograniczenia kontroli](docs/settings.md#qadistintegrity) są opisane w referencji operacyjnej.
-- Po zmianie skryptu inline w szablonie zaktualizuj jego skrót SHA-256 w `_headers`; brakujący lub zbędny skrót odrzucają `npm run qa` i `npm run build`, podając oczekiwaną wartość. To kontrola statyczna: działanie CSP w przeglądarce i nagłówki trzeba sprawdzić po wdrożeniu. [Zasady i ograniczenia](docs/settings.md#content-security-policy) opisuje referencja operacyjna.
+- Po zmianie skryptu inline w `partials/theme-preload.html` lub `offline.html` zaktualizuj jego skrót SHA-256 w `_headers`; brakujący lub zbędny skrót odrzucają `npm run qa` i `npm run build`, podając oczekiwaną wartość. To kontrola statyczna: działanie CSP w przeglądarce i nagłówki trzeba sprawdzić po wdrożeniu. [Zasady i ograniczenia](docs/settings.md#content-security-policy) opisuje referencja operacyjna.
 - Wymuszone wersje zależności w `package.json` (`overrides`) i warunki ich usunięcia opisuje [referencja zależności](docs/settings.md#zależności).
 
 ### Dokumentacja
@@ -282,7 +283,7 @@ The project includes a homepage, restaurant information, menu, gallery, contact,
 
 ### Architecture
 
-Each page has its own HTML template at the repository root. The shared header and footer exist only in `partials/header.html` and `partials/footer.html`; templates reference them with the whole-line markers `<!-- partial:header -->` and `<!-- partial:footer -->`. `composeHtml()` in `scripts/build-config.js` inserts the partials before a page reaches the browser: the development server does so in memory on every request, the build before writing `dist/`. The browser therefore always receives a complete static document, including without JavaScript.
+Each page has its own HTML template at the repository root. The shared header, footer and early theme script exist only in `partials/header.html`, `partials/footer.html` and `partials/theme-preload.html`; templates reference them with the whole-line markers `<!-- partial:header -->`, `<!-- partial:footer -->` and `<!-- partial:theme-preload -->`. `composeHtml()` in `scripts/build-config.js` inserts the partials before a page reaches the browser: the development server does so in memory on every request, the build before writing `dist/`. The browser therefore always receives a complete static document, including without JavaScript.
 
 A template loads one of two ES Module entries and a separate bootstrap script:
 
@@ -292,7 +293,7 @@ A template loads one of two ES Module entries and a separate bootstrap script:
 | `js/core.js` | `cookies`, `privacy-policy`, `terms-of-use`, `404` | Common initializers only: icons, links and anchors, navigation, reveal and the theme toggle. |
 | `js/bootstrap.js` | all, outside the bundles | Theme color synchronization and Service Worker registration. |
 
-An inline script in the `<head>` of every template sets the theme before first render. `css/style.css` imports the `base`, `layout`, `components` and `pages` layers; design tokens are in `css/base/tokens.css`. Source HTML loads ordinary CSS and ES Module entry points, while PostCSS and esbuild write `.min.css` and `.min.js` bundles only into `dist/`, where the build transforms references in the composed HTML copies.
+The inline script from `partials/theme-preload.html`, composed into the `<head>` of every page, sets the theme before first render: from the stored choice, then the `data-theme` attribute on `<html>`, then the system preference. `css/style.css` imports the `base`, `layout`, `components` and `pages` layers; design tokens are in `css/base/tokens.css`. Source HTML loads ordinary CSS and ES Module entry points, while PostCSS and esbuild write `.min.css` and `.min.js` bundles only into `dist/`, where the build transforms references in the composed HTML copies.
 
 The [file ownership reference](docs/settings.md#własność-plików) describes the split between sources and generated files and the contracts that span several files.
 
@@ -312,9 +313,10 @@ The [file ownership reference](docs/settings.md#własność-plików) describes t
 ├── offline.html
 ├── thank-you.html
 ├── 404.html
-├── partials/                  # sole source of the shared header and footer
+├── partials/                  # sole source of the shared header, footer and early theme script
 │   ├── header.html
-│   └── footer.html
+│   ├── footer.html
+│   └── theme-preload.html
 ├── css/                       # CSS sources only
 │   ├── style.css              # entry importing the layers
 │   └── base/, layout/, components/, pages/
@@ -376,7 +378,7 @@ npm ci
 
 ### Local Development
 
-`npm run dev` serves sources and composes pages from templates and partials in memory; no production build is needed. Reload the page after changing a template, partial, CSS or JS — the server writes no files and does not watch for changes. A template opened directly from disk has no header or footer. Route and error-handling details are in the [dev reference](docs/settings.md#dev).
+`npm run dev` serves sources and composes pages from templates and partials in memory; no production build is needed. Reload the page after changing a template, partial, CSS or JS — the server writes no files and does not watch for changes. A template opened directly from disk has no header, footer or early theme script. Route and error-handling details are in the [dev reference](docs/settings.md#dev).
 
 ```bash
 npm run dev
@@ -473,12 +475,12 @@ CSS minification and JS bundling/minification are configured. Images use `pictur
 ### Project Maintenance
 
 - Edit CSS sources and JS modules; run `npm run build` before preview or release; do not manually patch `.min.css` and `.min.js` files.
-- Edit the shared header and footer only in `partials/header.html` and `partials/footer.html`. Every page template contains exactly one `<!-- partial:header -->` and one `<!-- partial:footer -->` marker; a missing, repeated or unknown marker and a pasted header or footer block stop QA and the build. Start local paths in the partials, `404.html` and `offline.html` with `/`, because both pages are served at any requested address; QA rejects a relative path.
+- Edit the shared header, footer and early theme script only in `partials/header.html`, `partials/footer.html` and `partials/theme-preload.html`. Every page template contains exactly one `<!-- partial:header -->`, one `<!-- partial:footer -->` and, in `<head>` before `js/bootstrap.js`, one `<!-- partial:theme-preload -->` marker; a missing, repeated or unknown marker and a pasted copy of a shared block stop QA and the build. Start local paths in the partials, `404.html` and `offline.html` with `/`, because both pages are served at any requested address; QA rejects a relative path.
 - Maintain menu items in `data/menu.json` together with the static cards, structured data and `assets/docs/menu.pdf`. QA does not check the PDF for consistency, so compare it manually after a menu change.
 - Every page in `htmlPages` in `scripts/build-config.js` needs a baseline audit in `.pa11yci`: its plain address without a query or actions. A missing entry, an address of an unregistered page or another server, and a malformed entry stop `npm run qa` and `npm run build`. This checks the configuration, not the outcome of an accessibility audit; the operational reference describes the [rules](docs/settings.md#qasource).
 - Before adding a page or changing menu data, the domain, images or precached resources, use the [list of changes that span several files](docs/settings.md#zmiany-obejmujące-wiele-plików).
 - Update `CACHE_VERSION` in `sw.js` when cached resources change. A release that changes precached content also needs a new `PRECACHE_FINGERPRINT`; the build rejects a mismatched fingerprint. The operational reference describes [calculation, failure handling and check limitations](docs/settings.md#qadistintegrity).
-- After changing an inline script in a template, update its SHA-256 hash in `_headers`; `npm run qa` and `npm run build` reject a missing or obsolete hash and report the expected value. This is a static check: browser CSP enforcement and response headers must be verified after deployment. The operational reference describes the [rules and limitations](docs/settings.md#content-security-policy).
+- After changing the inline script in `partials/theme-preload.html` or `offline.html`, update its SHA-256 hash in `_headers`; `npm run qa` and `npm run build` reject a missing or obsolete hash and report the expected value. This is a static check: browser CSP enforcement and response headers must be verified after deployment. The operational reference describes the [rules and limitations](docs/settings.md#content-security-policy).
 - The [dependency reference](docs/settings.md#zależności) describes the version `overrides` in `package.json` and when to remove them.
 
 ### Documentation

@@ -23,30 +23,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ds-gastronomy-pr02-atelier.netlify.app/offline.html" />
     <!-- Theme preload -->
-    <script>
-      (function () {
-        var storageKey = "kp-theme";
-        var root = document.documentElement;
-        var theme = null;
-
-        try {
-          var stored = localStorage.getItem(storageKey);
-          if (stored === "light" || stored === "dark") theme = stored;
-        } catch (err) {}
-
-        if (!theme) {
-          var preset = root.getAttribute("data-theme");
-          if (preset === "light" || preset === "dark") theme = preset;
-        }
-
-        if (!theme) {
-          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          theme = prefersDark ? "dark" : "light";
-        }
-
-        root.setAttribute("data-theme", theme);
-      })();
-    </script>
+    <!-- partial:theme-preload -->
     <script src="/js/bootstrap.js" defer></script>
     <!-- Styles -->
     <link rel="stylesheet" href="/css/style.css" />

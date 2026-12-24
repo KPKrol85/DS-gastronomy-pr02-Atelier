@@ -45,13 +45,9 @@ The development server and production build compose page templates with common h
 
 ### IMP-TECH-05 — Compose the early theme script from one partial
 
-- **Affected area:** Inline theme initialization in the common page head.
-- **Evidence:** `index.html:55-80`, `offline.html:19-44`, `scripts/build-config.js:19-27`, `scripts/build-config.js:103-155`, `scripts/build-dist.js:34-44`, `scripts/validate-dist.js:521-528`.
-- **Current implementation:** All 11 page templates contain the same inline preload script. It sets `data-theme` using a stored `kp-theme` value, a valid preset, or the system preference, in that order. The existing HTML composer shares the header and footer, while source validation checks that each composed head contains the preload and deferred bootstrap.
-- **Proposed improvement:** Use one inline theme partial at the existing script position in each page head, composed by the current development and build paths.
-- **Expected engineering value:** Theme precedence and storage handling have one editable source across content, legal, and system pages.
-- **Implementation scope:** Add one narrowly scoped head partial to the existing composer and replace the repeated blocks with markers. Preserve the header and footer checks, source-location mapping, deferred bootstrap, and page-specific metadata.
-- **Acceptance criteria:** Each of the 11 composed pages contains exactly one identical inline preload at its existing position. Comparing composed HTML before and after the extraction yields the same output. Source QA still enforces the head contract, and existing stored, preset, and system theme choices resolve as before, including on the offline fallback.
+- **Status:** COMPLETED — implemented and verified.
+- **Result:** `partials/theme-preload.html` is the only source of the early theme script, composed into all 11 page heads through the `<!-- partial:theme-preload -->` marker. Source QA requires one plain inline script per page, before the bootstrap and the stylesheet; `404.html` and `thank-you.html` keep their original stylesheet-first order as named exceptions.
+- **Verification:** ESLint, source and production QA for integrity and HTML, and the production build passed. All 11 composed pages and the 557 production files are byte-identical to the baseline in CRLF and LF builds, and 40 negative fixtures were rejected with messages naming the file to correct. In Chrome, development and production resolved stored, preset and system themes as specified on all 11 pages, and nested 404 responses and the offline fallback kept the theme.
 - **Impact:** Medium
 - **Effort:** Medium
 

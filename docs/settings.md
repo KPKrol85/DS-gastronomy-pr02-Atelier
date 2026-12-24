@@ -42,7 +42,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 - command: `npm run dev`
 - definition: [`scripts/dev-server.js`](../scripts/dev-server.js)
-- what it does: Serwuje źródła repozytorium na 127.0.0.1:5173 bez cache i bez builda. Każdą stronę (`/`, `/strona.html`, `/strona`) składa w pamięci z szablonu i partiali przy każdym żądaniu; nieistniejący adres zwraca złożoną stronę 404 ze statusem 404. Błąd składania daje odpowiedź 500 w postaci tekstu wskazującego stronę. CSS, moduły ES, bootstrap, dane i zasoby serwuje bez zmian. Nie zapisuje plików, nie obserwuje zmian ani nie minifikuje; zmiana źródeł jest widoczna po odświeżeniu. Szablon otwarty bezpośrednio z dysku nie zawiera nagłówka ani stopki. Rejestracja Service Workera przez `js/bootstrap.js` jest pomijana na localhost, 127.0.0.1 i ::1.
+- what it does: Serwuje źródła repozytorium na 127.0.0.1:5173 bez cache i bez builda. Każdą stronę (`/`, `/strona.html`, `/strona`) składa w pamięci z szablonu i partiali przy każdym żądaniu; nieistniejący adres zwraca złożoną stronę 404 ze statusem 404. Błąd składania daje odpowiedź 500 w postaci tekstu wskazującego stronę. CSS, moduły ES, bootstrap, dane i zasoby serwuje bez zmian. Nie zapisuje plików, nie obserwuje zmian ani nie minifikuje; zmiana źródeł jest widoczna po odświeżeniu. Szablon otwarty bezpośrednio z dysku nie zawiera nagłówka, stopki ani wczesnego skryptu motywu. Rejestracja Service Workera przez `js/bootstrap.js` jest pomijana na localhost, 127.0.0.1 i ::1.
 
 ### `build`
 
@@ -110,7 +110,8 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 - command: `npm run qa:source`
 - definition: [`scripts/validate-dist.js`](../scripts/validate-dist.js)
 - what it does: Sprawdza źródła i złożone strony bez uruchamiania serwera; pierwszy błąd przerywa kontrolę. Zakres obejmuje poniższe kontrakty.
-- pages: Brak wygenerowanych plików `.min.css` i `.min.js` w css/ i js/, poprawne znaczniki partiali bez ręcznie wklejonego nagłówka lub stopki, właściwe wejście JS strony, zgodność klasy `page--<nazwa>` z `data-page` oraz skrypt motywu, bootstrap i metadane motywu w `<head>`.
+- pages: Brak wygenerowanych plików `.min.css` i `.min.js` w css/ i js/, poprawne znaczniki partiali bez ręcznie wklejonego nagłówka, stopki lub skryptu motywu, właściwe wejście JS strony, zgodność klasy `page--<nazwa>` z `data-page` oraz bootstrap i metadane motywu w `<head>`.
+- theme script: Każda złożona strona zawiera skrypt z `partials/theme-preload.html` dokładnie raz, w `<head>`, jako zwykły `<script>` bez atrybutów, przed `js/bootstrap.js` i przed arkuszem CSS. `404.html` i `thank-you.html` (`STYLESHEET_FIRST_PAGES`) ładują arkusz przed skryptem; motyw i tak jest ustawiony przed pierwszym renderowaniem, bo arkusz je wstrzymuje. Znacznik musi mieć w każdym szablonie to samo wcięcie, ponieważ wcięcie należy do treści objętej skrótem CSP.
 - metadata: Niepusty tytuł i opis każdej strony, unikalne tytuły, opisy, `og:title`, nazwy w breadcrumb i adresy canonical oraz zgodność `og:url` i breadcrumb z canonical.
 - SEO: Autor, dyrektywa robots i zestaw typów JSON-LD każdej strony (`PAGE_CONTRACTS`), wspólna encja `WebSite`, referencje `@id`, zgodność węzła strony z canonical, tytułem i opisem, zgodność `FAQPage` z widocznym FAQ i `Menu` z `data/menu.json`, `sitemap.xml` równy liście indeksowanych adresów canonical oraz adres sitemapy w `robots.txt`. Kontrola nie sprawdza słownika Schema.org ani uprawnień do wyników rozszerzonych.
 - menu: Zgodność statycznych kart w `menu.html` i wyróżnionych kart w `index.html` z `data/menu.json` (wybór, kategoria, cena, opis, kolejność tagów) oraz istnienie tagu dla każdego filtra. `assets/docs/menu.pdf` nie jest sprawdzany, bo zależności projektu nie odczytują tekstu PDF; po zmianie menu porównaj ręcznie jego kategorie, nazwy, ceny, opisy i tagi z `data/menu.json`.
@@ -118,13 +119,13 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 - image provenance: Każdy plik AVIF, WebP, JPEG, PNG i SVG w `assets/img-optimized/` musi mieć odpowiadające mu źródło w `assets/img-src/`. Kontrola porównuje nazwy, nie treść, i nie wykrywa brakujących wariantów.
 - any-address pages: `404.html` i `offline.html` są serwowane pod dowolnym żądanym adresem, więc każdy lokalny `href`, `src`, `srcset` i `action` na tych złożonych stronach, także we wspólnym nagłówku i stopce, musi zaczynać się od `/`. Ścieżka względna przerywa kontrolę ze wskazaniem strony i wartości. Dozwolone są też fragmenty `#` i pełne adresy URL.
 - social images: Strony z `socialImage: true` w `PAGE_CONTRACTS` (osiem stron treściowych) deklarują dokładnie raz każdy wpis z `SOCIAL_IMAGE_METADATA`; strony systemowe nie deklarują żadnego `og:image*` ani `twitter:image*`. `og:image` i `twitter:image` wskazują ten sam znormalizowany, bezwzględny adres w domenie produkcyjnej i istniejący plik w `assets/img-optimized/`, z uwzględnieniem wielkości liter. Sharp dekoduje plik i porównuje jego format, szerokość i wysokość z `og:image:type`, `og:image:width` i `og:image:height`. Obsługiwane formaty to PNG, JPEG, WebP i GIF. Kontrola nie używa sieci i nie ocenia treści grafiki ani podglądu w serwisach społecznościowych.
-- CSP hashes: Porównuje skróty w `script-src` z `_headers` ze skryptami inline wszystkich złożonych stron. Brakujący skrót zgłasza z oczekiwaną wartością i miejscem skryptu (szablon lub partial i linia), a zbędny jako `obsolete`. Zasady i ograniczenia opisuje [Content Security Policy](#content-security-policy).
+- CSP hashes: Porównuje skróty w `script-src` z `_headers` ze skryptami inline wszystkich złożonych stron. Brakujący skrót zgłasza z oczekiwaną wartością i miejscem skryptu (szablon lub partial i linia; dla skryptu motywu raz, jako `partials/theme-preload.html`), a zbędny jako `obsolete`. Zasady i ograniczenia opisuje [Content Security Policy](#content-security-policy).
 
 ### `qa:html`
 
 - command: `npm run qa:html`
 - definition: [`scripts/qa-html.js`](../scripts/qa-html.js), [`scripts/build-config.js`](../scripts/build-config.js), [`.htmlvalidate.json`](../.htmlvalidate.json)
-- what it does: Waliduje html-validate 11 złożonych stron źródłowych z konfiguracją .htmlvalidate.json, takich jak z `npm run dev`. Każdy komunikat zachowuje stronę oraz linię i kolumnę w złożonym HTML, a dodatkowo wskazuje kanoniczny plik do edycji i jego oryginalną linię (szablon strony lub partials/header.html albo partials/footer.html). Kolumny źródłowe nie są przeliczane; brak wiarygodnego mapowania jest jawnie zgłaszany przy zachowaniu diagnostyki złożonej strony.
+- what it does: Waliduje html-validate 11 złożonych stron źródłowych z konfiguracją .htmlvalidate.json, takich jak z `npm run dev`. Każdy komunikat zachowuje stronę oraz linię i kolumnę w złożonym HTML, a dodatkowo wskazuje kanoniczny plik do edycji i jego oryginalną linię (szablon strony lub jeden z partiali: partials/header.html, partials/footer.html albo partials/theme-preload.html). Kolumny źródłowe nie są przeliczane; brak wiarygodnego mapowania jest jawnie zgłaszany przy zachowaniu diagnostyki złożonej strony.
 
 ### `qa:links`
 
@@ -174,7 +175,7 @@ Poniższe opisy dotyczą skonfigurowanych kontroli, nie wyników ich wykonania. 
 
 | Pliki | Status | Zasada |
 | --- | --- | --- |
-| Szablony `*.html`, `partials/`, `css/`, `js/`, `sw.js`, `data/menu.json` | źródła | Edytuj bezpośrednio. Nagłówek i stopka istnieją wyłącznie w `partials/`; szablony wskazują je znacznikami `<!-- partial:header -->` i `<!-- partial:footer -->`. |
+| Szablony `*.html`, `partials/`, `css/`, `js/`, `sw.js`, `data/menu.json` | źródła | Edytuj bezpośrednio. Nagłówek, stopka i wczesny skrypt motywu istnieją wyłącznie w `partials/`; szablony wskazują je znacznikami `<!-- partial:header -->`, `<!-- partial:footer -->` i `<!-- partial:theme-preload -->`. |
 | `scripts/build-config.js` | źródło | Rejestr stron, partiali, plików paczki i mapowania ścieżek produkcyjnych; zawiera `composeHtml()`. |
 | `assets/img-src/` | źródła | Jedyne wejście generatora obrazów. |
 | `assets/img-optimized/` | generowane, śledzone | Odtwarzaj przez [`images:build`](#imagesbuild) i zapisuj w Git razem ze źródłami. |
@@ -193,7 +194,7 @@ Build składa strony i zmienia tylko referencje zasobów w kopiach HTML i Servic
 | Nowa, usunięta lub przemianowana strona | `htmlPages` w `scripts/build-config.js`; `PAGE_CONTRACTS` i, dla ograniczonego wejścia JS, `REDUCED_ENTRY_PAGES` w `scripts/validate-dist.js`; `urls` w `.pa11yci`; `sitemap.xml` dla strony indeksowanej; nawigację w `partials/`; w razie potrzeby `sw.js`, `manifest.webmanifest` i `_redirects`. Brak strony w `.pa11yci` wykrywa [`qa:source`](#qasource). |
 | Pozycje menu | `data/menu.json`, karty i JSON-LD `Menu` w `menu.html`, wyróżnione karty w `index.html`, `assets/docs/menu.pdf` (zgodność PDF sprawdzana ręcznie). |
 | FAQ | Widoczna treść i JSON-LD `FAQPage` w `about.html`. |
-| Wczesny skrypt motywu | Identyczny blok w `<head>` wszystkich 11 szablonów i skrót w `_headers` ([zasady](#content-security-policy)). |
+| Wczesny skrypt motywu | `partials/theme-preload.html`, skrót w `_headers` ([zasady](#content-security-policy)) i zawartość precache; przy zmianie klucza `kp-theme` lub atrybutu `data-theme` także `js/features/theme.js`, `js/bootstrap.js`, style i rozpoznawanie skryptu (`htmlPartials`) w `scripts/build-config.js`. |
 | Zawartość precache | `CACHE_VERSION` i `PRECACHE_FINGERPRINT` w `sw.js` ([procedura](#qadistintegrity)). Dotyczy także HTML precache'owanych stron, partiali, CSS, JS, danych menu i manifestu. |
 | Pliki fontów | `@font-face` w `css/base/typography.css`, preload w szablonach, `assetEntries` w `scripts/build-config.js` oraz noty, tekst licencji i sumy kontrolne w `THIRD-PARTY-NOTICES.md`, `assets/fonts/OFL-1.1.txt` i `assets/fonts/README.md`. |
 | Domena produkcyjna | Adresy w szablonach HTML, `sitemap.xml`, `robots.txt`, `PRODUCTION_ORIGIN` w `scripts/validate-dist.js`, nazwa hosta w `js/features/form.js`, `homepage` w `package.json` i README. |
@@ -208,7 +209,7 @@ Punktem wyjścia jest `default-src 'none'`; każda dopuszczona kategoria ma wła
 
 | Dyrektywa | Dozwolone źródło i powód |
 | --- | --- |
-| `script-src` | `'self'` oraz dwa skróty SHA-256: wczesny skrypt motywu (wszystkie strony) i przycisk ponowienia w `offline.html`. |
+| `script-src` | `'self'` oraz dwa skróty SHA-256: wczesny skrypt motywu z `partials/theme-preload.html` (wszystkie strony) i przycisk ponowienia w `offline.html`. |
 | `style-src`, `font-src`, `manifest-src`, `worker-src` | `'self'`: arkusz CSS, lokalne fonty, manifest i Service Worker. |
 | `img-src` | `'self'` i `data:`: ikony lightboxa w CSS oraz obraz zastępczy menu i galerii. |
 | `connect-src` | `'self'`: `data/menu.json` i żądania Service Workera. |
@@ -216,7 +217,7 @@ Punktem wyjścia jest `default-src 'none'`; każda dopuszczona kategoria ma wła
 | `form-action`, `frame-ancestors` | `'self'`: natywny POST Netlify Forms i osadzanie wyłącznie w tej samej domenie, zgodnie z `X-Frame-Options`. |
 | `object-src`, `base-uri` | `'none'`: projekt ich nie używa. |
 
-Zgodność skrótów ze skryptami sprawdzają [`qa:source`](#qasource) i [`qa:dist:integrity`](#qadistintegrity), a więc także `npm run build`. Po zmianie skryptu inline, nawet samych wcięć, uruchom `npm run qa:source`, sprawdź zmianę skryptu, przenieś skrót z komunikatu `missing` do `script-src` i usuń skrót oznaczony jako `obsolete`. Kontrola nigdy nie zmienia `_headers`. Skróty dotyczą treści z końcami linii LF; przeglądarka normalizuje CRLF, więc buildy z Windows i CI mają te same wartości.
+Zgodność skrótów ze skryptami sprawdzają [`qa:source`](#qasource) i [`qa:dist:integrity`](#qadistintegrity), a więc także `npm run build`. Po zmianie skryptu inline, nawet samych wcięć w partialu lub wcięcia jego znacznika w szablonach, uruchom `npm run qa:source`, sprawdź zmianę skryptu, przenieś skrót z komunikatu `missing` do `script-src` i usuń skrót oznaczony jako `obsolete`. Kontrola nigdy nie zmienia `_headers`. Skróty dotyczą treści z końcami linii LF; przeglądarka normalizuje CRLF, więc buildy z Windows i CI mają te same wartości.
 
 Kontrola wymaga dokładnie jednej polityki `Content-Security-Policy`, pod `/*`, z dyrektywą `script-src` i bez `script-src-elem`. Skrótu wymagają skrypty klasyczne, moduły, import maps i speculation rules; pomijane są skrypty z `src`, puste, zakomentowane i bloki danych.
 

@@ -135,6 +135,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Raised the Service Worker cache to v1.22 for production CSS and JavaScript bundles rebuilt by the updated tooling.
 - Remediated 11 high-severity npm audit findings caused by six `domutils` advisories, and two `dom-serializer` advisories not yet reported by npm audit, with documented `domutils` 4.1.2 and `dom-serializer` 3.2.0 overrides, leaving production output unchanged and the unused `pa11y-ci --sitemap` option unavailable.
 - Made image generation transactional by validating sources and fully decoding a complete staged output before replacing `assets/img-optimized/`, with rollback, interrupted-run recovery and a system-held single-run lock, and removed the legacy `assets/img/` source fallback.
+- Centralized the early theme script of all 11 pages into `partials/theme-preload.html`, composed and validated like the shared header and footer, leaving production output unchanged.
 
 ### Testing
 
