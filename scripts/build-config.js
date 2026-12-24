@@ -44,6 +44,11 @@ const assetEntries = [
   "assets/icons",
   "assets/img-optimized",
 ];
+// License texts and notices that must accompany the packaged fonts; shipped byte for byte.
+const licenseFiles = [
+  "THIRD-PARTY-NOTICES.md",
+  "assets/fonts/OFL-1.1.txt",
+];
 const productionAssets = {
   "css/style.css": "css/style.min.css",
   "js/script.js": "js/script.min.js",
@@ -191,6 +196,6 @@ function productionWorker(worker) {
 }
 
 module.exports = {
-  rootDir, distDir, htmlPages, htmlPartials, rootFiles, assetEntries, productionAssets,
+  rootDir, distDir, htmlPages, htmlPartials, rootFiles, assetEntries, licenseFiles, productionAssets,
   composeHtml, composePage, composeHtmlWithOrigins, composePageWithOrigins, productionHtml, productionWorker,
 };

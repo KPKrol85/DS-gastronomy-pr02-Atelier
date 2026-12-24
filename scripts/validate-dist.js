@@ -5,7 +5,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const sharp = require("sharp");
 const {
-  rootDir, distDir, htmlPages, rootFiles, assetEntries, productionAssets,
+  rootDir, distDir, htmlPages, rootFiles, assetEntries, licenseFiles, productionAssets,
   composePage, composePageWithOrigins, productionHtml, productionWorker,
 } = require("./build-config.js");
 
@@ -934,8 +934,11 @@ function precacheFingerprint(precached) {
 
 async function validateDist() {
   await validateSource();
-  for (const entry of [...htmlPages, ...rootFiles, ...assetEntries, ...Object.values(productionAssets)]) {
+  for (const entry of [...htmlPages, ...rootFiles, ...assetEntries, ...licenseFiles, ...Object.values(productionAssets)]) {
     assert(fs.existsSync(path.join(distDir, entry)), `Missing production entry: ${entry}`);
+  }
+  for (const file of licenseFiles) {
+    assert.equal(read(distDir, file), read(rootDir, file), `Stale production license file: ${file}`);
   }
   assert.deepEqual(fs.readdirSync(path.join(distDir, "css")).sort(), ["style.min.css"]);
   assert.deepEqual(fs.readdirSync(path.join(distDir, "js")).sort(), ["bootstrap.js", "core.min.js", "script.min.js"]);
@@ -1010,7 +1013,7 @@ async function validateDist() {
   for (const file of [SITEMAP, ROBOTS]) {
     assert.equal(read(distDir, file), read(rootDir, file), `Stale production ${file}`);
   }
-  console.log(`Production integrity passed: ${htmlPages.length} pages, CSS/JS, precache, manifest, menu and social images, CSP script hashes.`);
+  console.log(`Production integrity passed: ${htmlPages.length} pages, CSS/JS, license files, precache, manifest, menu and social images, CSP script hashes.`);
 }
 
 async function validate() {
