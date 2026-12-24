@@ -1,29 +1,44 @@
 export function initScrollspy(config) {
-  if (!config || !config.pageClass || !config.ids || !config.listSelector) return;
+  if (!config || !config.pageClass || !config.listSelector) return;
   var onPage = document.body && document.body.classList.contains(config.pageClass);
   if (!onPage) return;
 
   var links = Array.prototype.slice.call(document.querySelectorAll(config.listSelector));
   if (!links.length) return;
 
-  var linkMap = Object.create(null);
+  function getFragmentId(link) {
+    return (link.getAttribute("href") || "").replace(/^#/, "");
+  }
+
+  /*
+   Category links own target membership and order. Each resolved section is listed once, including
+   sections hidden right now, because filtering changes visibility and never membership.
+  */
+  var sections = [];
   links.forEach(function (a) {
-    var id = (a.getAttribute("href") || "").replace(/^#/, "");
-    if (id) linkMap[id] = a;
+    var section = document.getElementById(getFragmentId(a));
+    if (section && sections.indexOf(section) === -1) sections.push(section);
   });
+  if (!sections.length) return;
 
   var activeId = "";
 
-  function isVisibleSection(id) {
-    var el = document.getElementById(id);
-    return el && !el.hidden;
+  function findSection(id) {
+    return sections.find(function (section) {
+      return section.id === id;
+    });
+  }
+
+  function isVisible(section) {
+    return !section.hidden;
   }
 
   function setActive(id) {
-    if (!isVisibleSection(id)) id = config.ids.find(isVisibleSection) || "";
-    activeId = id;
+    var section = findSection(id);
+    if (!section || section.hidden) section = sections.find(isVisible);
+    activeId = section ? section.id : "";
     links.forEach(function (a) {
-      var match = (a.getAttribute("href") || "").replace(/^#/, "") === id;
+      var match = activeId !== "" && getFragmentId(a) === activeId;
       if (match) {
         a.classList.add("is-active");
         a.setAttribute("aria-current", "location");
@@ -39,20 +54,20 @@ export function initScrollspy(config) {
     listEl.addEventListener("click", function (e) {
       var a = e.target.closest('a[href^="#"]');
       if (!a) return;
-      var id = (a.getAttribute("href") || "").replace(/^#/, "");
+      var id = getFragmentId(a);
       if (!id) return;
-      setActive(id);
+      if (findSection(id)) setActive(id);
       if (typeof history !== "undefined" && typeof history.replaceState === "function") {
         history.replaceState(null, "", "#" + id);
       }
     });
   }
 
-  setActive(config.ids[0]);
+  setActive(sections[0].id);
 
   window.addEventListener("hashchange", function () {
     var id = (location.hash || "").replace(/^#/, "");
-    if (id && linkMap[id]) setActive(id);
+    if (findSection(id)) setActive(id);
   });
 
   var headerEl = document.querySelector(".site-header");
@@ -85,9 +100,8 @@ export function initScrollspy(config) {
         }
       });
     }, getObserverOptions());
-    config.ids.forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el && !el.hidden) observer.observe(el);
+    sections.filter(isVisible).forEach(function (section) {
+      observer.observe(section);
     });
   }
 
@@ -116,21 +130,16 @@ export function initScrollspy(config) {
 
   /* Fallback owner, reached only where IntersectionObserver is unavailable. */
   var hash = (location.hash || "").replace(/^#/, "");
-  setActive(hash && linkMap[hash] ? hash : config.ids[0]);
+  setActive(findSection(hash) ? hash : sections[0].id);
 
   var ticking = false;
 
   function getActiveId() {
     var offset = window.scrollY + headerHeight + stickyHeight + 8;
     var current = "";
-    for (var i = 0; i < config.ids.length; i++) {
-      var el = document.getElementById(config.ids[i]);
-      if (!el || el.hidden) continue;
-      if (!current) current = config.ids[i];
-      if (el.getBoundingClientRect().top + window.scrollY <= offset) {
-        current = config.ids[i];
-      }
-    }
+    sections.filter(isVisible).forEach(function (section) {
+      if (!current || section.getBoundingClientRect().top + window.scrollY <= offset) current = section.id;
+    });
     return current;
   }
 

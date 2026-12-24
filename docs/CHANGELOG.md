@@ -105,6 +105,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Removed unnecessary contact-form initialization from the homepage, limiting it to the contact page, with the Service Worker cache raised to v1.26.
 - Consolidated the startup sequence shared by both JavaScript entries into `js/app/init-common.js`, preserving initializer order and the reduced entry's isolation, with the Service Worker cache raised to v1.27.
 - Consolidated the featured menu selection policy into `js/core/featured-menu.js`, shared by the homepage renderer and source parity validation, with the Service Worker cache raised to v1.28.
+- Derived scrollspy targets and their order from the menu and gallery category links, removing the duplicate section lists in JavaScript, with the Service Worker cache raised to v1.29.
 
 ### Documentation
 

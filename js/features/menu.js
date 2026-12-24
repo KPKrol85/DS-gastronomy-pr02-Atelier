@@ -236,7 +236,6 @@ export function initMenuPage() {
 
   var refreshScrollspy = initScrollspy({
     pageClass: "page--menu",
-    ids: ["przystawki", "dania-glowne", "zupy", "kuchnia-szefa", "desery", "drinki"],
     listSelector: '.menu-tabs__list a[href^="#"]',
     stickySelector: ".menu-navigation",
     topPercent: "-40%",

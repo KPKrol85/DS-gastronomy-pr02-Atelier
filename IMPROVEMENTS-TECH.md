@@ -29,13 +29,9 @@ The development server and production build compose page templates with common h
 
 ### IMP-TECH-03 — Derive scrollspy targets from category links
 
-- **Affected area:** Sticky category navigation on the menu and gallery pages.
-- **Evidence:** `menu.html:630-642`, `gallery.html:136-140`, `js/features/menu.js:228-240`, `js/features/gallery.js:1-12`, `js/core/scrollspy.js:1-34`, `js/core/scrollspy.js:77-104`, `js/core/scrollspy.js:117-135`.
-- **Current implementation:** Both page modules list section IDs in the same order as their HTML category links. Scrollspy already reads the links for hash handling, while the separate ID lists drive section observation and the scroll-offset fallback.
-- **Proposed improvement:** Derive the ordered targets in `initScrollspy()` from the existing category links, resolving each fragment to its section.
-- **Expected engineering value:** Category links own scrollspy membership and order. A section added and linked in a template needs no parallel ID entry in JavaScript.
-- **Implementation scope:** Adjust target discovery in the shared scrollspy and remove the two `ids` arrays. Preserve fragment URLs, page-specific observer geometry, history behavior, and the menu filter's visibility refresh.
-- **Acceptance criteria:** Scrollspy resolves the same six menu and four gallery targets in the same order from markup alone. Clicks, hash changes, and scrolling still update `is-active` and `aria-current="location"`. Both the observer and scroll-offset paths skip sections hidden by menu filters and consider them again after reset.
+- **Status:** COMPLETED — implemented and verified.
+- **Result:** `initScrollspy()` resolves the category links into one ordered section collection, shared by the observer and the scroll-offset fallback, and the two `ids` arrays are removed. Empty, unresolved and repeated fragments add no targets, while hidden sections stay in the collection for filtering and reset.
+- **Verification:** ESLint, source QA, the production build and production integrity passed. In Chrome, development and production matched the baseline on both pages at desktop and mobile widths, with and without IntersectionObserver, covering clicks, hash changes, scrolling, resizing, filters and reset. Fixtures confirmed that an added link and section need no JavaScript change, and the reduced bundle is byte-identical to the baseline.
 - **Impact:** Medium
 - **Effort:** Small
 
