@@ -1,15 +1,9 @@
+import { initCommon } from "./init-common.js";
 import { initNetworkStatusBanner } from "../features/network.js";
-import { initThemeToggle } from "../features/theme.js";
-import { initNav } from "../features/nav.js";
-import { initReveal } from "../features/reveal.js";
 import { initImageFallbacks, renderFeaturedMenu, initMenuPage } from "../features/menu.js";
 import { initGalleryPage } from "../features/gallery.js";
 import { initLightbox } from "../features/lightbox.js";
 import { initForm } from "../features/form.js";
-import { initMisc } from "../features/misc.js";
-import { initIcons } from "../features/icons.js";
-
-var COMMON_INITIALIZERS = [initIcons, initMisc, initNetworkStatusBanner, initNav, initReveal, initThemeToggle];
 
 var PAGE_INITIALIZERS = {
   home: [initImageFallbacks, renderHomeFeaturedMenu, initLightbox],
@@ -39,10 +33,6 @@ function getCurrentPage() {
   return document.body.dataset.page || document.body.dataset.template || "";
 }
 
-export function initCommon() {
-  runInitializers(COMMON_INITIALIZERS);
-}
-
 export function initByPage(page) {
   var initializers = PAGE_INITIALIZERS[page];
   if (!Array.isArray(initializers)) return;
@@ -52,7 +42,7 @@ export function initByPage(page) {
 export function initApp() {
   document.addEventListener("DOMContentLoaded", function () {
     var page = getCurrentPage();
-    initCommon();
+    initCommon(initNetworkStatusBanner);
     initByPage(page);
   });
 }

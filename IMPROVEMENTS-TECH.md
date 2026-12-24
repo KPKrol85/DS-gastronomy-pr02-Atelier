@@ -13,13 +13,9 @@ The development server and production build compose page templates with common h
 
 ### IMP-TECH-01 — Share initialization across JavaScript entries
 
-- **Affected area:** Full and reduced browser entry points.
-- **Evidence:** `js/script.js:1-4`, `js/app/init.js:1-26`, `js/app/init.js:37-58`, `js/core.js:1-15`, `scripts/validate-dist.js:505-516`.
-- **Current implementation:** Both entries initialize icons, miscellaneous behavior, navigation, reveal animations, and the theme toggle on `DOMContentLoaded`. The full entry also initializes connectivity notices between miscellaneous behavior and navigation, then dispatches page-specific features.
-- **Proposed improvement:** Define the five shared initializers and their order in one module that both entries consume. Supply connectivity initialization from the full entry at its current position in the sequence.
-- **Expected engineering value:** Maintainers can change shared startup in one place while keeping the reduced entry free of connectivity and page-specific modules.
-- **Implementation scope:** Limit changes to startup wiring in `js/app/init.js`, `js/core.js`, and a shared initializer module. Preserve both entry paths, the `html.js` class timing, and page dispatch.
-- **Acceptance criteria:** During `DOMContentLoaded` startup, each shared initializer runs once and in the existing order for its entry. The same four templates load the reduced entry, which still imports no full-entry-only feature modules. Connectivity notices and page-specific initialization still run on the full entry, and `build:js` emits both existing bundles.
+- **Status:** COMPLETED — implemented and verified.
+- **Result:** `js/app/init-common.js` defines the five shared initializers and their order for both entries. The full entry passes the connectivity initializer, which runs between miscellaneous behavior and navigation, and then dispatches page features.
+- **Verification:** ESLint, source QA, the production build and production integrity passed. In Chrome, all 11 pages matched the baseline in startup order, rendered DOM, theme, navigation and connectivity behavior, with each shared initializer running once during startup. The reduced bundle, used by the same four pages, contains no connectivity or page-specific modules.
 - **Impact:** Medium
 - **Effort:** Small
 
