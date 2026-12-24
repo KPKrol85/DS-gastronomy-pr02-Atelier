@@ -8,6 +8,8 @@ const {
   rootDir, distDir, htmlPages, rootFiles, assetEntries, licenseFiles, productionAssets,
   composePage, composePageWithOrigins, productionHtml, productionWorker,
 } = require("./build-config.js");
+// The browser's own ES module: the supported Node.js range loads it through require() as it is.
+const { selectFeaturedMenuItems } = require("../js/core/featured-menu.js");
 
 const PAGE_CLASS = "page";
 const PAGE_MODIFIER = "page--";
@@ -20,8 +22,6 @@ const JS_COMMENT_OR_LITERAL = /\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|'(?:[^'\\\r\n]|\\[\
 const MENU_DATA = "data/menu.json";
 const MENU_PAGE = "menu.html";
 const FEATURED_PAGE = "index.html";
-const FEATURED_CATEGORIES = ["przystawki", "dania-glowne", "desery"];
-const FEATURED_SIZE = 3;
 const ALL_ITEMS_FILTER = "*";
 const IMAGE_SOURCES = "assets/img-src";
 const IMAGE_OUTPUTS = "assets/img-optimized";
@@ -270,18 +270,6 @@ function assertCardContent(card, item) {
     + `${JSON.stringify(card.tags)} where ${MENU_DATA} lists ${JSON.stringify(tags)} in that order`);
 }
 
-/*
- Mirrors renderFeaturedMenu() in js/features/menu.js: the first item of each preferred
- category in that order, replaced by the first three dataset items when the preferred
- categories yield fewer than three. Any other trio is a drift, not an alternative.
-*/
-function featuredSelection(items) {
-  const selection = FEATURED_CATEGORIES
-    .map((category) => items.find((item) => item.category === category))
-    .filter(Boolean);
-  return selection.length < FEATURED_SIZE ? items.slice(0, FEATURED_SIZE) : selection;
-}
-
 function validateCompleteMenu(items) {
   const byTitle = new Map();
   for (const item of items) {
@@ -324,6 +312,7 @@ function validateCompleteMenu(items) {
     `${MENU_PAGE} holds ${cards.length} static menu cards for the ${items.length} items in ${MENU_DATA}`);
 }
 
+// renderFeaturedMenu() fills the list from the same selector, so any other trio is a drift, not an alternative.
 function validateFeaturedMenu(items) {
   const html = composePage(FEATURED_PAGE).replace(HTML_COMMENT, "");
   const lists = listsWith(html, "data-menu-featured");
@@ -334,7 +323,7 @@ function validateFeaturedMenu(items) {
   assert(lists[0].element, `${FEATURED_PAGE} [data-menu-featured] list is never closed`);
 
   const cards = staticCards(`${FEATURED_PAGE} [data-menu-featured]`, lists[0].element.content);
-  const selection = featuredSelection(items);
+  const selection = selectFeaturedMenuItems(items);
   assert.equal(cards.length, selection.length, `${FEATURED_PAGE} shows ${cards.length} featured cards `
     + `where renderFeaturedMenu() selects ${selection.length}`);
   selection.forEach((item, index) => {

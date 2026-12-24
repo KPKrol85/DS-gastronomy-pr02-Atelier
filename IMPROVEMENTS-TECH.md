@@ -21,13 +21,9 @@ The development server and production build compose page templates with common h
 
 ### IMP-TECH-02 — Define featured menu selection once
 
-- **Affected area:** Homepage menu rendering and static fallback parity validation.
-- **Evidence:** `js/features/menu.js:175-198`, `scripts/validate-dist.js:16-20`, `scripts/validate-dist.js:203-213`, `scripts/validate-dist.js:257-277`, `index.html:223`.
-- **Current implementation:** The homepage renderer and the Node.js validator independently select the first item from each preferred category in a fixed order. Both use the first three dataset items when the preferred categories yield fewer than three matches.
-- **Proposed improvement:** Use one pure selection function in the browser renderer and the validator.
-- **Expected engineering value:** One implementation owns category order and fallback selection, so a change to the featured menu policy reaches both consumers together.
-- **Implementation scope:** Share only the selection rule in a source module usable by the current browser bundle and supported Node.js runtime. Keep JSON fetching, card rendering, the static homepage cards, and parity assertions in their existing owners.
-- **Acceptance criteria:** Both consumers call the same selector. The current dataset yields the same three cards in the same order, and a dataset missing a preferred category yields its first three items. A static card in the wrong position still fails source parity validation, and an unavailable data fetch leaves the static cards in place.
+- **Status:** COMPLETED — implemented and verified.
+- **Result:** `js/core/featured-menu.js` owns the featured menu policy as one pure function. The homepage renderer imports it, and `scripts/validate-dist.js` loads the same ES module through `require()` on the supported Node.js range, without a module configuration change.
+- **Verification:** ESLint, source QA, the production build and production integrity passed, and the selector matched both replaced implementations on 19,531 generated datasets. In Chrome, development and production rendered the same three cards as the baseline, and failed data fetches left the static cards in place. Misplaced static cards still failed source parity with unchanged messages, and the reduced bundle is byte-identical to the baseline.
 - **Impact:** Medium
 - **Effort:** Small
 

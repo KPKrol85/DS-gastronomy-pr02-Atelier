@@ -1,3 +1,4 @@
+import { selectFeaturedMenuItems } from "../core/featured-menu.js";
 import { initScrollspy } from "../core/scrollspy.js";
 
 var FALLBACK_IMAGE =
@@ -190,16 +191,7 @@ export function renderFeaturedMenu() {
   if (!list) return Promise.resolve(false);
   return fetchMenuDataOnce().then(function (items) {
     if (!items.length) return false;
-    var preferred = ["przystawki", "dania-glowne", "desery"];
-    var selection = [];
-    preferred.forEach(function (cat) {
-      var found = items.find(function (item) {
-        return item.category === cat;
-      });
-      if (found) selection.push(found);
-    });
-    if (selection.length < 3) selection = items.slice(0, 3);
-    var html = selection
+    var html = selectFeaturedMenuItems(items)
       .map(function (item, idx) {
         return buildMenuCardMarkup(item, { loading: idx === 0 ? "eager" : "lazy", fetchpriority: idx === 0 });
       })
