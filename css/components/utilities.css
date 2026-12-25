@@ -23,10 +23,12 @@
   top: 1rem;
   width: auto;
   height: auto;
-  background: var(--burgundy);
-  color: var(--bone);
+  background: var(--action-bg);
+  color: var(--action-ink);
+  border: 1px solid var(--action-edge);
   padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
+  border-radius: var(--raised-radius);
+  outline-color: var(--focus-ring);
   z-index: 1000;
 }
 
@@ -48,7 +50,7 @@
 .nav__list a::before,
 .footer__list a::before {
   inset: -8px -6px;
-  border-radius: var(--radius-md);
+  border-radius: var(--raised-radius);
 }
 .nav__list a::after,
 .footer__list a::after {
@@ -71,7 +73,7 @@
 
 .btn::before {
   inset: -6px -10px;
-  border-radius: var(--radius-md);
+  border-radius: var(--raised-radius);
 }
 
 .footer__social a::before {

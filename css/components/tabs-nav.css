@@ -4,10 +4,12 @@
   position: sticky;
   top: calc(var(--header-h, 64px) - 30px);
   z-index: 50;
-  background: color-mix(in oklab, var(--c-surface-1) 40%, transparent);
-  border-bottom: 1px solid var(--surface-overlay-border);
-  backdrop-filter: saturate(120%) blur(6px);
-  -webkit-backdrop-filter: saturate(120%) blur(6px);
+  background: var(--raised-bg);
+  border-bottom: 1px solid var(--rule);
+  /* The solid offset closes the gap below the collapsed header while the bar is stuck. */
+  box-shadow:
+    0 -6px 0 var(--raised-bg),
+    var(--raised-shadow-bar);
   padding: var(--space-1) 0;
 }
 
@@ -19,12 +21,7 @@
 .tabs-nav__tabs {
   width: 100%;
   max-width: 960px;
-  background: color-mix(in srgb, var(--surface-overlay) 70%, transparent);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-md);
   padding: 0 var(--space-1);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(4px);
 }
 
 .tabs-nav__list {
@@ -44,33 +41,21 @@
   line-height: var(--lh-snug);
   letter-spacing: var(--ls-widest);
   padding: var(--space-2) var(--space-3);
-  border: none;
-  background: color-mix(in srgb, var(--surface-overlay) 40%, transparent);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--ink);
+}
+
+.tabs-nav__list a:hover {
+  color: var(--c-accent);
+  transform: none;
 }
 
 .tabs-nav__list a.is-active,
 .tabs-nav__list a[aria-current="location"] {
-  outline: none;
-  border-width: 1px;
-  border-color: var(--tab-active-border);
-  background: var(--tab-active-bg);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow);
-}
-
-[data-theme="dark"] .tabs-nav__list a.is-active,
-[data-theme="dark"] .tabs-nav__list a[aria-current="location"] {
-  border-color: var(--tab-active-border);
-  background: var(--tab-active-bg);
-  color: var(--burgundy);
-  box-shadow: var(--shadow-box-md);
-}
-
-.tabs-nav__list a:active {
-  background: var(--tab-active-bg);
-  color: inherit;
-  transform: none;
-  box-shadow: none;
+  border-bottom-color: currentColor;
+  color: var(--c-accent);
 }
 
 @media (min-width: 480px) {

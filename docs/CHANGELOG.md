@@ -108,6 +108,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Derived scrollspy targets and their order from the menu and gallery category links, removing the duplicate section lists in JavaScript, with the Service Worker cache raised to v1.29.
 - Moved the image fallback shared by menu cards and gallery thumbnails from the menu feature into `js/core/image-fallback.js`, preserving its behavior and the lightbox recovery contract, with the Service Worker cache raised to v1.30.
 - Established shared typographic roles, lining numerals and a common left edge across all 11 pages, replacing centered headings and the synthetic italic quote, with the Service Worker cache raised to v1.31.
+- Replaced the shared raised card with paper, plate and raised surface roles, separating burgundy action fills from text accents in both themes, with the Service Worker cache raised to v1.32.
 
 ### Documentation
 

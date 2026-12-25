@@ -17,7 +17,7 @@
 
 .page--menu .menu-filters {
   padding: var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--rule);
 }
 
 .page--menu .menu-filters__row {
@@ -36,27 +36,17 @@
   margin-inline: auto;
   justify-self: stretch;
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--input-border);
-  background: var(--input-bg);
+  border-radius: var(--raised-radius);
+  border: 1px solid var(--control-border);
+  background: var(--control-bg);
   color: var(--ink);
   caret-color: currentColor;
   font-size: var(--fs-xxs);
 }
 
-[data-theme="dark"] .page--menu .menu-filters__input {
-  color: var(--ink);
-  caret-color: var(--ink);
-}
-
 .page--menu .menu-filters__input::placeholder {
   color: var(--text-subtle);
-  opacity: 0.7;
-}
-
-[data-theme="dark"] .page--menu .menu-filters__input::placeholder {
-  color: color-mix(in oklab, var(--bone) 70%, rgb(211, 210, 210));
-  opacity: 0.6;
+  opacity: 1;
 }
 
 .page--menu .menu-filters__group {
@@ -70,25 +60,28 @@
 .page--menu .menu-filters__btn {
   min-width: 120px;
   padding: var(--space-2);
-  border: 1px solid color-mix(in oklab, var(--border-soft) 50%, transparent);
-  background: var(--c-surface-1);
+  border-color: var(--control-border);
+  background-color: var(--raised-bg);
   color: var(--ink);
   font-weight: 600;
   letter-spacing: var(--ls-wider);
   line-height: var(--lh-snug);
 }
 
-.page--menu .menu-filters__btn.is-active {
-  border-color: color-mix(in oklab, var(--burgundy) 55%, white);
-  color: color-mix(in oklab, var(--burgundy) 92%, black);
-  border-width: 1px;
-  background: color-mix(in oklab, var(--burgundy) 10%, white);
+.page--menu .menu-filters__btn:hover {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
 }
 
-[data-theme="dark"] .page--menu .menu-filters__btn.is-active {
-  border-color: color-mix(in oklab, var(--burgundy) 92%, white);
-  background: color-mix(in oklab, var(--burgundy) 55%, black);
-  color: var(--burgundy);
+/* A pressed filter takes the action fill, so the selection never depends on hue alone. */
+.page--menu .menu-filters__btn.is-active {
+  border-color: var(--action-edge);
+  background-color: var(--action-bg);
+  color: var(--action-ink);
+}
+
+.page--menu .menu-filters__btn.is-active:hover {
+  background-color: var(--action-bg-hover);
 }
 
 .page--menu .menu-filters__empty {
@@ -106,22 +99,32 @@
   display: none;
 }
 
-/* Menu info */
+/* Menu info: the closing note of the printed menu, under its last gold rule */
 
 .page--menu .menu-info {
-  background: color-mix(in srgb, var(--burgundy) 12%, var(--cream));
-  border-top: 1px solid var(--border-soft);
-  border-bottom: 1px solid var(--border-soft);
+  padding-top: 0;
+}
+
+/* Without the last course above it, the gold rule would touch the filter hairline. */
+.page--menu .menu-section[hidden] + .menu-info {
+  padding-top: var(--space-6);
+}
+
+.page--menu .menu-info__inner::before {
+  content: "";
+  display: block;
+  height: 2px;
+  margin-bottom: var(--space-6);
+  background: var(--rule-ornament);
 }
 
 .page--menu .menu-info__inner {
-  display: flex;
   text-align: center;
   color: var(--ink);
 }
 
 .page--menu .menu-info__text {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
@@ -143,10 +146,12 @@
 /* Menu CTA */
 
 .page--menu .menu-cta {
-  background: color-mix(in srgb, var(--surface-overlay) 92%, transparent);
+  background: var(--paper-leaf);
+  border-top: 1px solid var(--rule);
 }
 
 .page--menu .menu-cta__inner {
+  --title-rule: var(--space-10);
   display: grid;
   justify-items: center;
   gap: var(--space-4);
@@ -182,6 +187,23 @@
 .page--menu .anchor-group {
   display: flex;
   align-items: baseline;
+}
+
+/* The copy-link wrapper shrinks the course title, so it carries the chapter rule across the full measure. */
+.page--menu .menu-section__header .anchor-group {
+  flex-wrap: wrap;
+}
+
+.page--menu .anchor-group .section__title::after {
+  content: none;
+}
+
+.page--menu .menu-section__header .anchor-group::after {
+  content: "";
+  flex: 0 0 100%;
+  height: 2px;
+  margin-top: var(--space-3);
+  background: var(--rule-ornament);
 }
 
 .page--menu .anchor {

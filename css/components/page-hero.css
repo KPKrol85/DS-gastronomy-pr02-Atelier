@@ -1,23 +1,21 @@
 .page-hero {
-  position: relative;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--cream) 85%, white), color-mix(in srgb, var(--burgundy) 15%, var(--cream)));
+  background: var(--paper-cover);
   padding-block: var(--section-y-lg);
-  isolation: isolate;
-}
-
-.page-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 25% 20%, rgba(201, 162, 39, 0.08), transparent 55%);
-  pointer-events: none;
-  z-index: -1;
 }
 
 .page-hero__content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
+}
+
+/* The short gold bar is the cover mark of the printed menu. */
+.page-hero__content::before {
+  content: "";
+  width: var(--space-10);
+  height: 3px;
+  margin-bottom: var(--space-1);
+  background: var(--rule-ornament);
 }
 
 .page-hero__eyebrow {
@@ -28,7 +26,7 @@
   line-height: var(--lh-normal);
   letter-spacing: var(--ls-eyebrow);
   text-transform: uppercase;
-  color: var(--burgundy);
+  color: var(--c-accent);
 }
 
 .page-hero__eyebrow .brand-number {

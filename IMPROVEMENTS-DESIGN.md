@@ -2,7 +2,7 @@
 
 **Analysis date:** 2026-12-24
 **Project type:** Static multi-page demonstration website for a fictional fine dining restaurant (HTML, modular CSS, vanilla JavaScript)
-**Status:** IN PROGRESS — 1/8 improvements completed
+**Status:** IN PROGRESS — 2/8 improvements completed
 **Analysis mode:** Evidence-based creative design review
 **Focus:** Project-wide design
 
@@ -139,17 +139,9 @@ Priorities express design value and dependency, not defect severity. Proposals d
 
 ### IMP-DESIGN-02 — Replace the universal card with a paper, rule and ink material language
 
-- **Status:** Proposed
-- **Priority:** P1
-- **Affected area:** Shared surfaces, borders, shadows, radii, accents and primary controls in both themes.
-- **Evidence:** Source: `.page .card` combines background, border, 12 px radius and `--shadow` (`css/components/cards.css:12`); primary buttons add a gloss gradient (`css/components/buttons.css`); dark theme sets `--burgundy` to `#f0b3c0`. Runtime: surface contrast 1.10 light and 1.07 dark; gold on cream 2.16:1 and gold on dark 9.80:1. Visual: gold rules structure the PDF and the Open Graph artwork but are almost absent from the pages.
-- **Current state:** Text, controls, photographs and forms share one raised treatment. In dark mode one token serves as text accent and button fill, so primary actions become pink.
-- **Design judgment:** When everything is elevated, nothing is. The dark theme works, but it reads as a recolor, not an evening edition of the same card.
-- **Proposed improvement:** Define three material roles: paper for content, separated by space and hairlines; plate for photographs; and raised for controls and overlays only. Make gold the rule and ornament color. Give the dark theme its own burgundy fill and a neutral, warm hero ground.
-- **Expected value:** Clearer distinction between reading, looking and acting, and a stronger link to the printed menu.
-- **Implementation scope:** Tokens and shared component styles, deliverable as separate light and dark slices. The theme toggle, storage key, theme-color metadata, focus indicators and form states keep their behavior.
-- **Dependencies:** None. Best reviewed together with IMP-DESIGN-01.
-- **Acceptance criteria:** Informational text blocks no longer rely on shadow for separation. Shadow remains only on controls, overlays and persistent interface. Gold is never the sole carrier of text or state in the light theme. Primary actions read as burgundy in both themes. Contrast of text, controls and focus is measured in both themes before approval.
+- **Status:** COMPLETED — implemented and verified.
+- **Result:** Replaced the shared raised card with three material roles: flat paper structured by spacing and hairlines, plates with a fine keyline for photographs, and elevation reserved for controls, overlays and persistent interface. Gold is limited to rules and ornament, and primary actions use a matte burgundy fill, separate from the text accent, in both themes. The dark theme has its own neutral, warm grounds in place of the tinted hero gradient.
+- **Verification:** Rendered contrast in both themes measured at least 6.68:1 for text across all interaction states, 3.65:1 for control boundaries and 8.69:1 for focus indicators; informational blocks have no shadows. All 11 pages were checked at 375, 768, 1024 and 1440 px and at 200% browser zoom, and `npm run qa`, `npm run build` and `npm run qa:dist` passed. Checks used headless Chrome only; 200% zoom at 375 px still overflows horizontally, as before the change.
 - **Impact:** High
 - **Effort:** Medium
 

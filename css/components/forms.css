@@ -1,12 +1,11 @@
 
 /* Formularze */
 
+/* The form is a flat leaf of paper; only its controls are boxed. */
 .form {
-  background: var(--bone);
-  padding: var(--space-4);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow);
+  background: var(--paper-leaf);
+  padding: var(--space-5) var(--space-4);
+  border: 1px solid var(--rule);
 }
 
 .form__row {
@@ -28,9 +27,9 @@
 .form textarea {
   width: 100%;
   padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius-md);
-  background: var(--input-bg);
+  border: 1px solid var(--control-border);
+  border-radius: var(--raised-radius);
+  background: var(--control-bg);
   font-size: var(--fs-md);
   letter-spacing: var(--ls-wide);
   color: var(--ink);
@@ -47,8 +46,8 @@
 
 .form input.is-invalid,
 .form textarea.is-invalid {
-  border-color: color-mix(in oklab, var(--burgundy) 60%, white);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--burgundy) 22%, white);
+  border-color: var(--state-error);
+  box-shadow: inset 0 0 0 1px var(--state-error);
 }
 
 .form__hint {
@@ -58,7 +57,8 @@
 
 .form__error {
   font-size: var(--fs-xxs);
-  color: color-mix(in oklab, var(--burgundy) 78%, black);
+  font-weight: 500;
+  color: var(--state-error);
   min-height: 1.1em;
 }
 
@@ -68,11 +68,10 @@
 }
 
 .form__fallback-note {
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  text-align: center;
+  padding: var(--space-3) var(--space-4);
+  border-left: 2px solid var(--rule-ornament);
   max-width: 380px;
-  background: color-mix(in oklab, var(--gold) 10%, var(--surface-overlay));
+  background: var(--paper);
   color: var(--text-muted);
   font-size: var(--fs-xs);
   line-height: var(--lh-relaxed);
@@ -87,7 +86,6 @@
   margin-top: var(--space-4);
   gap: var(--space-1);
   padding: var(--space-3);
-  border-radius: var(--radius-md);
   color: var(--text-muted);
   font-size: var(--fs-xs);
 }

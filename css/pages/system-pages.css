@@ -3,9 +3,8 @@
 .page-hero__note {
   margin-top: var(--space-3);
   padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--surface-overlay);
-  border: 1px solid var(--surface-overlay-border);
+  border-left: 2px solid var(--rule-ornament);
+  background: var(--paper-leaf);
   max-width: min(42ch, 100%);
 }
 
@@ -56,10 +55,6 @@
   white-space: nowrap;
 }
 
-.page--offline .card__body {
-  padding: var(--space-5);
-}
-
 .page--offline .card__text {
   margin: var(--space-4) 0;
 }
@@ -83,9 +78,4 @@
 
 .page--thank-you .page-hero__actions .btn {
   width: 100%;
-}
-
-.page--thank-you .page-hero__actions .btn:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }

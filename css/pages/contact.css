@@ -36,9 +36,6 @@
 }
 
 .page--contact .contact-map__embed {
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow);
   overflow: hidden;
 }
 

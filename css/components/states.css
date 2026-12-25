@@ -4,12 +4,12 @@
   bottom: 1rem;
   z-index: 1100;
   padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--surface-overlay);
-  border: 1px solid var(--surface-overlay-border);
+  border-radius: var(--raised-radius);
+  background: var(--raised-bg);
+  border: 1px solid var(--rule);
   color: var(--c-ink);
   font-size: 0.9rem;
-  box-shadow: var(--shadow);
+  box-shadow: var(--raised-shadow-overlay);
   transform: translate(-50%, 8px);
   opacity: 0;
   pointer-events: none;
@@ -24,8 +24,7 @@
 }
 
 .net-status.is-offline {
-  background: color-mix(in oklab, var(--gold) 12%, var(--surface-overlay));
-  border-color: color-mix(in oklab, var(--gold) 35%, var(--surface-overlay-border));
+  border-left: 2px solid var(--rule-ornament);
 }
 
 .nojs {
@@ -34,9 +33,11 @@
   left: 50%;
   z-index: 100;
   padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  color: #2a1f14;
-  background: var(--gold);
-  box-shadow: var(--shadow);
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--rule-ornament);
+  border-radius: var(--raised-radius);
+  color: var(--ink);
+  background: var(--raised-bg);
+  box-shadow: var(--raised-shadow-overlay);
   transform: translateX(-50%);
 }

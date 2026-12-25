@@ -8,43 +8,60 @@
   /* Light theme */
   color-scheme: light;
 
-  /* Color palette */
+  /* Pigments */
   --cream: #f8f1e7;
   --gold: #c9a227;
   --burgundy: #6b1e2f;
+
+  /* Ink. --c-accent is the second ink for text, icons and outlines; button fills use --action-*. */
   --charcoal: #2e2a27;
   --ink: #1b1715;
-  --c-ink: #1b1715;
-  --bone: #fffdf8;
-  --white: #ffffff;
-  --black: #000000;
+  --c-ink: var(--ink);
   --text-muted: rgba(27, 23, 21, 0.86);
   --text-subtle: rgba(27, 23, 21, 0.78);
   --c-accent: var(--burgundy);
-  --c-muted: var(--text-muted);
 
-  /* Surface */
-  --surface-overlay: rgba(255, 253, 248, 0.96);
-  --c-surface-1: var(--surface-overlay);
-  --surface-overlay-border: rgba(0, 0, 0, 0.07);
+  /* Paper: flat reading surfaces, divided by space and rules. The gold rule is ornament only. */
+  --paper: var(--cream);
+  --paper-cover: #f0e6d8;
+  --paper-leaf: #fffdf8;
+  --rule: rgba(27, 23, 21, 0.18);
+  --rule-ornament: var(--gold);
 
-  /* Forms */
-  --border-soft: rgba(0, 0, 0, 0.06);
-  --input-bg: #ffffff;
-  --input-border: rgba(0, 0, 0, 0.15);
+  /* Plate: photographs, trimmed square and held by a keyline */
+  --plate-radius: 2px;
+  --plate-keyline: rgba(27, 23, 21, 0.16);
 
-  /* Shadows */
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-  --shadow-box-sm: 0 4px 14px rgba(0, 0, 0, 0.1);
-  --shadow-box-md: 0 6px 18px rgba(0, 0, 0, 0.5);
-  --shadow-box-lg: 0 8px 22px rgba(0, 0, 0, 0.9);
+  /* Raised: the only role with shadow, for controls, overlays and persistent interface */
+  --raised-bg: #fffdf8;
+  --raised-radius: 4px;
+  --raised-shadow-control: 0 1px 2px rgba(43, 28, 22, 0.24);
+  --raised-shadow-control-hover: 0 4px 10px -2px rgba(43, 28, 22, 0.32);
+  --raised-shadow-bar: 0 3px 10px rgba(43, 28, 22, 0.1);
+  --raised-shadow-overlay: 0 16px 32px -12px rgba(43, 28, 22, 0.36);
 
-  /* Tabs */
-  --tab-active-bg: color-mix(in oklab, var(--burgundy) 10%, white);
-  --tab-active-border: color-mix(in oklab, var(--burgundy) 55%, white);
+  /* Controls */
+  --control-bg: #ffffff;
+  --control-border: #857a70;
+  --accent-tint: color-mix(in srgb, var(--c-accent) 8%, transparent);
+  --accent-tint-strong: color-mix(in srgb, var(--c-accent) 16%, transparent);
 
-  /* Accessibility */
-  --focus-ring: color-mix(in oklab, var(--burgundy) 65%, white);
+  /* Primary action and selected state */
+  --action-bg: var(--burgundy);
+  --action-bg-hover: #571625;
+  --action-bg-active: #43101c;
+  --action-edge: transparent;
+  --action-ink: #fffaf3;
+
+  /* Feedback */
+  --focus-ring: var(--c-accent);
+  --state-error: #a3231a;
+
+  /* Lightbox: one dark table for photographs in both themes */
+  --scrim: rgba(18, 13, 11, 0.88);
+  --scrim-control: #1c1512;
+  --scrim-rule: rgba(255, 250, 243, 0.6);
+  --scrim-ink: #fffaf3;
 
   /* Sections */
   --section-y-sm: var(--space-8);
@@ -61,9 +78,7 @@
   --header-logo-h: 80px;
   --header-logo-w: 200px;
   --header-logo-pad: 8px;
-  --header-backdrop: rgba(248, 241, 231, 0.88);
-  --header-border: rgba(0, 0, 0, 0.06);
-  --header-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  --header-backdrop: rgba(248, 241, 231, 0.94);
   --header-offset: calc(var(--header-h) + env(safe-area-inset-top, 0px));
 
   /* Gallery */
@@ -101,14 +116,6 @@
   --ls-label: 0.12em;
   --ls-eyebrow: 0.2em;
 
-  /* Radius */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-pill: 999px;
-
   /* Spacing */
   --space-0: 0;
   --space-1: 0.25rem;
@@ -138,55 +145,52 @@
   --fs-4xl: clamp(2.75rem, 2.1rem + 2.8vw, 4.5rem);
   /* Brand name: set to the width of its query container, so it holds one line in every hero column. */
   --fs-display: clamp(2.75rem, 16cqi, 5.25rem);
-
-  /* Footer */
-  --footer-bg: linear-gradient(180deg, #f4ebe1 0%, #efe2d4 100%);
-  --footer-border: rgba(35, 26, 22, 0.04);
-  --footer-text: #231a16;
 }
 
-/* Dark Theme */
+/* Dark theme: the evening edition of the same card */
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Color palette */
+  /* Pigments */
   --cream: #181210;
-  --gold: #dcb869;
-  --burgundy: #f0b3c0;
+  --gold: #b8954e;
+  --burgundy: #7b2337;
+
+  /* Ink. The second ink matches the rose of the dark logo artwork. */
   --charcoal: #f3ece6;
   --ink: #f5ece3;
-  --c-ink: #f5ece3;
-  --bone: #221815;
-  --white: #181210;
-  --black: #ffffff;
-  --text-muted: rgba(242, 231, 220, 0.88);
-  --text-subtle: rgba(242, 231, 220, 0.78);
+  --text-muted: rgba(245, 236, 227, 0.86);
+  --text-subtle: rgba(245, 236, 227, 0.76);
+  --c-accent: #f0b3c0;
 
-  /* Shadows */
-  --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  /* Paper */
+  --paper-cover: #211c18;
+  --paper-leaf: #1c1714;
+  --rule: rgba(245, 236, 227, 0.18);
+
+  /* Plate */
+  --plate-keyline: rgba(245, 236, 227, 0.14);
+
+  /* Raised: surfaces lift by lightening, because shadow alone disappears on dark paper */
+  --raised-bg: #2a2420;
+  --raised-shadow-control: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --raised-shadow-control-hover: 0 4px 12px -2px rgba(0, 0, 0, 0.6);
+  --raised-shadow-bar: 0 3px 12px rgba(0, 0, 0, 0.5);
+  --raised-shadow-overlay: 0 16px 32px -12px rgba(0, 0, 0, 0.8);
+
+  /* Controls */
+  --control-bg: #120d0b;
+  --control-border: #8f8377;
+
+  /* Primary action and selected state: the edge carries 3:1 against dark paper */
+  --action-bg-hover: #8e2c43;
+  --action-bg-active: #651a2b;
+  --action-edge: #b15a6b;
+
+  /* Feedback */
+  --state-error: #ff9c8c;
 
   /* Header */
-  --header-backdrop: rgba(24, 18, 16, 0.82);
-  --header-border: rgba(255, 255, 255, 0.08);
-  --header-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
-
-  /* Surface */
-  --surface-overlay: rgba(24, 18, 16, 0.92);
-  --c-surface-1: var(--surface-overlay);
-  --surface-overlay-border: rgba(255, 255, 255, 0.08);
-
-  /* Forms */
-  --border-soft: rgba(255, 255, 255, 0.08);
-  --input-bg: #271c19;
-  --input-border: rgba(255, 255, 255, 0.16);
-
-  /* Tabs */
-  --tab-active-bg: color-mix(in oklab, var(--burgundy) 55%, black);
-  --tab-active-border: color-mix(in oklab, var(--burgundy) 92%, white);
-
-  /* Footer */
-  --footer-bg: linear-gradient(180deg, #1d1614 0%, #16100f 100%);
-  --footer-border: rgba(245, 236, 227, 0.04);
-  --footer-text: #f5ece3;
+  --header-backdrop: rgba(24, 18, 16, 0.94);
 }

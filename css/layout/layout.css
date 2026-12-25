@@ -1,7 +1,7 @@
 body {
   display: flex;
   flex-direction: column;
-  background: var(--cream);
+  background: var(--paper);
   min-height: 100svh;
   min-height: 100dvh;
 }
