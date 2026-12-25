@@ -53,10 +53,15 @@
           <li><a href="/contact.html">Kontakt</a></li>
         </ul>
       </nav>
-      <!-- theme toggle -->
+      <!-- theme toggle: Lucide sun and moon, licensed in THIRD-PARTY-NOTICES.md -->
       <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Przełącz tryb ciemny">
-        <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true"><img src="/assets/icons/svg-icon/icon-sun.svg" alt="" width="24" height="24" /></span>
-        <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true"><img src="/assets/icons/svg-icon/icon-moon.svg" alt="" width="24" height="24" /></span>
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path class="theme-toggle__rays" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="theme-toggle__crescent" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+        </svg>
         <span class="visually-hidden">Przełącz tryb ciemny</span>
       </button>
     </div>

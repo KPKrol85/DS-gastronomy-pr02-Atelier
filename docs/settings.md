@@ -186,7 +186,7 @@ The descriptions below cover configured checks, not the results of running them.
 
 The build composes pages and changes only asset references in the HTML and Service Worker copies; it copies `js/bootstrap.js` unchanged.
 
-`js/features/icons.js` contains the paths of seven Font Awesome Free icons from `assets/icons/svg-icon/` and fills `<svg data-icon="...">` elements with them. Preserve the license notices in both places.
+`js/features/icons.js` contains the paths of seven Font Awesome Free icons from `assets/icons/svg-icon/` and fills `<svg data-icon="...">` elements with them. Preserve the license notices in both places. The theme toggle in `partials/header.html` contains two inline Lucide icons; when replacing them, update their notice in `THIRD-PARTY-NOTICES.md`.
 
 ### Changes that span several files
 

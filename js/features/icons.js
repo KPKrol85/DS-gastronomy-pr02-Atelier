@@ -4,7 +4,7 @@
  The seven retained icons in assets/icons/svg-icon/, keyed by the data-icon value that requests them.
  Each path and the shared viewBox are copied unchanged from those files, which stay the attributed
  originals; only their fixed #000000 fill gives way to currentColor, so the surrounding component sets
- the colour. The theme toggle keeps icon-sun.svg and icon-moon.svg as separate image assets.
+ the colour. The theme toggle draws its own inline icons in partials/header.html.
 */
 var SVG_NS = "http://www.w3.org/2000/svg";
 var ICON_VIEW_BOX = "0 0 640 640";

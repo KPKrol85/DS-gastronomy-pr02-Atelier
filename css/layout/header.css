@@ -61,63 +61,106 @@
   gap: var(--space-3);
 }
 
+/*
+ Theme toggle: a bare icon in the ink of the navigation. The button keeps a 44px target and hangs into
+ the container padding, so the icon, not the empty target, ends on the container edge.
+*/
 .theme-toggle {
+  --toggle-icon: 22px;
+  position: relative;
+  isolation: isolate;
   display: inline-grid;
   place-items: center;
+  flex: none;
   width: 44px;
   height: 44px;
-  padding: var(--space-1);
-  border-radius: var(--raised-radius);
-  border: 1px solid var(--control-border);
-  background: var(--raised-bg);
+  margin-inline-end: calc((var(--toggle-icon) - 44px) / 2);
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--ink);
-  box-shadow: var(--raised-shadow-control);
   cursor: pointer;
-  transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.25s ease;
 }
 
-.theme-toggle:hover {
-  border-color: var(--c-accent);
-  box-shadow: var(--raised-shadow-control-hover);
+/* The visible surface appears only on interaction and stays smaller than the target. */
+.theme-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: var(--raised-radius);
+  background: var(--accent-tint);
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
-/* Both icons share one cell and print in ink, so the state never depends on their gold artwork. */
+.theme-toggle:focus-visible {
+  outline-offset: -4px;
+  border-radius: calc(var(--raised-radius) + 4px);
+  color: var(--c-accent);
+}
+
+/* Both icons share one cell; only the one naming the current theme shows. */
 .theme-toggle__icon {
   grid-area: 1 / 1;
-  line-height: 1;
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
+  width: var(--toggle-icon);
+  height: var(--toggle-icon);
 }
 
-.theme-toggle__icon img {
-  filter: brightness(0);
-}
-
-[data-theme="dark"] .theme-toggle__icon img {
-  filter: brightness(0) invert(0.94);
-}
-
-.theme-toggle__icon--sun {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.theme-toggle__icon--moon {
+[data-theme="dark"] .theme-toggle__icon--sun,
+:root:not([data-theme="dark"]) .theme-toggle__icon--moon {
   opacity: 0;
-  transform: scale(0.75);
 }
 
-[data-theme="dark"] .theme-toggle__icon--sun {
-  opacity: 0;
-  transform: scale(0.75);
+@media (hover: hover) {
+  .theme-toggle:hover {
+    color: var(--c-accent);
+  }
+
+  .theme-toggle:hover::before {
+    opacity: 1;
+  }
 }
 
-[data-theme="dark"] .theme-toggle__icon--moon {
+.theme-toggle:active::before {
+  background: var(--accent-tint-strong);
   opacity: 1;
-  transform: scale(1);
+}
+
+/* The icons travel one arc whose centre lies below them, so the sun sets as the moon rises. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle__icon {
+    transform-origin: 50% 150%;
+    transition:
+      opacity 0.22s ease,
+      transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  [data-theme="dark"] .theme-toggle__icon--sun {
+    transform: rotate(45deg);
+  }
+
+  :root:not([data-theme="dark"]) .theme-toggle__icon--moon {
+    transform: rotate(-45deg);
+  }
+
+  .theme-toggle__rays,
+  .theme-toggle__crescent {
+    transform-origin: 12px 12px;
+    transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .theme-toggle:hover .theme-toggle__rays {
+    transform: rotate(45deg);
+  }
+
+  .theme-toggle:hover .theme-toggle__crescent {
+    transform: rotate(-14deg);
+  }
 }
 
 @media (min-width: 1024px) {

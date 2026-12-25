@@ -1,14 +1,28 @@
 /* Plate: photographs and the map lie flat, trimmed almost square, with a keyline that holds pale edges. */
 
-:is(.hero__media img, .about__media img, .chef-card__img, .card__image, .team-card__image, .gallery__img, .contact-map__embed) {
+:is(.about__media img, .chef-card__img, .card__image, .team-card__image, .gallery__img, .contact-map__embed) {
   border-radius: var(--plate-radius);
   outline: 1px solid var(--plate-keyline);
   outline-offset: -1px;
 }
 
 /* These frames clip the hover zoom of their photograph. */
-:is(.menu-card__figure, .gallery__figure) {
+:is(.menu-card__figure, .gallery__figure, .hero__media) {
   margin: 0;
   overflow: hidden;
   border-radius: var(--plate-radius);
+}
+
+/* The cover plate carries its keyline on the frame, so the edge stays still while the photograph moves. */
+.hero__media {
+  position: relative;
+}
+
+.hero__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--plate-keyline);
+  border-radius: inherit;
+  pointer-events: none;
 }

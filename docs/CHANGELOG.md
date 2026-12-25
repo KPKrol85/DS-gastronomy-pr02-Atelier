@@ -110,6 +110,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Established shared typographic roles, lining numerals and a common left edge across all 11 pages, replacing centered headings and the synthetic italic quote, with the Service Worker cache raised to v1.31.
 - Replaced the shared raised card with paper, plate and raised surface roles, separating burgundy action fills from text accents in both themes, with the Service Worker cache raised to v1.32.
 - Rebuilt the homepage hero as an editorial cover with a full-width brand name, one approved culinary photograph and a single primary action, generating its responsive variants from one master, with the Service Worker cache raised to v1.33.
+- Refined the homepage hero with a smaller brand name stacked beside the photograph on wide screens, a pointer-only photograph hover and an outlined contact action, and replaced the raised theme toggle and its image files with a flat control using inline Lucide icons, with the Service Worker cache raised to v1.34.
 
 ### Documentation
 

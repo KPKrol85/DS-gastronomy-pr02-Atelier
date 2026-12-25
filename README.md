@@ -108,7 +108,7 @@ Podział na źródła i pliki generowane oraz kontrakty obejmujące wiele plikó
 ├── AGENTS.md                  # zasady pracy agentów w repozytorium
 ├── CLAUDE.md                  # odsyłacz do AGENTS.md
 ├── README.md
-├── THIRD-PARTY-NOTICES.md     # informacje o licencjach fontów
+├── THIRD-PARTY-NOTICES.md     # informacje o licencjach fontów i ikon
 └── LICENSE.md
 ```
 
@@ -236,7 +236,7 @@ Skonfigurowano minifikację CSS i bundling/minifikację JS. Obrazy korzystają z
 | [README.md](README.md) | Dwujęzyczny przegląd projektu, architektury i podstawowych instrukcji. |
 | [docs/settings.md](docs/settings.md) | Szczegóły poleceń, własności plików, zależności, nagłówków HTTP, CI i wdrożenia. |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Znaczące ukończone zmiany i zasady ich zapisu. |
-| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Informacje o licencjach fontów, publikowane z paczką produkcyjną. |
+| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Informacje o licencjach fontów i ikon, publikowane z paczką produkcyjną. |
 | [assets/fonts/README.md](assets/fonts/README.md) | Wykaz, metadane i pochodzenie plików fontów (po angielsku). |
 | [AGENTS.md](AGENTS.md) | Zasady pracy agentów oraz cyklu życia planów, audytów i raportów. |
 | [docs/archive/](docs/archive/) | Zamknięte [audyty](docs/archive/audits/), [plany](docs/archive/plans/) i [raporty usprawnień](docs/archive/improvements/). Mają charakter historyczny i mogą wskazywać dawne ścieżki. |
@@ -249,7 +249,7 @@ Atelier No.02 jest projektem własnościowym objętym [Własnościową Licencją
 
 Fonty Montserrat i Playfair Display są objęte licencją [SIL Open Font License 1.1](assets/fonts/OFL-1.1.txt). Build publikuje jej tekst i [informacje o materiałach podmiotów trzecich](THIRD-PARTY-NOTICES.md) razem z fontami; [opis pochodzenia](assets/fonts/README.md) obejmuje także pliki pozostające poza paczką.
 
-Siedem ikon SVG w `assets/icons/svg-icon/` zawiera informacje o Font Awesome Free 7.1.0, m.in. [ikona GitHub](assets/icons/svg-icon/github-icon.svg). Zachowaj zawarte w plikach informacje o autorstwie i licencji.
+Siedem ikon SVG w `assets/icons/svg-icon/` zawiera informacje o Font Awesome Free 7.1.0, m.in. [ikona GitHub](assets/icons/svg-icon/github-icon.svg). Zachowaj zawarte w plikach informacje o autorstwie i licencji. Ikony przełącznika motywu w `partials/header.html` pochodzą z Lucide 1.96.0 (licencje ISC i MIT); ich noty zawiera [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## EN
 
@@ -359,7 +359,7 @@ The [file ownership reference](docs/settings.md#file-ownership) describes the sp
 ├── AGENTS.md                  # repository rules for coding agents
 ├── CLAUDE.md                  # pointer to AGENTS.md
 ├── README.md
-├── THIRD-PARTY-NOTICES.md     # font licensing notices
+├── THIRD-PARTY-NOTICES.md     # font and icon licensing notices
 └── LICENSE.md
 ```
 
@@ -487,7 +487,7 @@ CSS minification and JS bundling/minification are configured. Images use `pictur
 | [README.md](README.md) | Bilingual overview of the project, its architecture and basic instructions. |
 | [docs/settings.md](docs/settings.md) | Details of commands, file ownership, dependencies, HTTP headers, CI and deployment. |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Significant completed changes and the entry policy. |
-| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Font licensing notices published with the production package (in Polish). |
+| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Font and icon licensing notices published with the production package (in Polish). |
 | [assets/fonts/README.md](assets/fonts/README.md) | Inventory, metadata and provenance of the font files. |
 | [AGENTS.md](AGENTS.md) | Rules for coding agents and the lifecycle of plans, audits and reports. |
 | [docs/archive/](docs/archive/) | Closed [audits](docs/archive/audits/), [plans](docs/archive/plans/) and [improvement reports](docs/archive/improvements/). They are historical and may name former paths. |
@@ -500,4 +500,4 @@ Atelier No.02 is a proprietary project governed by the [KP_CODE Proprietary Proj
 
 The Montserrat and Playfair Display fonts are licensed under the [SIL Open Font License 1.1](assets/fonts/OFL-1.1.txt). The build publishes its text and the [third-party notices](THIRD-PARTY-NOTICES.md) with the fonts; the [provenance record](assets/fonts/README.md) also covers files kept outside the package.
 
-Seven SVG icons in `assets/icons/svg-icon/` contain Font Awesome Free 7.1.0 notices, including the [GitHub icon](assets/icons/svg-icon/github-icon.svg). Preserve the attribution and license information included in these files.
+Seven SVG icons in `assets/icons/svg-icon/` contain Font Awesome Free 7.1.0 notices, including the [GitHub icon](assets/icons/svg-icon/github-icon.svg). Preserve the attribution and license information included in these files. The theme toggle icons in `partials/header.html` come from Lucide 1.96.0 (ISC and MIT licenses); their notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
