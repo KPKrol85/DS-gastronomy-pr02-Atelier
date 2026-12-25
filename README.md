@@ -74,7 +74,7 @@ Podział na źródła i pliki generowane oraz kontrakty obejmujące wiele plikó
 │   └── app/, core/, features/
 ├── data/menu.json             # kanoniczne dane menu
 ├── assets/
-│   ├── img-src/               # źródła obrazów
+│   ├── img-src/               # źródła obrazów i zapis ich pochodzenia
 │   ├── img-optimized/         # wygenerowane warianty (śledzone w Git)
 │   ├── fonts/                 # fonty WOFF2, licencja OFL 1.1 i opis pochodzenia
 │   ├── icons/
@@ -87,7 +87,7 @@ Podział na źródła i pliki generowane oraz kontrakty obejmujące wiele plikó
 │   ├── qa-html.js
 │   ├── qa-links.js
 │   ├── qa-server.js
-│   └── images/build-images.js
+│   └── images/                # generator obrazów i rejestr rozmiarów responsywnych
 ├── docs/
 │   ├── CHANGELOG.md           # zapis znaczących zmian
 │   ├── settings.md            # referencja operacyjna i techniczna
@@ -202,7 +202,7 @@ Każda strona zawiera tytuł, opis i autora (`KP_Code Digital Studio`). Osiem st
 
 `manifest.webmanifest` definiuje widok `standalone`, `start_url` i `scope` ustawione na `/`, ikony 192/512 px, zrzuty ekranu oraz skróty do menu, galerii i kontaktu. Źródłem Service Workera jest ręcznie utrzymywany `sw.js` z odwołaniami źródłowymi; build przekształca wyłącznie ścieżki CSS/JS w jego kopii w `dist/`.
 
-Precache obejmuje siedem stron treściowych, `offline.html`, arkusz CSS, oba bundle JS, bootstrap, dane menu, manifest, ikony 16/32/192/512 px, logo i jeden wariant obrazu hero. `contact.html`, `thank-you.html` i `404.html` nie są precache'owane; strona kontaktowa jest dostępna offline dopiero po wcześniejszym otwarciu. Fonty i pozostałe obrazy trafiają do cache przy pierwszym użyciu.
+Precache obejmuje siedem stron treściowych, `offline.html`, arkusz CSS, oba bundle JS, bootstrap, dane menu, manifest, ikony 16/32/192/512 px i jeden wariant obrazu hero. `contact.html`, `thank-you.html` i `404.html` nie są precache'owane; strona kontaktowa jest dostępna offline dopiero po wcześniejszym otwarciu. Fonty i pozostałe obrazy trafiają do cache przy pierwszym użyciu.
 
 Nazwa cache workera ma postać `atelierno02-v${CACHE_VERSION}`, gdzie `CACHE_VERSION` jest utrzymywane w `sw.js`. Nawigacja korzysta z sieci, następnie zapisanej strony lub `offline.html`, a pozostałe żądania GET najpierw z cache. Podczas instalacji worker pobiera precache z pominięciem cache HTTP, a podczas aktywacji usuwa cache o innych nazwach. Cache Storage działa niezależnie od nagłówków `Cache-Control`.
 
@@ -325,7 +325,7 @@ The [file ownership reference](docs/settings.md#file-ownership) describes the sp
 │   └── app/, core/, features/
 ├── data/menu.json             # canonical menu data
 ├── assets/
-│   ├── img-src/               # image sources
+│   ├── img-src/               # image sources and their provenance record
 │   ├── img-optimized/         # generated variants (tracked in Git)
 │   ├── fonts/                 # WOFF2 fonts, OFL 1.1 license and provenance record
 │   ├── icons/
@@ -338,7 +338,7 @@ The [file ownership reference](docs/settings.md#file-ownership) describes the sp
 │   ├── qa-html.js
 │   ├── qa-links.js
 │   ├── qa-server.js
-│   └── images/build-images.js
+│   └── images/                # image generator and responsive size registry
 ├── docs/
 │   ├── CHANGELOG.md           # record of significant changes
 │   ├── settings.md            # operational and technical reference
@@ -453,7 +453,7 @@ Every page includes a title, description and author (`KP_Code Digital Studio`). 
 
 `manifest.webmanifest` defines `standalone` display, `start_url` and `scope` set to `/`, 192/512 px icons, screenshots and menu, gallery and contact shortcuts. The Service Worker source is the manually maintained `sw.js` with source references; the build transforms only CSS/JS paths in its `dist/` copy.
 
-Precache covers seven content pages, `offline.html`, the CSS stylesheet, both JS bundles, bootstrap, menu data, the manifest, 16/32/192/512 px icons, the logo and one hero image variant. `contact.html`, `thank-you.html` and `404.html` are not precached; the contact page is available offline only after an earlier visit. Fonts and other images enter the cache on first use.
+Precache covers seven content pages, `offline.html`, the CSS stylesheet, both JS bundles, bootstrap, menu data, the manifest, 16/32/192/512 px icons and one hero image variant. `contact.html`, `thank-you.html` and `404.html` are not precached; the contact page is available offline only after an earlier visit. Fonts and other images enter the cache on first use.
 
 The worker's cache name follows `atelierno02-v${CACHE_VERSION}`, with `CACHE_VERSION` maintained in `sw.js`. Navigation tries the network, then a saved page or `offline.html`, while other GET requests try the cache first. During installation, the worker fetches the precache past the HTTP cache; during activation, it removes caches with other names. Cache Storage works independently of the `Cache-Control` headers.
 
