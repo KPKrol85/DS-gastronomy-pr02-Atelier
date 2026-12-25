@@ -7,18 +7,14 @@
   background: var(--surface-overlay);
   border: 1px solid var(--surface-overlay-border);
   max-width: min(42ch, 100%);
-  margin-inline: auto;
-  box-sizing: border-box;
-  text-align: left;
 }
 
 .page-hero__note-intro {
   margin: 0 0 var(--space-2);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: var(--ls-wide-plus);
+  font-size: var(--fs-xxs);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--ls-label);
   color: var(--text-muted);
-  text-align: center;
   text-transform: uppercase;
 }
 
@@ -48,9 +44,8 @@
 .page--offline .menu__cta {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--space-3);
-  margin-block: var(--space-6);
+  margin-block: 0 var(--space-8);
 }
 
 .page--offline .menu__cta .btn {
@@ -66,8 +61,7 @@
 }
 
 .page--offline .card__text {
-  margin: var(--space-4) auto;
-  text-align: center;
+  margin: var(--space-4) 0;
 }
 
 .page--offline .card .btn {
@@ -75,7 +69,6 @@
   width: fit-content;
   min-width: min(200px, 100%);
   max-width: 100%;
-  margin-inline: auto;
 }
 
 /* thank-you.html */
@@ -85,8 +78,7 @@
   gap: var(--space-3);
   width: 100%;
   max-width: 360px;
-  margin-top: var(--space-6);
-  margin-inline: auto;
+  margin-top: var(--space-4);
 }
 
 .page--thank-you .page-hero__actions .btn {

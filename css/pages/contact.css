@@ -2,15 +2,13 @@
 
 .page--contact .contact__details {
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   margin: var(--space-6) 0;
-  margin-inline: auto;
   gap: var(--space-4);
 }
 
 .page--contact .contact__caption {
   margin-top: var(--space-6);
-  text-align: center;
 }
 
 .page--contact .contact__caption + .contact__details {
@@ -18,7 +16,6 @@
 }
 
 .page--contact .contact__text {
-  text-align: center;
   margin-top: var(--space-2);
   font-style: normal;
 }
@@ -55,9 +52,7 @@
 
 .page--contact .contact-map__note {
   margin-top: var(--space-4);
-  text-align: center;
+  max-width: var(--measure-lead);
   color: var(--text-muted);
-  max-width: 40ch;
-  margin-inline: auto;
   font-size: var(--fs-xs);
 }

@@ -18,9 +18,9 @@
 
 .form__row label {
   font-size: var(--fs-xxs);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   text-transform: uppercase;
-  letter-spacing: var(--ls-wide);
+  letter-spacing: var(--ls-label);
   color: var(--text-muted);
 }
 

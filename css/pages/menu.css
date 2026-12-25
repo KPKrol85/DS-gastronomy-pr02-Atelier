@@ -106,12 +106,6 @@
   display: none;
 }
 
-/* Cards menu */
-
-.page--menu .section-menu__title {
-  margin: 0;
-}
-
 /* Menu info */
 
 .page--menu .menu-info {
@@ -154,6 +148,7 @@
 
 .page--menu .menu-cta__inner {
   display: grid;
+  justify-items: center;
   gap: var(--space-4);
   text-align: center;
   max-width: 720px;
@@ -187,15 +182,6 @@
 .page--menu .anchor-group {
   display: flex;
   align-items: baseline;
-  justify-content: center;
-}
-
-.page--menu .menu-card__heading .anchor-group {
-  margin: var(--space-1) auto;
-}
-
-.page--menu .menu-card__heading .anchor-group .card__title {
-  margin: 0;
 }
 
 .page--menu .anchor {

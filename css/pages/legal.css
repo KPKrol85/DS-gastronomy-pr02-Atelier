@@ -1,34 +1,10 @@
 /* Legal pages */
 
-.page--legal .section:not(.page-hero) .container {
-  max-width: 920px;
-}
-
-.page--legal .page-hero__inner {
-  max-width: 920px;
-  justify-content: flex-start;
-}
-
-.page--legal .page-hero__content {
-  width: 100%;
-  max-width: none;
-  margin-inline: 0;
-  text-align: left;
-}
-
-.page--legal .page-hero__title {
-  text-align: left;
-}
-
-.page--legal .page-hero__lead {
-  margin-inline: 0;
-  max-width: 66ch;
-}
-
-.page--legal .page-hero__eyebrow {
-  margin: 0;
-  font-family: inherit;
-  line-height: var(--lh-normal);
+/* Reading column: narrower than the page, on the shared left edge. */
+.page--legal .section:not(.page-hero) .container,
+.page--legal .legal__updated {
+  max-width: min(920px, var(--container));
+  margin-inline-start: max(0px, (100% - var(--container)) / 2);
 }
 
 .page--legal .page-hero__meta {
@@ -40,8 +16,6 @@
 
 /* Spis treści */
 .toc {
-  max-width: 720px;
-  margin-inline: auto;
   scroll-margin-top: calc(var(--header-offset) + 16px);
 }
 
@@ -95,15 +69,17 @@
 
 /* Treść dokumentów */
 
+/* Numbered clauses are quieter than chapters: long titles stay within two lines. */
+.page--legal .section__title {
+  font-size: var(--fs-2xl);
+}
+
 .page--legal .section__title::after {
   content: "";
   display: block;
-  margin: var(--space-3) auto 0;
-  height: 2px;
-  width: 100%;
-  max-width: 240px;
-  background: radial-gradient(ellipse at center, color-mix(in oklab, var(--burgundy) 55%, transparent) 0%, color-mix(in oklab, var(--burgundy) 35%, transparent) 30%, transparent 70%);
-  border-radius: var(--radius-pill);
+  margin-top: var(--space-3);
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--burgundy) 55%, transparent) 0%, color-mix(in oklab, var(--burgundy) 22%, transparent) 60%, transparent 100%);
   pointer-events: none;
 }
 
@@ -119,6 +95,7 @@
 }
 
 .page--legal .card__body > :is(p, ul, ol) {
+  max-width: var(--measure-text);
   margin: 0 0 var(--space-3);
 }
 
@@ -131,7 +108,6 @@
 }
 
 .page--legal .legal__updated {
-  max-width: 920px;
   padding-block-end: var(--section-y-md);
   color: var(--text-subtle);
   font-size: var(--fs-sm);
@@ -224,9 +200,6 @@
 }
 
 @media (min-width: 1024px) {
-  .toc {
-    max-width: none;
-  }
   .toc__list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

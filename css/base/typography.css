@@ -131,18 +131,17 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/*
+ Playfair Display defaults to old-style figures, whose zero reads as a lowercase "o" in "No.02".
+ Lining figures are therefore the inherited default. Neither family ships an italic, so style
+ synthesis stays off and quotes are set in upright Playfair Display instead.
+*/
 body {
-  font-family:
-    "Montserrat",
-    system-ui,
-    -apple-system,
-    Segoe UI,
-    Roboto,
-    Helvetica,
-    Arial,
-    sans-serif;
+  font-family: var(--font-text);
+  font-variant-numeric: lining-nums;
+  font-synthesis: none;
   color: var(--ink);
-  line-height: 1.6;
+  line-height: var(--lh-normal);
 }
 
 h1,
@@ -151,10 +150,13 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
+  font-weight: var(--fw-item);
   color: var(--charcoal);
-  line-height: 1.2;
+  line-height: var(--lh-snug);
   margin: 0 0 var(--space-2);
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 h1,
@@ -165,18 +167,43 @@ p {
 }
 
 h1 {
-  font-size: var(--fs-2xl);
-  font-weight: 700;
+  font-size: var(--fs-4xl);
+  font-weight: var(--fw-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-tight);
 }
 
 h2 {
-  font-size: var(--fs-2xl);
-  font-weight: 700;
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-display);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-tight);
 }
 
 h3 {
   font-size: var(--fs-lg);
-  font-weight: 700;
+}
+
+blockquote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-display);
+  line-height: var(--lh-quote);
+  color: var(--c-ink);
+  text-wrap: balance;
+}
+
+cite {
+  font-family: var(--font-text);
+  font-style: normal;
+}
+
+/* The number keeps its written form and the second ink wherever the brand name is set as display or label. */
+.brand-number {
+  color: var(--c-accent);
+  text-transform: none;
+  white-space: nowrap;
 }
 
 p {
@@ -199,33 +226,23 @@ img {
   color: CanvasText;
 }
 
+/* Sections share the container's left edge; closing compositions center themselves. */
 .section__header {
-  max-width: 720px;
-  margin: var(--space-4) auto;
-  text-align: center;
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
 }
 
 .section__title {
-  margin-bottom: var(--space-4);
-  text-align: center;
+  margin: 0;
 }
 
 .section__lead {
-  margin: var(--space-2) auto;
+  max-width: var(--measure-lead);
+  margin: 0;
   color: var(--text-muted);
-  text-align: center;
-  line-height: var(--lh-relaxed);
-  letter-spacing: var(--ls-widest);
-  font-size: var(--fs-sm);
-  max-width: 40ch;
-}
-
-@media (min-width: 760px) {
-  .section__lead {
-    max-width: 48ch;
-  }
+  font-size: var(--fs-md);
+  text-wrap: balance;
 }
 
 /* Breadcrumbs */

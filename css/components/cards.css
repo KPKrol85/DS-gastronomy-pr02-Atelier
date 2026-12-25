@@ -38,8 +38,7 @@
 }
 
 .page .card__title {
-  text-align: center;
-  margin: var(--space-1) auto;
+  margin: 0;
   position: relative;
 }
 
@@ -50,10 +49,8 @@
   margin-top: var(--space-2);
   background: linear-gradient(
     90deg,
-    transparent 0%,
-    color-mix(in oklab, var(--burgundy) 22%, transparent) 18%,
-    color-mix(in oklab, var(--burgundy) 42%, transparent) 50%,
-    color-mix(in oklab, var(--burgundy) 22%, transparent) 82%,
+    color-mix(in oklab, var(--burgundy) 42%, transparent) 0%,
+    color-mix(in oklab, var(--burgundy) 22%, transparent) 60%,
     transparent 100%
   );
   opacity: 0.9;
@@ -90,15 +87,20 @@
 
 .page .menu-card__heading {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: baseline;
   gap: var(--space-4);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.page .menu-card__heading > :first-child {
+  flex: 1;
+  min-width: 0;
 }
 
 .page .menu-card__price {
-  margin-left: 0;
-  font-weight: 600;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-item);
+  font-variant-numeric: lining-nums tabular-nums;
   color: color-mix(in oklab, var(--burgundy) 90%, black);
   white-space: nowrap;
 }
@@ -144,12 +146,6 @@
 @media (min-width: 760px) {
   .page .cards {
     grid-template-columns: repeat(2, 1fr);
-  }
-  .page .menu-card__heading {
-    flex-direction: row;
-  }
-  .page .menu-card__price {
-    margin-left: auto;
   }
 }
 

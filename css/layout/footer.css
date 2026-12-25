@@ -60,10 +60,11 @@
 
 .footer__heading {
   margin-bottom: var(--space-4);
-  font-size: var(--fs-md);
-  letter-spacing: var(--ls-widest);
+  font-family: var(--font-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
-  font-weight: 600;
 }
 
 .footer__list {
@@ -269,9 +270,6 @@ html:not(.js) .footer__social svg[data-icon] + .visually-hidden {
   .footer__tagline {
     padding-inline: 0;
     margin-inline: 0;
-  }
-  .footer__heading {
-    font-size: var(--fs-sm);
   }
   .footer__list li + li {
     margin-top: var(--space-3);

@@ -2,7 +2,7 @@
 
 **Analysis date:** 2026-12-24
 **Project type:** Static multi-page demonstration website for a fictional fine dining restaurant (HTML, modular CSS, vanilla JavaScript)
-**Status:** Proposed — awaiting owner review; no implementation authorized
+**Status:** IN PROGRESS — 1/8 improvements completed
 **Analysis mode:** Evidence-based creative design review
 **Focus:** Project-wide design
 
@@ -131,17 +131,9 @@ Priorities express design value and dependency, not defect severity. Proposals d
 
 ### IMP-DESIGN-01 — Give the typography the authority of a printed carte
 
-- **Status:** Proposed
-- **Priority:** P1
-- **Affected area:** Display and section headings, page openers, leads, labels, numerals and pull quotes across all pages.
-- **Evidence:** Source: `--fs-4xl` is unused; `.section__header` and `.section__lead` center all section intros (`css/base/typography.css:202`, `:215`); `.chef-card__quote` requests italic, but no italic face is declared. Runtime: homepage `h1` 36 px against 32 px section titles at 1440 px; Playfair Display renders old-style figures by default, and the packaged file also contains lining figures. Historical: IMP-UI-01 separated the two heading sizes by one step.
-- **Current state:** Headings differ little in size, are mostly centered and carry no distinct roles. In the hero title, the old-style zero in "No.02" resembles a lowercase "o". The chef quote is a browser-slanted Montserrat.
-- **Design judgment:** The type pairing is right, but it is used at one volume. Centering everything removes the strong left edge that makes a menu feel composed.
-- **Proposed improvement:** Define a small set of typographic roles: display name, chapter heading, item heading, label, price and quote. Give the name and chapter headings clear scale contrast, set a consistent left edge for content sections and decide deliberately where lining and old-style figures belong.
-- **Expected value:** A recognizable editorial voice on every page, including pages without photography.
-- **Implementation scope:** Typography tokens, shared heading, lead and label rules, and the `.page-hero` opener. Existing font files, heading levels, heading text and anchors stay unchanged. Legal pages inherit the roles without a new layout.
-- **Dependencies:** None.
-- **Acceptance criteria:** The page title is clearly dominant over section headings at 375, 768 and 1440 px. "No.02" reads unambiguously as a number in the hero and page openers. Every quote uses a real loaded font style. Polish diacritics render correctly, and headings neither overflow nor clip at 200% zoom.
+- **Status:** COMPLETED — implemented and verified.
+- **Result:** Defined shared roles for the brand name, page titles, section and item headings, leads, labels, prices, numerals and quotes, using the existing Playfair Display and Montserrat files. Page openers and content sections share one left edge, "No.02" is set in lining figures and the accent color, and quotes use upright Playfair Display instead of a synthetic italic.
+- **Verification:** All 11 pages passed overflow, clipping, alignment and font checks at 375, 768, 1024 and 1440 px and at 200% browser zoom in both themes; page titles measure at least 1.5 times the section headings. `npm run qa`, `npm run build` and `npm run qa:dist` passed. Checks used headless Chrome only; text-only scaling to 200% at 375 px still overflows in the footer, as before the change.
 - **Impact:** High
 - **Effort:** Medium
 

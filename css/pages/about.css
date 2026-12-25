@@ -2,29 +2,29 @@
 
 .page--about :is(.timeline__cards, .suppliers__cards, .awards__cards, .faq__cards) .card__body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
+  overflow-wrap: break-word;
 }
 
 /* Timeline cards */
 
 .timeline__year {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  letter-spacing: var(--ls-widest);
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-display);
+  line-height: var(--lh-tight);
   color: var(--burgundy);
 }
 
 .timeline__heading {
-  margin: var(--space-2) 0;
+  margin: 0;
 }
 
 .timeline__text {
   margin: 0;
-  font-size: var(--fs-xs);
-  line-height: var(--lh-normal);
-  letter-spacing: var(--ls-wide);
-  color: var(--text-subtle);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
 }
 
 /* Team Cards */
@@ -45,12 +45,13 @@
 }
 
 .team-card__name {
-  font-weight: 600;
+  margin: 0;
 }
 
 .team-card__role {
   margin: 0;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
   color: var(--burgundy);
 }
 
@@ -65,7 +66,6 @@
 .philosophy__cards .card__body {
   display: grid;
   gap: var(--space-2);
-  text-align: left;
 }
 
 .philosophy-card__title {
@@ -73,10 +73,9 @@
 }
 
 .philosophy-card__text {
-  margin: var(--space-2) 0;
+  margin: 0 0 var(--space-2);
   color: var(--text-muted);
   font-size: var(--fs-sm);
-  letter-spacing: var(--ls-wide);
 }
 
 /* Chef cards */
@@ -107,22 +106,16 @@
 
 .chef-card__body {
   display: grid;
+  width: 100%;
   gap: var(--space-4);
   padding: var(--space-4);
 }
 
-.chef-card__title {
-  margin-bottom: var(--space-2);
-  font-size: var(--fs-lg);
-  text-align: left;
-}
-
 .chef-card__quote {
-  margin: 0;
-  font-style: italic;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  letter-spacing: var(--ls-wide-plus);
+  max-width: 40ch;
+  font-size: var(--fs-xl);
+  /* Hangs the opening quotation mark, so the first letter sits on the left edge. */
+  text-indent: -0.42em;
 }
 
 .chef-card__list {
@@ -132,43 +125,42 @@
   margin: var(--space-1) var(--space-4);
   list-style: circle;
   color: var(--text-muted);
-  font-weight: 600;
-  letter-spacing: var(--ls-wide-plus);
+  font-weight: 500;
 }
 
 .chef-card__signature {
-  font-weight: 600;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
   color: var(--burgundy);
-  margin: 0 var(--space-1);
 }
 
 /* Suppliers cards */
 
 .suppliers-card__tag {
-  font-weight: 600;
-  color: var(--burgundy);
-  letter-spacing: var(--ls-widest);
+  font-size: var(--fs-xxs);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
-  font-size: var(--fs-xs);
-  margin-bottom: var(--space-2);
+  color: var(--burgundy);
+}
+
+.suppliers-card__title {
+  margin: 0;
 }
 
 .suppliers-card__text {
-  margin: var(--space-2) 0;
+  margin: 0 0 var(--space-2);
   color: var(--text-muted);
   font-size: var(--fs-sm);
-  letter-spacing: var(--ls-wide);
 }
 
 /* Awards cards */
 
 .awards-card__title {
   display: grid;
-  align-items: center;
-  gap: var(--space-3);
-  font-weight: 600;
-  text-align: center;
-  color: var(--charcoal);
+  gap: var(--space-2);
+  margin: 0;
 }
 
 .awards-card__icon {
@@ -178,10 +170,8 @@
 
 .awards-card__text {
   margin: 0;
-  font-size: var(--fs-xs);
-  line-height: var(--lh-normal);
-  letter-spacing: var(--ls-wide);
-  color: var(--text-subtle);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
 }
 
 /* Location card */
@@ -211,19 +201,20 @@
   font-weight: 600;
 }
 
+.location-card__hours {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 .location-card__note {
   margin: var(--space-4) 0;
   color: var(--text-muted);
   font-size: var(--fs-xs);
-  letter-spacing: var(--ls-wide);
   font-weight: 600;
 }
 
 .location-card__address {
   color: var(--text-muted);
-  font-size: var(--fs-xs);
-  letter-spacing: var(--ls-wide);
-  line-height: var(--lh-relaxed);
+  font-size: var(--fs-sm);
   font-style: normal;
 }
 
@@ -239,7 +230,6 @@
 .faq__question {
   margin: 0;
   padding-bottom: var(--space-2);
-  letter-spacing: var(--ls-widest);
 }
 
 .faq__question::after {
@@ -257,9 +247,6 @@
   margin: 0;
   color: var(--text-muted);
   font-size: var(--fs-sm);
-  letter-spacing: var(--ls-wide);
-  font-weight: 500;
-  line-height: var(--lh-relaxed);
 }
 
 /* CTA */
