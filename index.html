@@ -48,9 +48,10 @@
     <link
       rel="preload"
       as="image"
-      href="assets/img-optimized/hero/hero-768x614.avif"
-      imagesrcset="assets/img-optimized/hero/hero-640x512.avif 640w, assets/img-optimized/hero/hero-768x614.avif 768w, assets/img-optimized/hero/hero-960x768.avif 960w, assets/img-optimized/hero/hero-1200x960.avif 1200w"
-      imagesizes="(max-width: 768px) 100vw, 45vw"
+      type="image/avif"
+      href="assets/img-optimized/hero/hero-720x540.avif"
+      imagesrcset="assets/img-optimized/hero/hero-480x360.avif 480w, assets/img-optimized/hero/hero-720x540.avif 720w, assets/img-optimized/hero/hero-960x720.avif 960w, assets/img-optimized/hero/hero-1200x900.avif 1200w, assets/img-optimized/hero/hero-1448x1086.avif 1448w"
+      imagesizes="(min-width: 1120px) 704px, (min-width: 1024px) calc(66.7vw - 43px), (min-width: 760px) and (orientation: landscape) 437px, (min-width: 560px) and (orientation: landscape) 357px, (min-width: 760px) 688px, (min-width: 600px) 568px, calc(100vw - 32px)"
       fetchpriority="high" />
     <!-- Theme preload -->
     <!-- partial:theme-preload -->
@@ -103,54 +104,55 @@
       <!-- Hero -->
       <section id="hero" class="hero" aria-label="Sekcja powitalna">
         <div class="container hero__inner">
+          <!-- name -->
+          <h1 class="hero__title">
+            <span class="hero__name">Atelier <span class="brand-number">No.02</span></span>
+            <span class="hero__descriptor">— Fine Dining</span>
+          </h1>
           <!-- content-->
-          <div class="hero__content" data-reveal>
-            <img src="assets/img-optimized/logo/logo/logo-light-mode.svg" alt="" class="hero__logo brand__logo--light" width="40" height="30" />
-            <img src="assets/img-optimized/logo/logo/logo-dark-mode.svg" alt="" class="hero__logo brand__logo--dark" width="40" height="30" />
-            <h1 class="hero__title">
-              <span class="hero__name">Atelier <span class="brand-number">No.02</span></span>
-              <span class="hero__descriptor">— Fine Dining</span>
-            </h1>
+          <div class="hero__content">
             <p class="hero__subtitle">Autorska kuchnia oparta na sezonowości i kunszcie zespołu.</p>
-
             <div class="hero__actions">
-              <a class="btn btn--primary" href="index.html#menu">Zobacz Menu</a>
-              <a class="btn btn--ghost" href="contact.html">Kontakt</a>
+              <a class="btn btn--primary hero__primary" href="index.html#menu">Zobacz Menu</a>
+              <a class="hero__secondary" href="contact.html">Kontakt</a>
             </div>
           </div>
           <!-- img -->
-          <figure class="hero__media" data-reveal>
+          <figure class="hero__media">
             <picture>
               <source
                 type="image/avif"
                 srcset="
-                  assets/img-optimized/hero/hero-640x512.avif   640w,
-                  assets/img-optimized/hero/hero-768x614.avif   768w,
-                  assets/img-optimized/hero/hero-960x768.avif   960w,
-                  assets/img-optimized/hero/hero-1200x960.avif 1200w
+                  assets/img-optimized/hero/hero-480x360.avif    480w,
+                  assets/img-optimized/hero/hero-720x540.avif    720w,
+                  assets/img-optimized/hero/hero-960x720.avif    960w,
+                  assets/img-optimized/hero/hero-1200x900.avif  1200w,
+                  assets/img-optimized/hero/hero-1448x1086.avif 1448w
                 "
-                sizes="(max-width: 768px) 100vw, 45vw" />
+                sizes="(min-width: 1120px) 704px, (min-width: 1024px) calc(66.7vw - 43px), (min-width: 760px) and (orientation: landscape) 437px, (min-width: 560px) and (orientation: landscape) 357px, (min-width: 760px) 688px, (min-width: 600px) 568px, calc(100vw - 32px)" />
               <source
                 type="image/webp"
                 srcset="
-                  assets/img-optimized/hero/hero-640x512.webp   640w,
-                  assets/img-optimized/hero/hero-768x614.webp   768w,
-                  assets/img-optimized/hero/hero-960x768.webp   960w,
-                  assets/img-optimized/hero/hero-1200x960.webp 1200w
+                  assets/img-optimized/hero/hero-480x360.webp    480w,
+                  assets/img-optimized/hero/hero-720x540.webp    720w,
+                  assets/img-optimized/hero/hero-960x720.webp    960w,
+                  assets/img-optimized/hero/hero-1200x900.webp  1200w,
+                  assets/img-optimized/hero/hero-1448x1086.webp 1448w
                 "
-                sizes="(max-width: 768px) 100vw, 45vw" />
+                sizes="(min-width: 1120px) 704px, (min-width: 1024px) calc(66.7vw - 43px), (min-width: 760px) and (orientation: landscape) 437px, (min-width: 560px) and (orientation: landscape) 357px, (min-width: 760px) 688px, (min-width: 600px) 568px, calc(100vw - 32px)" />
               <img
-                src="assets/img-optimized/hero/hero-1200x960.jpg"
+                src="assets/img-optimized/hero/hero-1200x900.jpg"
                 srcset="
-                  assets/img-optimized/hero/hero-640x512.jpg   640w,
-                  assets/img-optimized/hero/hero-768x614.jpg   768w,
-                  assets/img-optimized/hero/hero-960x768.jpg   960w,
-                  assets/img-optimized/hero/hero-1200x960.jpg 1200w
+                  assets/img-optimized/hero/hero-480x360.jpg    480w,
+                  assets/img-optimized/hero/hero-720x540.jpg    720w,
+                  assets/img-optimized/hero/hero-960x720.jpg    960w,
+                  assets/img-optimized/hero/hero-1200x900.jpg  1200w,
+                  assets/img-optimized/hero/hero-1448x1086.jpg 1448w
                 "
-                sizes="(max-width: 768px) 100vw, 45vw"
-                alt='Markiza restauracji z napisem "restaurant" w ciepłym świetle popołudnia, zapraszająca do eleganckiego miejsca spotkań.'
+                sizes="(min-width: 1120px) 704px, (min-width: 1024px) calc(66.7vw - 43px), (min-width: 760px) and (orientation: landscape) 437px, (min-width: 560px) and (orientation: landscape) 357px, (min-width: 760px) 688px, (min-width: 600px) 568px, calc(100vw - 32px)"
+                alt="Trzy obsmażone przegrzebki na jasnym purée, z pieczonym kalafiorem, zielonymi listkami i białymi kwiatami, na ręcznie formowanym ceramicznym talerzu w kolorze kości słoniowej."
                 width="1200"
-                height="960"
+                height="900"
                 decoding="async"
                 fetchpriority="high"
                 loading="eager" />

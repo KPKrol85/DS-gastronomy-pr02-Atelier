@@ -1,6 +1,6 @@
-const CACHE_VERSION = "1.32";
+const CACHE_VERSION = "1.33";
 /* exported PRECACHE_FINGERPRINT -- SHA-256 of the precached dist/ files, checked by scripts/validate-dist.js */
-const PRECACHE_FINGERPRINT = "f43002404f9ae47793169ff266befa5402d944f047ff3943841f816202aca28f";
+const PRECACHE_FINGERPRINT = "1c9b643a5906cf08dcb976ba9d834880d7c25e4b5cfb82bc1b94e537d1d571a8";
 const CACHE_NAME = `atelierno02-v${CACHE_VERSION}`;
 
 const FILES_TO_CACHE = [
@@ -22,8 +22,7 @@ const FILES_TO_CACHE = [
   "/assets/icons/fav-icon/favicon-32x32.png",
   "/assets/icons/fav-icon/web-app-manifest-192x192.png",
   "/assets/icons/fav-icon/web-app-manifest-512x512.png",
-  "/assets/img-optimized/logo/logo/logo-light-mode.svg",
-  "/assets/img-optimized/hero/hero-768x614.avif",
+  "/assets/img-optimized/hero/hero-720x540.avif",
   "/offline.html",
 ];
 

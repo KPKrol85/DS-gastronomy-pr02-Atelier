@@ -7,6 +7,7 @@ const { once } = require("events");
 const { setTimeout: delay } = require("timers/promises");
 const fg = require("fast-glob");
 const sharp = require("sharp");
+const { sourceNames } = require("./responsive-masters.js");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const ASSETS_DIR = path.join(ROOT, "assets");
@@ -143,7 +144,7 @@ function parseSizeFromName(filename) {
   return { width: parseInt(match[1], 10), height: parseInt(match[2], 10) };
 }
 
-// Every file one source produces, named relative to the output directory.
+// Every file one source name produces, named relative to the output directory.
 function outputsOf(relPath) {
   const ext = path.extname(relPath).toLowerCase();
   if (ext === SVG_EXT) return [{ path: relPath, format: "svg" }];
@@ -168,7 +169,7 @@ async function planImages() {
   const entries = await fg(["**/*.*"], { cwd: SRC_DIR, dot: false });
   const images = entries
     .filter((rel) => [...RASTER_EXTS, SVG_EXT].includes(path.extname(rel).toLowerCase()))
-    .map((rel) => ({ rel, srcPath: path.join(SRC_DIR, rel), outputs: outputsOf(rel) }));
+    .flatMap((rel) => sourceNames(rel).map((name) => ({ rel, name, srcPath: path.join(SRC_DIR, rel), outputs: outputsOf(name) })));
   if (!images.length) {
     throw new BuildError("Source validation", `${display(SRC_DIR)} contains no supported images (${[...RASTER_EXTS, SVG_EXT].join(", ")}). `
       + "Add source images and run the command again.");
@@ -215,7 +216,7 @@ async function checkSvg(srcPath) {
 // Decodes every source in full and reports all problems at once, before anything is written.
 async function validateSources(images) {
   const problems = outputConflicts(images);
-  for (const { rel, srcPath } of images) {
+  for (const [rel, srcPath] of new Map(images.map((image) => [image.rel, image.srcPath]))) {
     assertNotInterrupted();
     try {
       if (path.extname(rel).toLowerCase() === SVG_EXT) await checkSvg(srcPath);
@@ -229,8 +230,8 @@ async function validateSources(images) {
   }
 }
 
-async function buildRaster({ rel, srcPath, outputs }) {
-  const size = parseSizeFromName(rel);
+async function buildRaster({ name, srcPath, outputs }) {
+  const size = parseSizeFromName(name);
 
   const img = sharp(srcPath, DECODE_OPTIONS);
   const meta = await img.metadata();
@@ -354,7 +355,7 @@ async function buildAll() {
       throw error;
     }
     await discard(PREVIOUS_DIR);
-    console.log(`[images] Generated ${images.flatMap((image) => image.outputs).length} files in ${display(OUT_DIR)} from ${images.length} sources.`);
+    console.log(`[images] Generated ${images.flatMap((image) => image.outputs).length} files in ${display(OUT_DIR)} from ${new Set(images.map((image) => image.rel)).size} sources.`);
   } finally {
     lock.close();
   }

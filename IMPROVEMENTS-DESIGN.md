@@ -2,7 +2,7 @@
 
 **Analysis date:** 2026-12-24
 **Project type:** Static multi-page demonstration website for a fictional fine dining restaurant (HTML, modular CSS, vanilla JavaScript)
-**Status:** IN PROGRESS — 2/8 improvements completed
+**Status:** IN PROGRESS — 3/8 improvements completed
 **Analysis mode:** Evidence-based creative design review
 **Focus:** Project-wide design
 
@@ -147,17 +147,9 @@ Priorities express design value and dependency, not defect severity. Proposals d
 
 ### IMP-DESIGN-03 — Rebuild the homepage hero around one plate and the name
 
-- **Status:** Proposed
-- **Priority:** P1
-- **Affected area:** Homepage hero (`index.html`, `css/pages/home.css`) and its image assets.
-- **Evidence:** Source: `.hero__inner` uses equal columns from 760 px. Runtime: at 1440 px the text column and the image are both 520 px wide; at 375 px the image starts at 595 px in an 812 px viewport. Visual: the photograph shows an awning lettered "restaurant", with heaters and a blurred crowd; the logo mark repeats the header mark.
-- **Current state:** Mark, title, subtitle, two actions and a framed photograph sit side by side on a yellow-to-rose gradient.
-- **Design judgment:** The photograph describes a street terrace, not a fine dining atelier, and its lettering competes with the name. No element is dominant.
-- **Proposed improvement:** Compose the hero as the cover of the carte: the name and number at display scale, "Fine Dining" as a subordinate line, one close, low-lit photograph of a plate or working hands as the visual anchor, and one primary action. Remove the repeated mark.
-- **Expected value:** An immediate, specific first impression that matches the shared social image.
-- **Implementation scope:** Possible slices: lockup and hierarchy, asymmetric desktop composition, separate mobile crop and order. The single `h1`, `#hero` anchor, link destinations and DOM reading order are preserved. The hero preload in `index.html` and the precached variant in `sw.js` must follow any image change.
-- **Dependencies:** IMP-DESIGN-01, IMP-DESIGN-02 and an approved hero asset of sufficient resolution (section 4).
-- **Acceptance criteria:** The hero has one dominant visual anchor at 375, 768, 1440 and 1920 px. The photograph contains no competing lettering, and its subject stays intact in every crop. The title and primary action are visible without scrolling at 375×812 and 1440×900. Copy stays readable in both themes and at 200% zoom. Final balance is approved with the final asset only.
+- **Status:** COMPLETED — implemented and verified.
+- **Result:** Rebuilt the hero as the cover of the carte: the name spans the full measure on a gold rule above one approved photograph, with "Fine Dining", the introductory copy and one primary action beside it. On portrait screens the uncropped plate sits between the name and the copy. The repeated mark and the previous photographs were removed, and 15 responsive variants are generated from the single master `hero.png`.
+- **Verification:** The title and primary action are visible without scrolling at 375×812 and 1440×900, and the hero passed overflow, crop, contrast, focus and image-selection checks from 320 to 1920 px, in landscape and at 200% browser zoom in both themes. `npm run qa`, `npm run build` and `npm run qa:dist` passed, and the production Service Worker rendered the hero offline. Checks used headless Chromium only; the project owner's final visual approval is pending.
 - **Impact:** High
 - **Effort:** Large
 

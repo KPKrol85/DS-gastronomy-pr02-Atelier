@@ -10,6 +10,7 @@ const {
 } = require("./build-config.js");
 // The browser's own ES module: the supported Node.js range loads it through require() as it is.
 const { selectFeaturedMenuItems } = require("../js/core/featured-menu.js");
+const { sourceNames } = require("./images/responsive-masters.js");
 
 const PAGE_CLASS = "page";
 const PAGE_MODIFIER = "page--";
@@ -419,10 +420,11 @@ function imagesBelow(directory) {
  output no source can produce survives only until the next image build. Every generated file is
  therefore read back to the source that names it, under the same relative directory and stem:
  .avif and .webp are encoded from any supported raster, an original-format raster keeps its
- source extension, and an .svg is copied unchanged. Provenance only; no image bytes are read.
+ source extension, and an .svg is copied unchanged. A responsive master stands for one source per
+ declared size instead of its own name. Provenance only; no image bytes are read.
 */
 function validateImageProvenance() {
-  const sources = new Set(imagesBelow(path.join(rootDir, IMAGE_SOURCES)));
+  const sources = new Set(imagesBelow(path.join(rootDir, IMAGE_SOURCES)).flatMap(sourceNames));
   for (const relative of imagesBelow(path.join(rootDir, IMAGE_OUTPUTS))) {
     const extension = path.extname(relative);
     const stem = relative.slice(0, relative.length - extension.length);
