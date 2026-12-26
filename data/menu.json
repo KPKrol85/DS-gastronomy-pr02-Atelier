@@ -9,7 +9,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "starters",
-        "slug": "risotto",
+        "slug": "risotto-v2",
         "variants": [
           {
             "width": 480,
@@ -28,7 +28,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Risotto z karmelizowaną gruszką i szałwią, podane z parmezanem i listkami świeżych ziół.",
+        "alt": "Risotto z plastrami karmelizowanej gruszki, listkami szałwii i płatkami parmezanu na jasnym ceramicznym talerzu.",
         "figcaption": "Risotto z gruszką i szałwią"
       },
       "id": "przystawki-risotto-z-gruszką-i-szałwią"
@@ -42,7 +42,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "starters",
-        "slug": "carpaccio",
+        "slug": "carpaccio-v2",
         "variants": [
           {
             "width": 480,
@@ -61,7 +61,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Cienkie plastry wołowiny z rukolą, oliwą truflową i marynowanymi kaparami.",
+        "alt": "Cienkie plastry surowej polędwicy wołowej z rukolą, płatkami parmezanu i kaparami na jasnym ceramicznym talerzu.",
         "figcaption": "Carpaccio z polędwicy z rukolą"
       },
       "id": "przystawki-carpaccio-z-polędwicy"
@@ -75,7 +75,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "starters",
-        "slug": "burrata",
+        "slug": "burrata-v2",
         "variants": [
           {
             "width": 480,
@@ -94,7 +94,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Burrata z pesto bazyliowym, pieczonymi pomidorami i pistacjami, skropiona oliwą z pierwszego tłoczenia.",
+        "alt": "Kula burraty na bazyliowym pesto, z pieczonymi pomidorkami, listkami bazylii i siekanymi pistacjami.",
         "figcaption": "Burrata z pieczonymi pomidorami"
       },
       "id": "przystawki-burrata-z-pesto-bazyliowym"
@@ -108,7 +108,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "main-courses",
-        "slug": "duck",
+        "slug": "duck-v2",
         "variants": [
           {
             "width": 480,
@@ -127,7 +127,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Plastry piersi kaczki w burgundowej glazurze na zielonym purée, z cykorią, figą i płatkami kwiatów.",
+        "alt": "Różowe plastry piersi kaczki w ciemnej redukcji z figami, z jasnym puree, grillowaną cykorią i połówką figi.",
         "figcaption": "Kaczka w glazurze burgundowej"
       },
       "id": "dania-glowne-kaczka-w-glazurze-burgundowej"
@@ -141,7 +141,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "main-courses",
-        "slug": "cod",
+        "slug": "cod-v2",
         "variants": [
           {
             "width": 480,
@@ -160,7 +160,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Filet dorsza pieczony z plastrami cytrusów, czerwoną cebulą i pomidorkami na papierze do pieczenia.",
+        "alt": "Filet dorsza na musie z zielonego groszku, z jasną pianką, chipsami z jarmużu i ziarnami groszku.",
         "figcaption": "Dorsz z cytrusową pianką"
       },
       "id": "dania-glowne-dorsz-atlantycki-z-cytrusami"
@@ -174,7 +174,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "main-courses",
-        "slug": "ravioli",
+        "slug": "ravioli-v2",
         "variants": [
           {
             "width": 480,
@@ -193,7 +193,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Ravioli z pieczoną dynią w maślanym sosie z szałwią, posypane chipsami z parmezanu.",
+        "alt": "Okrągłe ravioli z listkami szałwii i ażurowym chipsem z parmezanu; jedno rozkrojone, z widocznym nadzieniem z dyni.",
         "figcaption": "Ravioli z dynią i szałwią"
       },
       "id": "dania-glowne-ravioli-z-pieczoną-dynią"
@@ -207,7 +207,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "soups",
-        "slug": "broth",
+        "slug": "broth-v2",
         "variants": [
           {
             "width": 480,
@@ -226,7 +226,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Miska klarownego bulionu z nitkami makaronu, plasterkami marchwi i listkiem pietruszki; obok łyżka.",
+        "alt": "Klarowny bulion z trzema pierożkami, warzywami julienne i kroplami zielonego oleju w jasnej ceramicznej misce.",
         "figcaption": "Bulion z pieczonego drobiu"
       },
       "id": "zupy-bulion-z-pieczonego-drobiu"
@@ -240,7 +240,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "soups",
-        "slug": "cauliflower-cream",
+        "slug": "cauliflower-cream-v2",
         "variants": [
           {
             "width": 480,
@@ -259,7 +259,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Jasny krem z kalafiora w granatowej misce, posypany zieleniną i prażonymi ziarnami.",
+        "alt": "Jasny krem z kalafiora z pieczonymi różyczkami, płatkami migdałów, kroplami oliwy i chipsem z parmezanu.",
         "figcaption": "Krem z pieczonego kalafiora"
       },
       "id": "zupy-krem-z-pieczonego-kalafiora"
@@ -273,7 +273,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "soups",
-        "slug": "coconut-cream",
+        "slug": "coconut-cream-v2",
         "variants": [
           {
             "width": 480,
@@ -292,8 +292,8 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Kremowa zupa kokosowa z trawą cytrynową, plasterkami czerwonego chili i ziołami w misce.",
-        "figcaption": "Krem kokosowo-cytrusowy"
+        "alt": "Jasna zupa kokosowa z trzema kapeluszami shiitake, listkami kolendry i kroplami zielonego oleju.",
+        "figcaption": "Krem kokosowy z shiitake i kolendrą"
       },
       "id": "zupy-krem-kokosowy-z-trawą-cytrynową"
     },
@@ -306,7 +306,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "chefs-kitchen",
-        "slug": "amuse",
+        "slug": "amuse-v2",
         "variants": [
           {
             "width": 480,
@@ -325,7 +325,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Małe kluseczki w sosie pomidorowym, posypane parmezanem i listkami bazylii w czarnej misce.",
+        "alt": "Trzy przekąski na podłużnym talerzu: tartaletka z kremem, zwinięty plaster łososia i zielony sorbet w miseczce.",
         "figcaption": "Degustacyjne amuse-bouche"
       },
       "id": "kuchnia-szefa-amuse-bouche-szefa"
@@ -339,7 +339,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "chefs-kitchen",
-        "slug": "tenderloin",
+        "slug": "tenderloin-v2",
         "variants": [
           {
             "width": 480,
@@ -358,8 +358,8 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Plastry polędwicy wołowej na białym kwadratowym talerzu, z pieczonymi warzywami i ziołami.",
-        "figcaption": "Polędwica sous-vide z sezonowymi dodatkami"
+        "alt": "Dwa kawałki polędwicy wołowej, jeden przekrojony i różowy w środku, z puree, szalotkami i ciemnym sosem.",
+        "figcaption": "Polędwica sous-vide z puree z selera i szalotkami"
       },
       "id": "kuchnia-szefa-polędwica-sous-vide"
     },
@@ -372,7 +372,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "chefs-kitchen",
-        "slug": "zander",
+        "slug": "zander-v2",
         "variants": [
           {
             "width": 480,
@@ -391,7 +391,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Porcja sandacza z rumianą skórką na prostokątnym talerzu, z pomidorkami i cząstką cytryny.",
+        "alt": "Filet sandacza z rumianą skórką i pomarańczowym kawiorem na zielonej emulsji, z marchewkami, groszkiem i rzodkiewką.",
         "figcaption": "Sandacz z emulsją szczypiorkową"
       },
       "id": "kuchnia-szefa-sandacz-z-emulsją-szczypiorkową"
@@ -405,7 +405,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "desserts",
-        "slug": "citrus-cake",
+        "slug": "citrus-cake-v2",
         "variants": [
           {
             "width": 480,
@@ -424,7 +424,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Kawałek wilgotnego ciasta cytrusowego z kleksem kremu, płatkami migdałów i skórką pomarańczową na talerzu.",
+        "alt": "Kawałek złocistego ciasta z plastrami kandyzowanej pomarańczy i porcją jasnego kremu polaną miodem.",
         "figcaption": "Cytrusowe ciasto na oliwie"
       },
       "id": "desery-cytrusowe-ciasto-na-oliwie"
@@ -438,7 +438,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "desserts",
-        "slug": "chocolate-mousse",
+        "slug": "chocolate-mousse-v2",
         "variants": [
           {
             "width": 480,
@@ -457,7 +457,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Szklanka musu z gorzkiej czekolady z chrupiącą posypką; obok kostki czekolady, łyżka i lniana serwetka.",
+        "alt": "Porcja musu czekoladowego i wiśniowy sorbet na pokruszonych orzechach laskowych, z ażurowym chrustem kakaowym.",
         "figcaption": "Mus z gorzkiej czekolady"
       },
       "id": "desery-mus-z-gorzkiej-czekolady"
@@ -471,7 +471,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "desserts",
-        "slug": "semifreddo",
+        "slug": "semifreddo-v2",
         "variants": [
           {
             "width": 480,
@@ -490,7 +490,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Plasterki semifreddo z mascarpone i owocami leśnymi na ciemnym łupku, z cząstkami melona, pomarańczowymi owocami i borówkami.",
+        "alt": "Prostokątna porcja semifreddo na biszkopcie, z malinami, jeżynami, konfiturą i płatkiem białej czekolady.",
         "figcaption": "Semifreddo z owocami leśnymi"
       },
       "id": "desery-semifreddo-z-owocami-leśnymi"
@@ -504,7 +504,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "drinks",
-        "slug": "cocktail",
+        "slug": "cocktail-v2",
         "variants": [
           {
             "width": 480,
@@ -523,8 +523,8 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Trzy kieliszki z czerwonym koktajlem szampańskim, ozdobione rozmarynem i żurawiną na metalowej tacy.",
-        "figcaption": "Koktajl Szampański z malinami"
+        "alt": "Czerwony musujący koktajl z maliną w szerokim kieliszku na nóżce, na ciemnym blacie.",
+        "figcaption": "Koktajl Szampański z maliną"
       },
       "id": "drinki-koktajl-szampański"
     },
@@ -537,12 +537,12 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "drinks",
-        "slug": "old-fashioned",
+        "slug": "old-fashioned-v2",
         "variants": [
           {
             "width": 480,
             "height": 320,
-            "formats": ["avif", "jpg"]
+            "formats": ["avif", "webp", "jpg"]
           },
           {
             "width": 720,
@@ -556,7 +556,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Szklanka old fashioned z lodem, skórką pomarańczy i wiśnią koktajlową na drewnianym stole.",
+        "alt": "Bursztynowy koktajl w niskiej szklance z dużą kostką lodu i opaloną skórką pomarańczy, na ciemnym blacie.",
         "figcaption": "Old Fashioned"
       },
       "id": "drinki-old-fashioned"
@@ -570,7 +570,7 @@
       "image": {
         "basePath": "assets/img-optimized/subpage-menu",
         "category": "drinks",
-        "slug": "mocktail",
+        "slug": "mocktail-v2",
         "variants": [
           {
             "width": 480,
@@ -589,7 +589,7 @@
           }
         ],
         "sizes": "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-        "alt": "Szklanka kolorowego mocktailu z plasterkami cytrusów, listkami mięty i czerwonymi owocami na drewnianym stole.",
+        "alt": "Jasnozielony napój w wysokiej szklance z lodem, wstążką ogórka, plasterkiem limonki i listkami mięty, na ciemnym blacie.",
         "figcaption": "Ogrodowy mocktail"
       },
       "id": "drinki-ogrodowy-mocktail"

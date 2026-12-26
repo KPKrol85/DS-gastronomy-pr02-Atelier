@@ -151,9 +151,20 @@ function buildMenuCardMarkup(item, options) {
   );
 }
 
+/*
+ A Service Worker of another release may answer with its own data/menu.json, whose photographs are no longer
+ published. The cards composed into the page belong to its release, so data replaces them only when both name
+ the same image files; otherwise the page keeps its cards.
+*/
+function imageFiles(markup) {
+  var files = markup.match(/[^\s",]+\.(?:avif|webp|jpg|png)/g) || [];
+  return Array.from(new Set(files)).sort().join();
+}
+
 export function renderFeaturedMenu() {
   var list = document.querySelector('[data-menu-featured="true"]');
   if (!list) return Promise.resolve(false);
+  var pageImages = imageFiles(list.innerHTML);
   return fetchMenuDataOnce().then(function (items) {
     if (!items.length) return false;
     var html = selectFeaturedMenuItems(items)
@@ -161,7 +172,7 @@ export function renderFeaturedMenu() {
         return buildMenuCardMarkup(item, { loading: idx === 0 ? "eager" : "lazy", fetchpriority: idx === 0 });
       })
       .join("");
-    if (!html) return false;
+    if (!html || imageFiles(html) !== pageImages) return false;
     list.innerHTML = html;
     initImageFallbacks(list);
     return true;
@@ -171,25 +182,34 @@ export function renderFeaturedMenu() {
 export function renderMenuByCategory() {
   var lists = Array.prototype.slice.call(document.querySelectorAll("[data-menu-category]"));
   if (!lists.length) return Promise.resolve(false);
+  var pageImages = lists.map(function (list) {
+    return imageFiles(list.innerHTML);
+  });
   return fetchMenuDataOnce().then(function (items) {
     if (!items.length) return false;
     var firstImage = true;
-    lists.forEach(function (list) {
+    var markup = lists.map(function (list) {
       var category = list.getAttribute("data-menu-category");
-      if (!category) return;
-      var subset = items.filter(function (item) {
-        return item.category === category;
-      });
-      if (!subset.length) return;
-      var html = subset
+      return items
+        .filter(function (item) {
+          return item.category === category;
+        })
         .map(function (item) {
           var useEager = firstImage;
           firstImage = false;
           return buildMenuCardMarkup(item, { loading: useEager ? "eager" : "lazy", fetchpriority: useEager });
         })
         .join("");
-      if (html) list.innerHTML = html;
-      if (html) initImageFallbacks(list);
+    });
+    /* All lists or none, so the page never mixes the menus of two releases. */
+    var isCurrent = markup.every(function (html, index) {
+      return imageFiles(html) === pageImages[index];
+    });
+    if (!isCurrent) return false;
+    lists.forEach(function (list, index) {
+      if (!markup[index]) return;
+      list.innerHTML = markup[index];
+      initImageFallbacks(list);
     });
     return true;
   });
@@ -379,7 +399,8 @@ export function initMenuPage() {
       if (!fig) return;
       var title = titleEl ? titleEl.textContent.trim() : "";
       var desc = descEl ? descEl.textContent.trim() : "";
-      if (img && title) img.alt = title;
+      /* The title only stands in for a missing description of the photograph. */
+      if (img && title && !(img.getAttribute("alt") || "").trim()) img.alt = title;
       var cap = fig.querySelector("figcaption");
       var full = title + (desc ? ". " + desc : "") + " — alergeny: wg obsługi.";
       if (cap) {

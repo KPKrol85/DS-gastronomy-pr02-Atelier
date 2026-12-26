@@ -55,9 +55,14 @@ const licenseFiles = [
   "THIRD-PARTY-NOTICES.md",
   "assets/fonts/OFL-1.1.txt",
 ];
+/*
+ Sources and the names they are published under. Installed workers serve a known path from their own cache and
+ ignore its query, so a page that must not run the script of an earlier release needs a new script name here and
+ in build:js of package.json; see docs/settings.md.
+*/
 const productionAssets = {
   "css/style.css": "css/style.min.css",
-  "js/script.js": "js/script.min.js",
+  "js/script.js": "js/script-v2.min.js",
   "js/core.js": "js/core.min.js",
 };
 const PARTIAL_REFERENCE = /<!--\s*partial\b/gi;

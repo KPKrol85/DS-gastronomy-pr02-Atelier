@@ -155,7 +155,10 @@ Priorities express design value and dependency, not defect severity. Proposals d
 
 ### IMP-DESIGN-04 — Establish one photographic point of view
 
-- **Status:** Proposed
+- **Status:** IN PROGRESS — the culinary slice, IMP-DESIGN-04B, is completed and verified. Interior, gallery, team and chef photography remain open.
+- **Completed slice:** IMP-DESIGN-04B — Culinary Collection Integration (2026-12-26).
+  - **Result:** One approved PNG master per dish replaced all 18 menu photographs, which now share light, ground and tableware and carry no embedded mark. The responsive-master registry generates 162 variants under new file names, the menu data, static cards, structured data and Polish alternative text match them, and the origin of every master is recorded in `assets/img-src/README.md`; this settles the burrata and amuse-bouche mismatches from section 4. The menu script keeps descriptive alternative text, and a new published script name with a data check stops a previous Service Worker from restoring retired photographs.
+  - **Verification:** All variants matched their masters in size, format and content, and the 320 unrelated optimized files stayed byte-identical. The homepage and menu rendered every photograph at 375, 768, 1024 and 1440 px in both themes with unchanged layout; a browser migration from worker 1.34 to 1.35 showed only current photographs and all 18 descriptions online, and `npm run qa`, `npm run build` and `npm run qa:dist` passed. Checks used headless Chrome only; a menu opened before the release still shows placeholders for images it had not loaded, until the next navigation.
 - **Priority:** P1
 - **Affected area:** Hero, menu, gallery, team and chef photography, and the image sources in `assets/img-src/`.
 - **Evidence:** Visual: menu photographs alternate between rustic wood, slate, white boards, a blue bowl and a purple background; gallery images include burgers with beer, a sushi buffet and drinks on a turquoise cloth; team portraits mix kitchens, a wine cellar, a casual diner and a chef at a laptop. The modern dining room appears both on the homepage and as the first gallery interior. The brand mark is embedded in most photographs.

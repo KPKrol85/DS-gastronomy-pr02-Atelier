@@ -6,10 +6,11 @@ import { initGalleryPage } from "../features/gallery.js";
 import { initLightbox } from "../features/lightbox.js";
 import { initForm } from "../features/form.js";
 
+/* The menu renderers read the image files of the page's own cards, so they start before a placeholder can replace one. */
 var PAGE_INITIALIZERS = {
-  home: [initImageFallbacks, renderHomeFeaturedMenu, initLightbox],
+  home: [renderHomeFeaturedMenu, initImageFallbacks, initLightbox],
   contact: [initForm],
-  menu: [initImageFallbacks, initMenuPage],
+  menu: [initMenuPage, initImageFallbacks],
   gallery: [initImageFallbacks, initGalleryPage, initLightbox],
 };
 

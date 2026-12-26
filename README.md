@@ -141,7 +141,7 @@ npm run preview
 
 Build odtwarza `dist/` ze złożonymi stronami, zasobami runtime, konfiguracją hostingu i produkcyjnymi CSS/JS, a następnie sprawdza kompletność wyniku. Preview wymaga wcześniejszego builda i udostępnia wyłącznie `dist/` na porcie 5173; zatrzymaj dev przed preview. Build nie generuje obrazów ani nie kopiuje `assets/img-src/`. Zoptymalizowane obrazy pozostają śledzone w Git; minifikowane CSS/JS i cały `dist/` są ignorowanym wynikiem builda. Etapy i zachowanie przy błędach opisuje [referencja builda](docs/settings.md#build).
 
-Paczka zawiera `css/style.min.css`, `js/script.min.js`, `js/core.min.js` i niezmieniony skrypt runtime `js/bootstrap.js`. Nie zawiera modułów źródłowych CSS/JS, szablonów, partiali ani narzędzi developerskich. Kanoniczne są szablony stron w katalogu głównym i partiale w `partials/`; osobne ręcznie edytowane wersje produkcyjne nie istnieją.
+Paczka zawiera `css/style.min.css`, `js/script-v2.min.js`, `js/core.min.js` i niezmieniony skrypt runtime `js/bootstrap.js`. Nie zawiera modułów źródłowych CSS/JS, szablonów, partiali ani narzędzi developerskich. Kanoniczne są szablony stron w katalogu głównym i partiale w `partials/`; osobne ręcznie edytowane wersje produkcyjne nie istnieją.
 
 Po zmianie źródeł obrazów dostępny jest osobny workflow:
 
@@ -392,7 +392,7 @@ npm run preview
 
 Build recreates `dist/` with composed pages, runtime assets, hosting configuration and production CSS/JS, then checks output integrity. Preview requires a prior build and serves only `dist/` on port 5173; stop dev before preview. Build does not generate images or copy `assets/img-src/`. Optimized images remain tracked in Git; minified CSS/JS and the entire `dist/` are ignored build output. Stages and failure behavior are described in the [build reference](docs/settings.md#build).
 
-The package includes `css/style.min.css`, `js/script.min.js`, `js/core.min.js` and the unchanged runtime script `js/bootstrap.js`. It excludes CSS/JS source modules, templates, partials and development tools. The root page templates and `partials/` are canonical; no separate manually edited production pages are maintained.
+The package includes `css/style.min.css`, `js/script-v2.min.js`, `js/core.min.js` and the unchanged runtime script `js/bootstrap.js`. It excludes CSS/JS source modules, templates, partials and development tools. The root page templates and `partials/` are canonical; no separate manually edited production pages are maintained.
 
 A separate workflow is available after changing image sources:
 

@@ -21,7 +21,7 @@
     "qa:dist": "npm run qa:dist:integrity && npm run qa:dist:html && npm run qa:dist:server",
     "build:static": "node scripts/build-dist.js",
     "build:css": "postcss css/style.css -o dist/css/style.min.css --no-map",
-    "build:js": "esbuild js/script.js js/core.js --bundle --minify --outdir=dist/js --out-extension:.js=.min.js --target=es2018",
+    "build:js": "esbuild script-v2=js/script.js core=js/core.js --bundle --minify --outdir=dist/js --out-extension:.js=.min.js --target=es2018",
     "images:build": "node scripts/images/build-images.js",
     "lint": "eslint \"js/**/*.js\" \"sw.js\" \"scripts/**/*.js\"",
     "qa:source": "node scripts/validate-dist.js --source",

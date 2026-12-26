@@ -111,6 +111,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Replaced the shared raised card with paper, plate and raised surface roles, separating burgundy action fills from text accents in both themes, with the Service Worker cache raised to v1.32.
 - Rebuilt the homepage hero as an editorial cover with a full-width brand name, one approved culinary photograph and a single primary action, generating its responsive variants from one master, with the Service Worker cache raised to v1.33.
 - Refined the homepage hero with a smaller brand name stacked beside the photograph on wide screens, a pointer-only photograph hover and an outlined contact action, and replaced the raised theme toggle and its image files with a flat control using inline Lucide icons, with the Service Worker cache raised to v1.34.
+- Replaced all 18 menu photographs with one approved AI-generated collection, generating their responsive variants from one PNG master per dish under new file names, preserving the updated Polish alternative text after menu initialization, and keeping returning visitors on current photographs while the Service Worker cache moves to v1.35.
 
 ### Documentation
 

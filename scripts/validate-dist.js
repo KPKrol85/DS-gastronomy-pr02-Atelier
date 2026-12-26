@@ -264,6 +264,20 @@ function listsWith(html, attribute) {
       : [{ tag: tag[0], element: elementsOf(html, tag[1], tag.index)[0] }]);
 }
 
+// Every image file a menu item publishes, as js/features/menu.js names them.
+function menuImageFiles({ basePath, category, slug, variants = [] }) {
+  return variants.flatMap(({ width, height, formats }) =>
+    formats.map((format) => `${basePath}/${category}/${slug}-${width}x${height}.${format}`));
+}
+
+// Every file the <picture> of a static card names in src and srcset, once each.
+function pictureFiles(markup) {
+  return [...new Set([...markup.matchAll(OPEN_TAG)].flatMap((tag) => [
+    tagAttribute(tag[0], "src"),
+    ...(tagAttribute(tag[0], "srcset") || "").split(",").map((candidate) => candidate.trim().split(/\s+/)[0]),
+  ]).filter(Boolean))];
+}
+
 // Every direct <li> child of a static menu list, read as the fields the data owns.
 function staticCards(scope, listContent) {
   return elementsOf(listContent, "li").map((card, index) => {
@@ -274,13 +288,20 @@ function staticCards(scope, listContent) {
     assert(title, `${position} carries no .card__title`);
     assert(price, `${position} carries no .menu-card__price`);
     assert(description !== null, `${position} carries no .card__text`);
-    return { position, title, price, description, tags: textsWithClass(card.content, "menu-card__tag") };
+    return {
+      position, title, price, description,
+      tags: textsWithClass(card.content, "menu-card__tag"),
+      alt: tagAttribute(openTag(card.content, "img") || "", "alt"),
+      images: pictureFiles(card.content),
+    };
   });
 }
 
 /*
  Search reads the .card__text description and the tag filter reads the .menu-card__tag list,
  so a static card that drifts from its item answers both differently once the fetch fails.
+ The renderer replaces static cards only with data that names the same image files, so a drift there
+ would silently switch the dynamic menu off.
 */
 function assertCardContent(card, item) {
   assert.equal(card.description, item.description, `${card.position} describes "${item.title}" as `
@@ -288,6 +309,12 @@ function assertCardContent(card, item) {
   const tags = Array.isArray(item.tags) ? item.tags : [];
   assert.deepEqual(card.tags, tags, `${card.position} tags "${item.title}" `
     + `${JSON.stringify(card.tags)} where ${MENU_DATA} lists ${JSON.stringify(tags)} in that order`);
+  const image = item.image || {};
+  assert((image.alt || "").trim(), `${MENU_DATA} gives the photograph of "${item.title}" no alternative text`);
+  assert.equal(card.alt, image.alt, `${card.position} describes the photograph of "${item.title}" as `
+    + `"${card.alt}" where ${MENU_DATA} says "${image.alt}"`);
+  assert.deepEqual([...card.images].sort(), menuImageFiles(image).sort(),
+    `${card.position} names other image files for "${item.title}" than ${MENU_DATA}`);
 }
 
 function validateCompleteMenu(items) {
@@ -1026,7 +1053,7 @@ async function validateDist() {
     assert.equal(read(distDir, file), read(rootDir, file), `Stale production license file: ${file}`);
   }
   assert.deepEqual(fs.readdirSync(path.join(distDir, "css")).sort(), ["style.min.css"]);
-  assert.deepEqual(fs.readdirSync(path.join(distDir, "js")).sort(), ["bootstrap.js", "core.min.js", "script.min.js"]);
+  assert.deepEqual(fs.readdirSync(path.join(distDir, "js")).sort(), ["bootstrap.js", "core.min.js", "script-v2.min.js"]);
   for (const entry of ["scripts", "partials", "node_modules", "assets/img-src", "package.json"]) {
     assert(!fs.existsSync(path.join(distDir, entry)), `Source-only entry in production: ${entry}`);
   }
@@ -1086,13 +1113,8 @@ async function validateDist() {
   }
   const menu = JSON.parse(read(distDir, "data/menu.json"));
   for (const item of menu.items) {
-    const image = item.image;
-    if (!image) continue;
-    for (const variant of image.variants || []) {
-      for (const format of variant.formats) {
-        assertReference(`/${image.basePath}/${image.category}/${image.slug}-${variant.width}x${variant.height}.${format}`, "data/menu.json");
-      }
-    }
+    if (!item.image) continue;
+    for (const file of menuImageFiles(item.image)) assertReference(`/${file}`, MENU_DATA);
   }
   assert.equal(read(distDir, "js/bootstrap.js"), read(rootDir, "js/bootstrap.js"), "Stale bootstrap");
   for (const file of [SITEMAP, ROBOTS]) {
